@@ -17,6 +17,7 @@
 .group-pay { --g: #2f6e4a; --g-line: #bfdcc9; --g-bg: #f2f9f4; --g-icon: #dcefe2; }
 .group-declare { --g: #8a3d22; --g-line: #e6c9b8; --g-bg: #fcf5f0; --g-icon: #f5e1d4; }
 .help-sheet::backdrop { background: rgba(28, 22, 18, 0.45); }
+body:has(.help-sheet[open]) { overflow: hidden; }
 .help-sheet[open] .help-sheet-panel { animation: help-sheet-rise 220ms ease-out; }
 @keyframes help-sheet-rise { from { transform: translateY(24px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .help-sheet[open] .help-sheet-panel { animation: none; } }

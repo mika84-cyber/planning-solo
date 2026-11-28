@@ -517,7 +517,7 @@ export function UsefulContactsSection({ initialData, isAdmin = false, demoMode =
       <div className="resource-folder-list">
           {([
             ["pompidou", "Contacts Pompidou", contacts?.pompidou.reduce((sum, section) => sum + section.contacts.length, 0), "RAS, RH, médical, informatique, titres repas", "#3a5f8f"],
-            ["gprmn", "Contact GP‑RMN", contacts?.gprmn.length, "Sûreté, sécurité, superviseurs, billetteries", "#2f7a52"],
+            ["gprmn", "Contacts GP‑RMN", contacts?.gprmn.length, "Sûreté, sécurité, superviseurs, billetteries", "#2f7a52"],
             ["visitors", "Pour les visiteurs", VISITOR_QR_LINKS.length, "Réclamation et objet perdu, en QR code", "#a45f2d"],
             ...(contacts.radioCodes?.length ? [["radio", "Codes urgences radio", contacts.radioCodes.length, "Codes d’urgence à la radio", "#b3261e"] as const] : []),
           ] as const).map(([key, title, count, description, tone]) => (

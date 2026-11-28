@@ -29,6 +29,6 @@ describe("QR codes pour les visiteurs", () => {
     const html = renderToStaticMarkup(<UsefulContactsSection initialData={{ pompidou: [], gprmn: [] }} />);
     expect(html).toContain("Pour les visiteurs");
     expect(html).toContain("2 QR codes");
-    expect(html.indexOf("Contact GP‑RMN")).toBeLessThan(html.indexOf("Pour les visiteurs"));
+    expect(html.indexOf("Contacts GP‑RMN")).toBeLessThan(html.indexOf("Pour les visiteurs"));
   });
 });

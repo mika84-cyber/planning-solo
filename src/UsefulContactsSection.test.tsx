@@ -131,7 +131,7 @@ describe("contacts utiles", () => {
       <UsefulContactsSection initialData={CONTACTS_FIXTURE} />,
     );
     expect(html).toContain("useful-contacts-root");
-    expect(html.indexOf("Contacts Pompidou")).toBeLessThan(html.indexOf("Contact GP‑RMN"));
+    expect(html.indexOf("Contacts Pompidou")).toBeLessThan(html.indexOf("Contacts GP‑RMN"));
     expect(html).toContain("Rechercher une personne ou un service");
     expect(html).not.toContain("0100000000");
     expect(html).not.toContain("›");

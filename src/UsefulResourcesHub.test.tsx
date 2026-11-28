@@ -11,8 +11,8 @@ describe("documents et contacts", () => {
       />,
     );
     // Tant que les nombres ne sont pas connus, chaque tuile dit ce qu'elle range.
-    expect(html).toContain('role="tab" aria-selected="true" aria-controls="useful-resource-panel-forms" aria-label="Formulaires, Dossiers"');
-    expect(html).toContain('aria-label="Contacts, Annuaires"');
+    expect(html).toContain('role="tab" tabindex="0" aria-selected="true" aria-controls="useful-resource-panel-forms" aria-label="Formulaires, Dossiers"');
+    expect(html).toContain('tabindex="-1" aria-selected="false" aria-label="Contacts, Annuaires"');
     expect(html).toContain('<span class="useful-resource-tab-copy"><strong>Formulaires</strong><small>Dossiers</small></span>');
     expect(html).toContain("Page des formulaires");
     expect(html).not.toContain("Page des contacts");

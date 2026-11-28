@@ -1084,7 +1084,8 @@
   .useful-forms-screen:not(.useful-forms-folder-screen)>.native-screen-heading {
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: flex-start;
+    align-self: start;
   }
   .useful-forms-screen:not(.useful-forms-folder-screen)>.native-screen-heading h2 {
     font-size: clamp(1.65rem, 3vw, 2.25rem);
@@ -1094,7 +1095,8 @@
     grid-area: intro;
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: flex-start;
+    align-self: start;
   }
   .useful-forms-screen:not(.useful-forms-folder-screen)>.native-screen-heading { grid-area: intro; }
   .useful-forms-screen,
@@ -1104,7 +1106,7 @@
   .useful-form-download-list>.useful-audioguide-card { grid-template-columns: auto minmax(0, 1fr) auto; }
   .useful-forms-screen:not(.useful-forms-folder-screen) {
     display: grid;
-    align-items: stretch;
+    align-items: start;
     gap: clamp(20px, 3vw, 34px);
   }
   .useful-forms-folder-screen .useful-form-download-list {
@@ -1136,7 +1138,7 @@
     display: grid;
     grid-template-columns: minmax(215px, 0.72fr) minmax(0, 2fr);
     grid-template-areas: "intro search" "intro directories";
-    align-items: stretch;
+    align-items: start;
     gap: clamp(20px, 3vw, 34px);
   }
   .pdf-download-screen>section { border-radius: 18px; }

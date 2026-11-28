@@ -62,7 +62,7 @@ describe("fenêtre « Que voulez-vous poser ? »", () => {
     const html = renderToStaticMarkup(
       <RequestChooserDialog open requestChooserDate={null} onClose={vi.fn()} onChoose={onChoose} />,
     );
-    expect(html).toMatch(/<strong>CA<\/strong>[\s\S]*?<div class="request-choice-moments leave-choice-annual" role="group" aria-label="Durée du CA"><button type="button">Journée<\/button><button type="button">Matin<\/button><button type="button">Après-midi<\/button><\/div>[\s\S]*?<strong>RTT<\/strong>/);
+    expect(html).toMatch(/<strong>Congés annuels \(CA\)<\/strong>[\s\S]*?<div class="request-choice-moments leave-choice-annual" role="group" aria-label="Durée du CA"><button type="button">Journée<\/button><button type="button">Matin<\/button><button type="button">Après-midi<\/button><\/div>[\s\S]*?<strong>RTT<\/strong>/);
     // RTT et fractionnement se posent en journée : pas de durée sous eux.
     expect(html.match(/request-choice-moments/g)).toHaveLength(1);
   });

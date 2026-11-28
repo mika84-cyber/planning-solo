@@ -46,7 +46,7 @@ test("Rester connecté : le dernier planning s’affiche avant la réponse du se
   await page.goto("/");
   // Le serveur n'a pas encore répondu : le planning gardé est déjà là.
   await expect(page.locator(".auth-shell, .auth-screen")).toHaveCount(0);
-  await page.locator(".home-notes-toggle h2").click();
+  await page.locator(".home-notes-toggle").click();
   await page.locator(".home-notes-content .note-month > summary").first().click();
   await expect(page.locator(".home-notes-content").getByText("Note gardée sur l’appareil")).toBeVisible();
 
@@ -62,7 +62,7 @@ test("Rester connecté : sans réseau, le planning gardé reste affiché", async
   await seedRememberedSession(page, dayKey(1));
   await page.route("**/api/calendar", (route) => route.abort("internetdisconnected"));
   await page.goto("/");
-  await page.locator(".home-notes-toggle h2").click();
+  await page.locator(".home-notes-toggle").click();
   await page.locator(".home-notes-content .note-month > summary").first().click();
   await expect(page.locator(".home-notes-content").getByText("Note gardée sur l’appareil")).toBeVisible();
   await page.waitForTimeout(1_000);

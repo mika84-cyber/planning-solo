@@ -25,7 +25,7 @@ export function AnnualDurationChoice({
   return (
     <>
       <button type="button" className="request-choice-row leave-choice-annual" onClick={() => onChoose("full")}>
-        <i aria-hidden="true" /><strong>CA</strong><span>{hint}</span>
+        <i aria-hidden="true" /><strong>Congés annuels (CA)</strong><span>{hint}</span>
       </button>
       {step ? (
         <div className="request-choice-hours leave-choice-annual" role="group" aria-label={step.moment === "morning" ? "Heures du CA le matin" : "Heures du CA l’après-midi"}>

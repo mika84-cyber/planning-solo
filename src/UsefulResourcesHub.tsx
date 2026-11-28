@@ -39,6 +39,7 @@ export function resourceTabDetail(count: number | null | undefined, noun: string
 export function UsefulResourcesHub({ forms, contacts, initialTab = "forms", counts }: UsefulResourcesHubProps) {
   const [activeTab, setActiveTab] = useState<ResourceTab>(initialTab);
   const selectTab = (tab: ResourceTab) => {
+    if (tab === activeTab) return;
     setActiveTab(tab);
     // Un onglet choisi à la main n'est plus « ouvert depuis Titres repas ».
     window.history.pushState({ ...window.history.state, resourceTab: tab, returnTo: undefined }, "");
@@ -64,18 +65,28 @@ export function UsefulResourcesHub({ forms, contacts, initialTab = "forms", coun
   return (
     <section className="useful-resources-screen has-active-resource" aria-label="Documents et contacts">
       <div className="useful-resource-tabs" role="tablist" aria-label="Documents et contacts">
-        {RESOURCE_TABS.map((tab) => {
+        {RESOURCE_TABS.map((tab, index) => {
           const detail = resourceTabDetail(counts?.[tab.key], tab.noun, tab.idle);
+          const selected = activeTab === tab.key;
           return (
             <button
               key={tab.key}
               className={`useful-resource-tab resource-${tab.key}`}
               type="button"
               role="tab"
-              aria-selected={activeTab === tab.key}
-              aria-controls={`useful-resource-panel-${tab.key}`}
+              tabIndex={selected ? 0 : -1}
+              aria-selected={selected}
+              aria-controls={selected ? `useful-resource-panel-${tab.key}` : undefined}
               aria-label={`${tab.title}, ${detail}`}
               onClick={() => selectTab(tab.key)}
+              onKeyDown={(event) => {
+                if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+                event.preventDefault();
+                const nextIndex = (index + (event.key === "ArrowRight" ? 1 : -1) + RESOURCE_TABS.length) % RESOURCE_TABS.length;
+                selectTab(RESOURCE_TABS[nextIndex].key);
+                const sibling = event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[nextIndex];
+                sibling?.focus();
+              }}
             >
               <span className="useful-resource-tab-mark" aria-hidden="true">{tab.icon}</span>
               <span className="useful-resource-tab-copy"><strong>{tab.title}</strong><small>{detail}</small></span>

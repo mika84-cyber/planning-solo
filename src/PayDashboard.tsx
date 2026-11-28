@@ -148,10 +148,23 @@ type BulletinGroup = {
 const signed = (amount: number, sign: Sign) =>
   `${sign === "minus" ? "− " : sign === "plus" ? "+ " : ""}${number.format(Math.abs(amount))}`;
 
-// La part de chaque élément dans le brut, arrondie ; une part infime reste visible.
-function shareOfGross(width: number, total: number) {
-  const percent = Math.round((width / total) * 100);
-  return `${percent === 0 && width > 0 ? "< 1" : percent} %`;
+// Répartition du brut en pourcentages entiers qui tombent toujours juste à 100 %
+// (méthode au plus fort reste), tout en gardant « < 1 % » pour une part infime.
+function splitShareLabels(parts: ReadonlyArray<{ width: number }>, total: number): string[] {
+  if (total <= 0) return parts.map(() => "0\u202f%");
+  const exact = parts.map((part) => (part.width / total) * 100);
+  const tiny = exact.map((value, index) => parts[index].width > 0 && value < 0.5);
+  const floors = exact.map((value, index) => (tiny[index] ? 0 : Math.floor(value)));
+  let remainder = 100 - floors.reduce((sum, value) => sum + value, 0);
+  const order = exact
+    .map((value, index) => ({ index, frac: tiny[index] ? -1 : value - floors[index] }))
+    .sort((left, right) => right.frac - left.frac);
+  for (const item of order) {
+    if (remainder <= 0 || item.frac < 0) break;
+    floors[item.index] += 1;
+    remainder -= 1;
+  }
+  return floors.map((percent, index) => `${tiny[index] ? "< 1" : percent}\u202f%`);
 }
 
 /**
@@ -474,9 +487,12 @@ export function PayDashboard({
                 ))}
               </div>
               <ul className="pay-bulletin-legend" aria-hidden="true">
-                {split.map((part) => (
-                  <li key={part.key} className={part.key}><span>{part.label}</span><b>{shareOfGross(part.width, splitTotal)}</b></li>
-                ))}
+                {(() => {
+                  const labels = splitShareLabels(split, splitTotal);
+                  return split.map((part, index) => (
+                    <li key={part.key} className={part.key}><span>{part.label}</span><b>{labels[index]}</b></li>
+                  ));
+                })()}
               </ul>
             </div>
           ) : null}

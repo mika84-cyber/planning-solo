@@ -154,6 +154,10 @@ export function LeaveManagementPage({
     if (history.state?.leaveTool) history.back();
     else setTool(null);
   };
+  const scrollTimerRef = useRef<number | null>(null);
+  useEffect(() => () => {
+    if (scrollTimerRef.current !== null) window.clearTimeout(scrollTimerRef.current);
+  }, []);
   // La fenêtre d'aide amène aux heures et mécénats, ou ouvre le CET ; le
   // rappel de l'accueil l'ouvre avec son formulaire d'alimentation ou sa
   // demande d'ouverture, que la rubrique Mon CET ouvre elle-même (la demande
@@ -167,7 +171,11 @@ export function LeaveManagementPage({
     if (!tools) return false;
     // Les soldes au-dessus se chargent à part : on attend qu'ils aient pris
     // leur place avant de descendre.
-    window.setTimeout(() => tools.scrollIntoView({ behavior: "smooth", block: "start" }), 350);
+    if (scrollTimerRef.current !== null) window.clearTimeout(scrollTimerRef.current);
+    scrollTimerRef.current = window.setTimeout(() => {
+      scrollTimerRef.current = null;
+      tools.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 350);
     return true;
   });
   return (

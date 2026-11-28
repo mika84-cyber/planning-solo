@@ -41,11 +41,34 @@ describe("LeaveBalancesSection", () => {
     expect(html.match(/class="leave-balance-grid"/g)).toHaveLength(1);
     const labels = [...html.matchAll(/aria-label="Afficher le détail de ([^"]+)"/g)].map((match) => match[1]);
     expect(labels).toHaveLength(10);
-    expect(labels.slice(0, 4)).toEqual(["Congés annuels", "RTT", "Jour de fractionnement", "Maladie"]);
-    expect(labels).toEqual(expect.arrayContaining(["Grève", "Accident de travail"]));
+    expect(labels.slice(0, 4)).toEqual([
+      "Congés annuels — 28 jours restants",
+      "RTT — 3 jours restants",
+      "Jour de fractionnement — 1 jour restant",
+      "Maladie — 2 pris",
+    ]);
+    expect(labels).toEqual(expect.arrayContaining(["Grève — 0 pris", "Accident de travail — 0 pris"]));
     expect(html).toContain("Reprendre mes absences précédentes");
     expect(html).toContain("Ajouter un historique sans renseigner chaque date");
     expect(html).toContain("Configurer");
+  });
+
+  it("accorde correctement le total au singulier", () => {
+    const html = renderToStaticMarkup(
+      <LeaveBalancesSection
+        year={2026}
+        totalRemaining={1}
+        balances={[
+          { type: "annual", allowance: 30, manualUsed: 0, used: 29, taken: 29, upcoming: 0, remaining: 1, details: [] },
+        ]}
+        countedOnly={countedOnly}
+        manualSundayLeaveTotal={0}
+        onYearChange={vi.fn()}
+        onSelectBalance={vi.fn()}
+        onOpenManualAdjustments={vi.fn()}
+      />,
+    );
+    expect(html).toContain("<strong>1 jour restant</strong>");
   });
 
   it("garde à chaque carte la couleur de son type et accole sa mention au chiffre", () => {

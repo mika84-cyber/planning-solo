@@ -819,11 +819,16 @@ export function ColleaguePlanningPage({ demoMode, initialName, accountId = "", g
                   })}
                 </Fragment>;
               })}
-              {tomorrowFailed.length > 0 ? <tr className="colleague-tomorrow-error"><td colSpan={2}><p role="status">Planning indisponible : {received.filter((share) => tomorrowFailed.includes(share.ownerId)).map((share) => shortNames[share.ownerId]).join(", ")}.</p><button type="button" onClick={() => setTomorrowAttempt((value) => value + 1)}>Réessayer</button></td></tr> : null}
             </tbody>
           </table>
         </div>
         </>}
+        {tomorrowFailed.length > 0 ? (
+          <div className="colleague-tomorrow-error">
+            <p role="status">Planning indisponible : {received.filter((share) => tomorrowFailed.includes(share.ownerId)).map((share) => shortNames[share.ownerId]).join(", ")}.</p>
+            <button type="button" onClick={() => setTomorrowAttempt((value) => value + 1)}>Réessayer</button>
+          </div>
+        ) : null}
       </section> : null}
 
       {/* À la première visite, ou tant qu'on n'est pas inscrit, l'aide et le
@@ -886,7 +891,7 @@ export function ColleaguePlanningPage({ demoMode, initialName, accountId = "", g
           <p>Envoyez votre planning au collègue de votre choix. Il sera prévenu par e-mail et dans l’application.</p>
           <p className="colleague-directory-help"><strong>Annuaire : {data?.directory.length || 0} collègue{(data?.directory.length || 0) > 1 ? "s" : ""}</strong><br />Seuls les noms sont affichés.</p>
           {!data?.self.visible ? <p className="colleague-registration-note">Inscrivez-vous plus haut pour envoyer ou consulter un planning. Vous pouvez déjà bloquer un nom.</p> : null}
-          <input className="colleague-search" type="search" placeholder="Rechercher un nom…" value={query} onChange={(event) => setQuery(event.target.value)} />
+          <input className="colleague-search" type="search" aria-label="Rechercher un collègue" placeholder="Rechercher un nom…" value={query} onChange={(event) => setQuery(event.target.value)} />
           <div className="colleague-list">
           {directory.map((person) => {
             const existing = data?.outgoing.find((share) => share.viewerId === person.userId);

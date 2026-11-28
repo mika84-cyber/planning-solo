@@ -88,7 +88,7 @@ export function DocumentsSectionScreen({
         </Suspense>
       ) : null}
       {homeSection === "colleagues" ? (
-        <Suspense fallback={<DeferredSection label="les plannings de vos collègues" />}>
+        <Suspense fallback={<DeferredSection label="vos collègues" />}>
           <ColleaguePlanningPage
             key={adminRevision}
             demoMode={demoMode}

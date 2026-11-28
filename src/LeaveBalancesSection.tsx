@@ -91,7 +91,7 @@ export function LeaveBalancesSection({
         key={type}
         className={`${type} leave-balance-tracked${used === 0 ? " is-zero" : ""}`}
         onClick={() => onSelectBalance(type)}
-        aria-label={`Afficher le détail de ${TYPE_LABELS[type]}`}
+        aria-label={`Afficher le détail de ${TYPE_LABELS[type]} — ${used.toLocaleString("fr-FR")} pris`}
       >
         <span className="leave-balance-copy">
           <span>{typeLabelFor(type, used)}</span>
@@ -122,15 +122,15 @@ export function LeaveBalancesSection({
               className="leave-year-picker"
             />
           </label>
-          <strong>{totalRemaining.toLocaleString("fr-FR")} jours restants</strong>
+          <strong>{totalRemaining.toLocaleString("fr-FR")} jour{s(totalRemaining)} restant{s(totalRemaining)}</strong>
         </div>
       </div>
       <div className="request-archive-content direct-balances-content">
         <LeaveInfoCard />
         <div className="leave-balance-grid">
-          <div className="leave-balance-subhead" aria-hidden="true">
+          <h4 className="leave-balance-subhead">
             <span>Soldes à poser</span>
-          </div>
+          </h4>
           {balances.map((balance) => {
             const ratio = remainingRatio(balance);
             return (
@@ -139,7 +139,7 @@ export function LeaveBalancesSection({
                 key={balance.type}
                 className={`${balance.type} leave-balance-stock${balance.remaining === 0 ? " is-empty" : ""}`}
                 onClick={() => onSelectBalance(balance.type)}
-                aria-label={`Afficher le détail de ${leaveTypeLabel(balance.type)}`}
+                aria-label={`Afficher le détail de ${leaveTypeLabel(balance.type)} — ${balance.remaining.toLocaleString("fr-FR")} jour${s(balance.remaining)} restant${s(balance.remaining)}`}
               >
                 <span className="leave-balance-stock-label">
                   <span className="leave-balance-name-full">{typeLabelFor(balance.type, balance.remaining)}</span>
@@ -177,9 +177,9 @@ export function LeaveBalancesSection({
               </button>
             );
           })}
-          <div className="leave-balance-subhead leave-balance-subhead-tracked" aria-hidden="true">
+          <h4 className="leave-balance-subhead leave-balance-subhead-tracked">
             <span>Autres absences</span>
-          </div>
+          </h4>
           {countedBalanceButton("sick")}
           {/* Les sept suivis d'absences en mini-tuiles compactes à la suite. */}
           {otherCountedTypes.map(countedBalanceButton)}
@@ -200,7 +200,7 @@ export function LeaveBalancesSection({
             {manualSundayLeaveTotal
               ? `${manualSundayLeaveTotal} dimanche${s(manualSundayLeaveTotal)}`
               : "Configurer"}
-            <i aria-hidden="true">›</i>
+            <i aria-hidden="true">{"\u202f"}›</i>
           </span>
         </button>
       </div>

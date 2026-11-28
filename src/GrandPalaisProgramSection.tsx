@@ -883,11 +883,19 @@ export function GrandPalaisProgramSection({ guestPreview = false, isAdmin = fals
     .filter((entry) => isGrandPalaisEntryVisible(entry, today))
     .map((entry) => entry.title)).size;
 
+  const [sharedLoadError, setSharedLoadError] = useState(false);
+
   useEffect(() => {
     let active = true;
     void getSharedGrandPalaisProgram()
-      .then((payload) => active && setSharedPayload(payload))
-      .catch(() => {});
+      .then((payload) => {
+        if (!active) return;
+        setSharedLoadError(false);
+        setSharedPayload(payload);
+      })
+      .catch(() => {
+        if (active) setSharedLoadError(true);
+      });
     return () => { active = false; };
   }, []);
 
@@ -968,11 +976,18 @@ export function GrandPalaisProgramSection({ guestPreview = false, isAdmin = fals
       </div>
 
       {!guestPreview && (sharedPayload ? sharedPayload.isAdmin : isAdmin) ? (
-        <GrandPalaisCheckPanel
-          lastCheckedAt={sharedPayload ? sharedPayload.lastCheckedAt : checkCache?.lastCheckedAt}
-          report={sharedPayload ? sharedPayload.lastCheckReport : checkCache?.lastCheckReport}
-          onPayload={setSharedPayload}
-        />
+        <>
+          <GrandPalaisCheckPanel
+            lastCheckedAt={sharedPayload ? sharedPayload.lastCheckedAt : checkCache?.lastCheckedAt}
+            report={sharedPayload ? sharedPayload.lastCheckReport : checkCache?.lastCheckReport}
+            onPayload={setSharedPayload}
+          />
+          {sharedLoadError && !sharedPayload ? (
+            <p className="grand-palais-review-error" role="status">
+              Impossible de vérifier les mises à jour partagées pour le moment (programmation locale affichée).
+            </p>
+          ) : null}
+        </>
       ) : null}
 
       {!guestPreview && sharedPayload?.isAdmin && sharedPayload.health ? (
@@ -1083,10 +1098,10 @@ export function GrandPalaisProgramSection({ guestPreview = false, isAdmin = fals
       </section> : null}
 
       {searchResults ? (
-        <section className="useful-expo-schedule grand-palais-program-panel" aria-live="polite">
+        <section className="useful-expo-schedule grand-palais-program-panel">
           <div className="useful-expo-schedule-heading">
             <h3>Résultats de la recherche</h3>
-            <p>
+            <p aria-live="polite">
               {searchResults.length
                 ? `${searchResults.length} exposition${searchResults.length > 1 ? "s" : ""} dans toute la programmation, la plus proche d'abord.`
                 : "Aucune exposition de la programmation ne porte ce titre."}
@@ -1104,7 +1119,7 @@ export function GrandPalaisProgramSection({ guestPreview = false, isAdmin = fals
         <section className="useful-expo-schedule grand-palais-program-panel grand-palais-interexpo-panel" id="grand-palais-interexpo" aria-labelledby="grand-palais-interexpo-title">
           <div className="useful-expo-schedule-heading">
             <span className="step-label">Galeries 3–4 · 8 · 7</span>
-            <h3 id="grand-palais-interexpo-title">Périodes d’inter expos</h3>
+            <h3 id="grand-palais-interexpo-title">Périodes d’inter-expos</h3>
             {interExhibitionPeriods.length ? null : <p>Aucune période sans exposition ouverte dans les trois galeries.</p>}
           </div>
           <div className="grand-palais-interexpo-list">
@@ -1201,12 +1216,12 @@ export function GrandPalaisProgramSection({ guestPreview = false, isAdmin = fals
           </div>
         </section>
       ) : programView === "now" || programView === "upcoming" ? (
-        <section className="useful-expo-schedule grand-palais-program-panel" aria-live="polite">
+        <section className="useful-expo-schedule grand-palais-program-panel">
           <div className="useful-expo-schedule-heading">
             <h3>{programView === "now" ? "Ouvert en ce moment" : "Prochaines ouvertures"}</h3>
             {/* « En ce moment » se passe de commentaire : la liste parle. */}
             {programView === "upcoming" && overviewEntries.length ? (
-              <p>{overviewEntries.length} ouverture{overviewEntries.length > 1 ? "s" : ""} annoncée{overviewEntries.length > 1 ? "s" : ""}, mois par mois.</p>
+              <p aria-live="polite">{overviewEntries.length} ouverture{overviewEntries.length > 1 ? "s" : ""} annoncée{overviewEntries.length > 1 ? "s" : ""}, mois par mois.</p>
             ) : null}
           </div>
           <div className="useful-expo-timeline">

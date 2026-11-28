@@ -6,7 +6,7 @@ Cette carte sert à trouver le bon fichier sans relire toute l'application.
 
 - `src/main.tsx` : montage React, import des styles, enregistrement du
   service worker ; le suivi des mises à jour vit dans `src/appUpdate.ts`.
-- `src/App.tsx` : orchestration générale (environ 1 180 lignes) : les états
+- `src/App.tsx` : orchestration générale (environ 1 225 lignes) : les états
   partagés, les hooks d'actions et de calculs, puis les messages et alertes
   et l'appel des composants de rubrique listés plus bas (`AppShellChrome`,
   `*SectionScreen`, `PlanningWorkspace`, `PlanningDialogLayer`,
@@ -30,9 +30,9 @@ Cette carte sert à trouver le bon fichier sans relire toute l'application.
   sa couleur (`--tone` par `data-section` : Accueil bordeaux, Congés bleu,
   Ma paie vert, Docs ocre, Expos prune, Collègues terracotta ; depuis le
   4 novembre 2026, Ma paie et Expos ne reprennent plus le bleu-vert et
-  l'olive de leur en-tête, trop proches de Congés et Docs). Budget CSS gzip
-  relevé à 102 Kio le 1er novembre 2026 (100,0 mesurés) : retirer d'abord
-  une règle morte avant d'en ajouter une, l'administrateur seul relève.
+  l'olive de leur en-tête, trop proches de Congés et Docs). Budget CSS total
+  fixé à 575 Kio brut / 115 Kio gzip (`scripts/check-bundle-budget.mjs`) :
+  retirer d'abord une règle morte avant d'en ajouter une, l'administrateur seul relève.
   Vérifier en sombre (mesurer les couleurs calculées) après toute retouche ;
   un scénario e2e mesure frise, dimanches et mois du fractionnement.
 - `src/styles/14-planning-commands.css` : commandes du planning (cadre de la
@@ -42,15 +42,14 @@ Cette carte sert à trouver le bon fichier sans relire toute l'application.
   `06-planning-calendar.css`.
 - `src/styles/19-leave-page.css` : page Congés (soldes, règles des congés,
   absence longue, volets heures, mécénats et CET), importée par `main.tsx`
-  après `dataManagement.css`. Les dix tuiles des soldes sont blanches depuis
-  le 8 novembre 2026 (dix fonds pâles se confondaient) : la couleur du type
-  reste sur un filet de 4 px à gauche (sa largeur est fixée dans
-  `productRefinements.css`), sur le chiffre (même corps partout, teinte
-  foncée aux deux tiers pour contraster à 3:1) et sa mention (4,5:1), et sur
-  la fine jauge de la part consommée sous CA, RTT et fractionnement. Le mémo
-  « Règles des congés » est allégé le même jour : fond sable, trois cartes
-  blanches sans liseré, un point de couleur devant chaque titre, éphémérides
-  pâles, congés reportables en une phrase, paliers et barème sans pastilles.
+  après `dataManagement.css`. Les soldes se répartissent dans une seule grille
+  en deux groupes : trois cartes « Soldes à poser » (`CA`, `RTT`, `Fract.`) à
+  anneau circulaire SVG (`.leave-balance-ring`, `RING_RADIUS = 24`) et sept
+  mini-tuiles compactes « Autres absences » de hauteur uniforme (`46 px`),
+  avec `Accident de travail` pleine largeur en dernière ligne. Le mémo
+  « Règles des congés » est allégé : fond sable, trois cartes blanches sans
+  liseré, un point de couleur devant chaque titre, éphémérides pâles, congés
+  reportables en une phrase, paliers et barème sans pastilles.
 - `src/styles/14-pay-page.css` et `src/styles/14-documents-contacts.css` :
   Ma paie, puis Documents et contacts et les plannings PDF, un bloc par
   composant, importées après `14-planning-commands.css`.
@@ -60,9 +59,10 @@ Cette carte sert à trouver le bon fichier sans relire toute l'application.
 - `src/CalendarCleanup.tsx` : panneau et boutons « Effacer plusieurs dates ou
   notes ».
 - `src/LeaveBalancesSection.tsx` : cartes des soldes, choix de l'année et accès
-  aux reprises manuelles ; les dix briques se suivent dans une seule grille,
-  sans volet « Autres congés ». Chaque solde à stock pose `--used` (part
-  consommée, de 0 à 100 %) sur sa carte, pour la jauge sous le chiffre.
+  aux reprises manuelles ; les dix briques se suivent dans une seule grille
+  (« Soldes à poser » en anneaux circulaires SVG, puis « Autres absences » en
+  mini-tuiles uniformes), sans volet « Autres congés ». Chaque bouton annonce
+  son décompte dans son `aria-label`.
 - `src/CetSection.tsx` : configuration, simulation, opérations et historique du
   compte épargne-temps, dans sa fenêtre de la page Congés.
 - `src/CetFormDialog.tsx` : saisie guidée des formulaires officiels d’ouverture,
@@ -220,15 +220,11 @@ Cette carte sert à trouver le bon fichier sans relire toute l'application.
   Un champ de recherche qui contient du texte n'a plus de loupe : la croix du
   navigateur prend sa place. `BalanceDetailDialog` dit « Jours passés / à
   venir » pour un suivi (maladie, grève…), « Congés » pour un solde.
-- La demande de congé n'a plus qu'un jeu de commandes (12 novembre 2026) : le
-  type (CA, RTT, fractionnement) et la durée se choisissent dans le bloc
-  « Dates touchées » au-dessus du calendrier (`planning-request-duration`,
-  `PlanningWorkspace`), qui reste collé en haut de l'écran pendant que le
-  calendrier défile (`position: sticky`, `scroll-margin-top` des cases dans
-  `09-responsive-refinements.css`). Le panneau (`RequestSelectionPanel`) ne
-  garde que la consigne, « Autres types de congé » et les boutons ; on
-  n'abandonne que par « Annuler la demande », en bas (la grève garde son
-  « Fermer » en tête, faute de relecture).
+- La pose de congé passe par une fenêtre dédiée (`src/LeaveRequestWindow.tsx`,
+  chargée à la demande depuis `PlanningWorkspace`, `leaveRequestWindow.css`)
+  qui réunit le choix du type/durée, le calendrier harmonisé, le résumé et la
+  validation ; la grève et l'annulation sélective du mois s'appuient sur
+  `RequestSelectionPanel`. `MecenatSignupList.tsx` intègre aussi un mini-calendrier.
 - La fenêtre du mécénat est étiquetée « Heures et mécénats », plus « Ma
   paie » : elle s'ouvre depuis Congés. Deux boutons de déclaration posés dans
   Ma paie › Primes et jours fériés le 12 novembre 2026 ont été retirés le même
@@ -1233,9 +1229,9 @@ Cette carte sert à trouver le bon fichier sans relire toute l'application.
   téléphone ou ordinateur » proposé aux invités dont le navigateur sait
   installer l’application (Android, ordinateur) ; `src/AppleInstallNotice.tsx`
   explique la marche à suivre sur iPhone et iPad.
-- `scripts/check-bundle-budget.mjs` : plafonds CI du JavaScript, du CSS et des
-  deux animations de contrôle de paie afin d’éviter de réintroduire des médias
-  trop lourds.
+- `scripts/check-bundle-budget.mjs` : plafonds CI du JavaScript (initial,
+  secondaire, total), du CSS (principal, total) et des ressources OCR locales
+  afin d’éviter toute régression de poids en production.
 
 ## Tests à choisir selon la demande
 

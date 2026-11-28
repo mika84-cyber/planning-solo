@@ -151,8 +151,12 @@ export function HomeDashboard({
   const setSkipped = (id: string, skipped: boolean) => {
     setDismissedSetupItems((current) => {
       const next = skipped ? [...new Set([...current, id])] : current.filter((item) => item !== id);
-      if (typeof localStorage !== "undefined")
-        localStorage.setItem(setupDismissKey, JSON.stringify(next));
+      try {
+        if (typeof localStorage !== "undefined")
+          localStorage.setItem(setupDismissKey, JSON.stringify(next));
+      } catch {
+        // Navigation privée ou stockage saturé : l'étape reste écartée pour la session.
+      }
       return next;
     });
   };
@@ -187,7 +191,7 @@ export function HomeDashboard({
   return (
     <>
       {setupVisible && setupCurrent ? (
-        <section className="home-setup-alert home-setup-checklist" aria-labelledby="home-setup-title" aria-live="polite">
+        <section className="home-setup-alert home-setup-checklist" aria-labelledby="home-setup-title">
           <header>
             <div>
               <span className="step-label">Pour bien démarrer</span>
@@ -233,7 +237,7 @@ export function HomeDashboard({
               );
             })}
           </ol>
-          <div className={`home-setup-next${setupCurrentSkipped ? " skipped" : ""}`}>
+          <div className={`home-setup-next${setupCurrentSkipped ? " skipped" : ""}`} aria-live="polite">
             <span className="home-setup-icon" aria-hidden="true"><svg viewBox="0 0 24 24">{SETUP_ICONS[setupCurrent.id] ?? SETUP_ICONS["holiday-choice"]}</svg></span>
             <span className="home-setup-text">
               <span className="home-setup-kicker">Étape {setupItems.indexOf(setupCurrent) + 1} · {setupCurrentSkipped ? "pas maintenant" : "à faire"}</span>
@@ -309,6 +313,7 @@ export function HomeDashboard({
           <button
             className="today-block today-next-work"
             type="button"
+            disabled={!today.nextWork}
             onClick={() => today.nextWork && onOpenNextWork(today.nextWork)}
           >
             <span className="today-block-icon" aria-hidden="true">
@@ -323,7 +328,7 @@ export function HomeDashboard({
               {nextWorkDetail ? <span className="today-value-detail">{nextWorkDetail}</span> : null}
             </strong>
             {today.nextWorkGroupLabel ? <small className="today-block-note">{today.nextWorkGroupLabel}</small> : null}
-            {chevron}
+            {today.nextWork ? chevron : null}
           </button>
           <button
             className="today-block today-leave-balance"
@@ -413,19 +418,21 @@ export function HomeDashboard({
             écrire une note sans déplier la liste. Les deux boutons partagent
             la même case de grille, l'ajout posé par-dessus le côté droit. */}
         <div className="home-notes-header">
-          <button
-            className="home-notes-toggle"
-            type="button"
-            aria-expanded={notesOpen}
-            aria-controls="home-notes-content"
-            onClick={() => setNotesOpen((open) => !open)}
-          >
-            <span>
-              <span className="step-label">À ne pas oublier</span>
-              <h2 id="home-notes-title">Mes notes</h2>
-            </span>
-            <b aria-hidden="true">⌄</b>
-          </button>
+          <h2 id="home-notes-title" className="home-notes-heading">
+            <button
+              className="home-notes-toggle"
+              type="button"
+              aria-expanded={notesOpen}
+              aria-controls="home-notes-content"
+              onClick={() => setNotesOpen((open) => !open)}
+            >
+              <span>
+                <span className="step-label">À ne pas oublier</span>
+                <span className="home-notes-title">Mes notes</span>
+              </span>
+              <b aria-hidden="true">⌄</b>
+            </button>
+          </h2>
           <button className="home-add-note" type="button" onClick={onAddNote}>Ajouter une note</button>
         </div>
         {notesOpen ? (

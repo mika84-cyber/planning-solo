@@ -12,6 +12,9 @@
 const SCREEN_MODULES: ReadonlyArray<() => Promise<unknown>> = [
   () => import("./DayDetailDialog"),
   () => import("./PlanningRequestPanels"),
+  () => import("./LeaveRequestWindow"),
+  () => import("./WorkExchangeDialog"),
+  () => import("./HelpSheet"),
   // Page Congés, primes, plannings PDF, étapes d'une demande et fenêtres
   // des heures, des congés et des données : un seul morceau.
   () => import("./deferredScreens"),
@@ -35,7 +38,6 @@ const PREFETCHED_FILES = [
   "/formulaire/form.css",
   "/formulaire/sheets.js",
   "/formulaire/app.js",
-  "/useful-forms/audioguide-cezanne-qr.png",
 ];
 
 let started = false;

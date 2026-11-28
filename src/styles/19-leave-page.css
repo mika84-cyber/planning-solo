@@ -138,6 +138,7 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
+  margin: 0;
   padding: 2px 2px 0;
 }
 .leave-balance-subhead-tracked { margin-top: 6px; }

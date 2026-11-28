@@ -197,4 +197,33 @@ describe("PayDashboard", () => {
     expect(html).toContain("Mon profil de paie");
     expect(html).toContain("Réglages détaillés");
   });
+
+  it("fait toujours totaliser 100 % aux parts de la frise de répartition", () => {
+    const html = renderToStaticMarkup(
+      <PayDashboard
+        {...baseProps}
+        gross={2370}
+        net={1825.42}
+        calculation={{
+          grossComposition: [{ key: "base", label: "Traitement de base", detail: "", amount: 2370 }],
+          grossDeductions: [],
+          grossBeforeDeductions: 2370,
+          variableAdditions: 0,
+          netRatioFixed: 78.4,
+          netRatioVariable: 86.2,
+          estimatedContributions: 506,
+          navigo: 0,
+          mealVoucherDeduction: 0,
+          netBeforeTax: 1864,
+          pasRate: 1.7,
+          incomeTax: 38.58,
+          totalDeductions: 544.58,
+        }}
+      />,
+    );
+    const legend = html.match(/<ul class="pay-bulletin-legend"[\s\S]*?<\/ul>/)?.[0] ?? "";
+    const percents = [...legend.matchAll(/<b>(\d+)\u202f%<\/b>/g)].map((match) => Number(match[1]));
+    expect(percents.length).toBeGreaterThan(0);
+    expect(percents.reduce((sum, value) => sum + value, 0)).toBe(100);
+  });
 });
