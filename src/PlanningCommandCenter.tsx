@@ -126,18 +126,23 @@ export function PlanningCommandCenter({
                 compte vivait dans un volet déplié sous une pilule. */}
             <ul className="worked-days">
               <li className="worked-days-month">
+                <span className="worked-days-kicker">Ce mois</span>
                 <b>{dayCountLabel(workedDays.month.worked)}</b>
-                <small>jour{s(workedDays.month.worked)} travaillé{s(workedDays.month.worked)} ce mois-ci</small>
+                <small>travaillé{s(workedDays.month.worked)}</small>
               </li>
               <li className="worked-days-leave">
+                <span className="worked-days-kicker">Absence{s(workedDays.month.onLeave)}</span>
                 <b>{dayCountLabel(workedDays.month.onLeave)}</b>
-                <small>jour{s(workedDays.month.onLeave)} d’absence ce mois-ci</small>
+                <small>ce mois</small>
               </li>
               <li className="worked-days-year">
+                <span className="worked-days-kicker">{workedDays.year}</span>
                 <b>{dayCountLabel(workedDays.remaining.worked)}</b>
                 <small>{workedDays.tense === "past"
-                  ? `jour${s(workedDays.remaining.worked)} travaillé${s(workedDays.remaining.worked)} en ${workedDays.year}`
-                  : `jour${s(workedDays.remaining.worked)} de travail${workedDays.tense === "future" ? "" : ` restant${s(workedDays.remaining.worked)}`} en ${workedDays.year}`}</small>
+                  ? `travaillé${s(workedDays.remaining.worked)}`
+                  : workedDays.tense === "future"
+                    ? "de travail"
+                    : `restant${s(workedDays.remaining.worked)}`}</small>
               </li>
             </ul>
           </section>

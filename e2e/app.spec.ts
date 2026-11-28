@@ -683,8 +683,9 @@ test("mon planning et ses réglages partagent un seul cadre et l’export conser
   await expect(planning.getByRole("button", { name: "Aujourd’hui" })).toHaveCount(0);
   await expect(planning.locator(".worked-days li")).toHaveCount(3);
   await expect(planning.locator(".worked-days-month")).toContainText("travaillé");
-  await expect(planning.locator(".worked-days-leave")).toContainText("d’absence ce mois-ci");
-  await expect(planning.locator(".worked-days-year")).toContainText(/de travail restants? en \d{4}$/);
+  await expect(planning.locator(".worked-days-leave")).toContainText("Absence");
+  await expect(planning.locator(".worked-days-year")).toContainText(/20\d{2}/);
+  await expect(planning.locator(".worked-days-year")).toContainText(/restants?/);
   await expect(planning.locator(".worked-days-trigger")).toHaveCount(0);
   // Sous l'interrupteur des vacances, la période en cours ou la prochaine.
   await expect(planning.locator(".school-vacation-next")).toContainText(/^(Prochaines|En cours) : /);
@@ -697,17 +698,17 @@ test("mon planning et ses réglages partagent un seul cadre et l’export conser
     "background-color",
     "rgb(152, 84, 56)",
   );
-  // Le premier chiffre est en terracotta à gauche, absences et reste de
-  // l'année empilés à droite ; « Aujourd'hui » vit dans le panneau du mois.
+  // Trois mini-cartes alignées côte à côte : le premier chiffre en terracotta.
   await expect(planning.locator(".worked-days-month b")).toHaveCSS("color", "rgb(154, 74, 46)");
   const [monthBox, leaveBox, yearBox] = await Promise.all([
     planning.locator(".worked-days-month").boundingBox(),
     planning.locator(".worked-days-leave").boundingBox(),
     planning.locator(".worked-days-year").boundingBox(),
   ]);
+  expect(Math.abs(monthBox!.y - leaveBox!.y)).toBeLessThanOrEqual(2);
+  expect(Math.abs(leaveBox!.y - yearBox!.y)).toBeLessThanOrEqual(2);
   expect(leaveBox!.x).toBeGreaterThan(monthBox!.x + monthBox!.width);
-  expect(yearBox!.x).toBeGreaterThan(monthBox!.x + monthBox!.width);
-  expect(yearBox!.y).toBeGreaterThan(leaveBox!.y);
+  expect(yearBox!.x).toBeGreaterThan(leaveBox!.x + leaveBox!.width);
   await expect(page.locator(".month-card-nav").getByRole("button", { name: "Aujourd’hui" })).toBeVisible();
   const monthPanel = await openMonthPanel(page);
   await expect(monthPanel.getByRole("button", { name: "Aujourd’hui" })).toHaveCount(0);
@@ -730,27 +731,31 @@ test("mon planning et ses réglages partagent un seul cadre et l’export conser
 test("changer d’année dans le calendrier change le compte de l’année et les congés restants de l’accueil", async ({ page }) => {
   await page.clock.setFixedTime(OCTOBER_REFERENCE);
   await prepareDemo(page);
-  const yearCount = page.locator(".planning-workspace-shell.framed .worked-days-year small");
+  const yearCard = page.locator(".planning-workspace-shell.framed .worked-days-year");
   const leave = page.locator(".today-leave-balance");
-  await expect(yearCount).toHaveText(/^jours? de travail restants? en 2026$/);
+  await expect(yearCard.locator(".worked-days-kicker")).toHaveText("2026");
+  await expect(yearCard.locator("small")).toHaveText(/^restants?$/);
   await expect(leave.locator(".today-block-note")).toHaveText("à poser");
   const thisYear = await leave.locator("strong").textContent();
 
   // Une année à venir : l'année entière, et ses congés.
   const panel = await openMonthPanel(page);
   await panel.getByRole("button", { name: "Année suivante" }).click();
-  await expect(yearCount).toHaveText(/^jours? de travail en 2027$/);
+  await expect(yearCard.locator(".worked-days-kicker")).toHaveText("2027");
+  await expect(yearCard.locator("small")).toHaveText("de travail");
   await expect(leave.locator(".today-block-note")).toHaveText("en 2027");
   await expect(leave).toHaveAccessibleName(/^Congés restants en 2027 : /);
   // Une année passée : ses jours travaillés.
   await panel.getByRole("button", { name: "Année précédente" }).click();
   await panel.getByRole("button", { name: "Année précédente" }).click();
-  await expect(yearCount).toHaveText(/^jours? travaillés? en 2025$/);
+  await expect(yearCard.locator(".worked-days-kicker")).toHaveText("2025");
+  await expect(yearCard.locator("small")).toHaveText(/^travaillés?$/);
   await expect(leave.locator(".today-block-note")).toHaveText("en 2025");
   // Retour à aujourd'hui : les chiffres de l'année en cours reviennent.
   await page.keyboard.press("Escape");
   await goToCurrentMonth(page);
-  await expect(yearCount).toHaveText(/^jours? de travail restants? en 2026$/);
+  await expect(yearCard.locator(".worked-days-kicker")).toHaveText("2026");
+  await expect(yearCard.locator("small")).toHaveText(/^restants?$/);
   await expect(leave.locator(".today-block-note")).toHaveText("à poser");
   await expect(leave.locator("strong")).toHaveText(thisYear!);
 });
@@ -922,10 +927,11 @@ test("toutes les briques de congés tiennent dans une grille équilibrée, sans 
   expect(rows(stockBoxes)).toHaveLength(1);
   expect(rows(trackedBoxes)).toHaveLength(4);
   const stockWidths = stockBoxes.map((box) => box.width);
-  const trackedWidths = trackedBoxes.map((box) => box.width);
+  const trackedPairWidths = trackedBoxes.slice(0, 6).map((box) => box.width);
   expect(Math.max(...stockWidths) - Math.min(...stockWidths)).toBeLessThanOrEqual(2);
-  expect(Math.max(...trackedWidths) - Math.min(...trackedWidths)).toBeLessThanOrEqual(2);
-  expect(Math.max(...trackedWidths)).toBeLessThan(layout.containerWidth * 0.6);
+  expect(Math.max(...trackedPairWidths) - Math.min(...trackedPairWidths)).toBeLessThanOrEqual(2);
+  expect(Math.max(...trackedPairWidths)).toBeLessThan(layout.containerWidth * 0.6);
+  expect(trackedBoxes[6].width).toBeGreaterThan(layout.containerWidth * 0.95);
   // « Reprendre mes absences précédentes » suit la grille, sur toute sa largeur.
   const previousAbsencesButton = page.locator(".direct-balances-content > .manual-adjustments-trigger");
   await expect(previousAbsencesButton).toBeVisible();
@@ -3343,8 +3349,8 @@ test("la déclaration d’accident réunit les démarches et marque le planning 
   expect(workAccidentBox).not.toBeNull();
   expect(strikeBox).not.toBeNull();
   expect(balancesGridBox).not.toBeNull();
-  expect(Math.abs(workAccidentBox!.width - strikeBox!.width)).toBeLessThanOrEqual(1);
-  expect(workAccidentBox!.width).toBeGreaterThan(balancesGridBox!.width * 0.4);
+  expect(workAccidentBox!.width).toBeGreaterThan(balancesGridBox!.width * 0.95);
+  expect(strikeBox!.width).toBeGreaterThan(balancesGridBox!.width * 0.4);
 });
 
 test("Z Fold ouvert : la déclaration d’accident reste lisible sans débordement", async ({ page }, testInfo) => {
@@ -3370,8 +3376,8 @@ test("Z Fold ouvert : la déclaration d’accident reste lisible sans débordeme
   ]);
   expect(balanceGridBox).not.toBeNull();
   expect(workAccidentBox).not.toBeNull();
-  expect(Math.abs(workAccidentBox!.width - strikeBox!.width)).toBeLessThanOrEqual(1);
-  expect(workAccidentBox!.width).toBeGreaterThan(balanceGridBox!.width * 0.4);
+  expect(workAccidentBox!.width).toBeGreaterThan(balanceGridBox!.width * 0.95);
+  expect(strikeBox!.width).toBeGreaterThan(balanceGridBox!.width * 0.4);
 });
 
 test("la programmation GP suit l’ordre demandé et range tous les espaces au même niveau", async ({ page }, testInfo) => {

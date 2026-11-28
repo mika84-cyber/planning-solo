@@ -77,9 +77,9 @@ describe("PlanningCommandCenter", () => {
     // absences posées, pas seulement les congés : `onLeave`), puis les jours
     // de travail restants dans l'année affichée : ce dernier compte vivait
     // dans un volet déplié sous une pilule jusqu'au 9 novembre 2026.
-    expect(html).toContain('<li class="worked-days-month"><b>16</b><small>jours travaillés ce mois-ci</small></li>');
-    expect(html).toContain('<li class="worked-days-leave"><b>1</b><small>jour d’absence ce mois-ci</small></li>');
-    expect(html).toContain('<li class="worked-days-year"><b>51</b><small>jours de travail restants en 2026</small></li>');
+    expect(html).toContain('<li class="worked-days-month"><span class="worked-days-kicker">Ce mois</span><b>16</b><small>travaillés</small></li>');
+    expect(html).toContain('<li class="worked-days-leave"><span class="worked-days-kicker">Absence</span><b>1</b><small>ce mois</small></li>');
+    expect(html).toContain('<li class="worked-days-year"><span class="worked-days-kicker">2026</span><b>51</b><small>restants</small></li>');
     expect(html).not.toContain("de congé");
     expect(html).not.toContain("31 décembre");
     expect(html).not.toContain("worked-days-trigger");
@@ -100,9 +100,9 @@ describe("PlanningCommandCenter", () => {
         }}
       />,
     );
-    expect(html).toContain("<b>17,5</b><small>jours travaillés ce mois-ci</small>");
-    expect(html).toContain("<b>0</b><small>jour d’absence ce mois-ci</small>");
-    expect(html).toContain("<b>1</b><small>jour de travail restant en 2027</small>");
+    expect(html).toContain("<b>17,5</b><small>travaillés</small>");
+    expect(html).toContain('<span class="worked-days-kicker">Absence</span><b>0</b><small>ce mois</small>');
+    expect(html).toContain('<span class="worked-days-kicker">2027</span><b>1</b><small>restant</small>');
   });
 
   it("suit l’année choisie dans le calendrier : une année entière à venir, une année passée travaillée", () => {
@@ -112,9 +112,9 @@ describe("PlanningCommandCenter", () => {
         workedDays={{ ...baseProps.workedDays, remaining: { ...baseProps.workedDays.remaining, worked }, year, tense }}
       />,
     );
-    expect(render("future", 2027, 212)).toContain('<li class="worked-days-year"><b>212</b><small>jours de travail en 2027</small></li>');
-    expect(render("past", 2025, 205.5)).toContain('<li class="worked-days-year"><b>205,5</b><small>jours travaillés en 2025</small></li>');
-    expect(render("past", 2025, 1)).toContain("<small>jour travaillé en 2025</small>");
+    expect(render("future", 2027, 212)).toContain('<li class="worked-days-year"><span class="worked-days-kicker">2027</span><b>212</b><small>de travail</small></li>');
+    expect(render("past", 2025, 205.5)).toContain('<li class="worked-days-year"><span class="worked-days-kicker">2025</span><b>205,5</b><small>travaillés</small></li>');
+    expect(render("past", 2025, 1)).toContain("<small>travaillé</small>");
   });
 
   it("pendant le choix des dates d’une récupération, demande les heures à poser pour chaque date", () => {

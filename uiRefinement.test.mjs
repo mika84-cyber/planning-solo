@@ -755,8 +755,8 @@ describe("finitions d’interface", () => {
   it("compte les jours travaillés du mois et le reste de l’année dans le calendrier et annonce le prochain mécénat ou heures sup", () => {
     // La carte donne le mois affiché (travaillés, absences de toute nature) et
     // le reste de l'année en trois chiffres (PlanningCommandCenter.test.tsx).
-    expect(planningCommandCenter).toContain("travaillé{s(workedDays.month.worked)} ce mois-ci");
-    expect(planningCommandCenter).toContain("d’absence ce mois-ci");
+    expect(planningCommandCenter).toContain("travaillé{s(workedDays.month.worked)}");
+    expect(planningCommandCenter).toContain("Absence{s(workedDays.month.onLeave)}");
     expect(planningCommandCenter).not.toContain("workedDays.thirds");
     // L'accueil remplace « Travail restant » par le prochain mécénat ou heures
     // sup : son rendu se vérifie dans HomeDashboard.test.tsx.

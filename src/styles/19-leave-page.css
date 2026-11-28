@@ -160,7 +160,6 @@
 }
 .leave-balances-direct .leave-balance-grid button {
   border: 1px solid var(--border-card);
-  border-left: 3px solid var(--balance-color);
   padding: 10px 11px;
 }
 .leave-balances-direct .leave-balance-grid button.leave-balance-stock {
@@ -168,24 +167,29 @@
   display: grid;
   align-content: center;
   justify-items: center;
-  gap: 5px;
-  border: 1px solid color-mix(in srgb, var(--balance-color) 28%, var(--border-card));
-  border-radius: 14px;
-  padding: 12px 8px 10px;
-  background: color-mix(in srgb, var(--balance-color) 7%, #fff);
+  gap: 6px;
+  border-radius: 16px;
+  padding: 11px 8px 10px;
+  background: #fff;
   text-align: center;
 }
-.leave-balance-grid .leave-balance-tracked {
+.leave-balances-direct .leave-balance-grid button.leave-balance-tracked {
   position: relative;
   grid-column: span 3;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 10px 11px;
+  min-height: 46px;
+  border-radius: 13px;
+  padding: 9px 11px;
 }
-.leave-balance-grid .leave-balance-tracked.is-zero {
-  border-left-color: color-mix(in srgb, var(--balance-color) 42%, var(--border-card));
+.leave-balances-direct .leave-balance-grid button.leave-balance-tracked:not(.is-zero) {
+  border-color: color-mix(in srgb, var(--balance-color) 32%, var(--border-card));
+  background: color-mix(in srgb, var(--balance-color) 8%, #fff);
+}
+.leave-balances-direct .leave-balance-grid button.leave-balance-tracked.work_accident {
+  grid-column: 1 / -1;
 }
 .leave-balance-grid button:hover {
   transform: translateY(-1px);
@@ -201,18 +205,28 @@
 .leave-balance-grid button.cet { --balance-color: #2f5fb3; }
 .leave-balance-grid button.work_accident { --balance-color: var(--muted); }
 .leave-balance-grid button.strike { --balance-color: #f28b82; }
-.leave-balance-copy { display: grid; gap: 2px; min-width: 0; }
-.leave-balance-grid .leave-balance-stock-label { display: inline-flex; align-items: center; gap: 5px; color: #2c2621; font-size: 12px; font-weight: 800; line-height: 1.2; }
-.leave-balance-grid .leave-balance-stock-label::before { display: block; width: 6px; height: 6px; flex: none; border-radius: 50%; background: var(--balance-color); content: ""; }
+.leave-balance-copy { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.leave-balance-copy::before { width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--balance-color); content: ""; }
+.leave-balance-tracked.is-zero .leave-balance-copy::before { opacity: 0.65; }
+.leave-balance-grid .leave-balance-stock-label { display: block; color: #2c2621; font-size: 12px; font-weight: 800; line-height: 1.2; }
 .leave-balance-name-short { display: none; }
+.leave-balance-ring { position: relative; display: grid; width: 58px; height: 58px; place-items: center; }
+.leave-balance-ring svg { width: 58px; height: 58px; transform: rotate(-90deg); }
+.leave-balance-ring circle { fill: none; stroke-width: 4.5; }
+.leave-balance-ring .ring-track { stroke: #e9e1d7; }
+.leave-balance-ring .ring-fill { stroke: var(--balance-color); stroke-linecap: round; }
 .leave-balance-tracked .leave-balance-copy > span { display: block; color: #2c2621; font-size: 12px; font-weight: 750; line-height: 1.2; }
 .leave-balance-tracked.is-zero .leave-balance-copy > span { color: var(--muted); font-weight: 650; }
-.leave-balance-grid strong { display: block; margin: 5px 0 2px; line-height: 1; font-variant-numeric: tabular-nums; }
-.leave-balance-stock strong { margin: 2px 0; color: color-mix(in srgb, var(--balance-color) 68%, #2c2621); font-family: var(--font-display); font-size: 27px; font-weight: 700; }
-.leave-balance-tracked strong { flex: none; margin: 0; color: color-mix(in srgb, var(--balance-color) 66%, #2c2621); font-size: 16px; font-weight: 850; white-space: nowrap; }
-.leave-balance-tracked.is-zero strong { color: var(--muted); font-weight: 750; }
-.leave-balance-grid strong i { margin-left: 3px; color: color-mix(in srgb, var(--balance-color) 52%, #2c2621); font-family: system-ui, -apple-system, sans-serif; font-size: 11.5px; font-style: normal; font-weight: 800; }
-.leave-balance-tracked.is-zero :is(strong i, small) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.leave-balance-grid strong { display: block; margin: 0; line-height: 1; font-variant-numeric: tabular-nums; }
+.leave-balance-ring strong { position: absolute; color: color-mix(in srgb, var(--balance-color) 68%, #2c2621); font-size: 19px; font-weight: 850; letter-spacing: -0.02em; }
+.leave-balance-stock.is-empty .leave-balance-ring strong { color: var(--muted); }
+.leave-balance-tracked strong { flex: none; color: color-mix(in srgb, var(--balance-color) 66%, #2c2621); font-size: 13px; font-weight: 850; white-space: nowrap; }
+.leave-balance-tracked:not(.is-zero) strong { border-radius: 999px; padding: 3px 8px; background: color-mix(in srgb, var(--balance-color) 15%, #fff); }
+.leave-balance-tracked.is-zero strong { color: var(--muted); font-size: 14px; font-weight: 700; }
+.leave-balance-grid strong i { margin-left: 3px; color: color-mix(in srgb, var(--balance-color) 52%, #2c2621); font-family: system-ui, -apple-system, sans-serif; font-size: 11px; font-style: normal; font-weight: 800; }
+.leave-balance-ring strong i,
+.leave-balance-tracked small,
+.leave-balance-tracked.is-zero strong i { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .leave-balance-grid small { display: block; color: var(--muted); font-weight: 650; line-height: 1.25; }
 .leave-balance-detail span, .leave-balance-detail i { display: inline; font-style: normal; }
 .leave-balance-grid small.manual-balance-note { color: #7a5b16; }
@@ -1013,7 +1027,7 @@
     gap: 7px;
   }
   .leave-balances-direct .leave-balance-grid button.leave-balance-stock {
-    gap: 4px;
+    gap: 6px;
     padding: 10px 6px 9px;
   }
   .leave-balance-stock .leave-balance-name-full,
@@ -1021,9 +1035,6 @@
   .leave-balance-stock .leave-balance-name-short { display: inline; }
   .leave-balance-grid .leave-balance-detail { display: grid; gap: 1px; }
   .leave-balance-grid .leave-balance-detail span { display: block; }
-  .leave-balances-direct .leave-balance-grid button.leave-balance-stock strong {
-    font-size: 25px;
-  }
   .leave-balances-direct .leave-balance-grid button.leave-balance-tracked {
     padding: 9px 10px;
   }

@@ -17,6 +17,23 @@ const STOCK_SHORT_LABELS: Record<BalanceType, string> = {
   fraction: "Fract.",
 };
 
+const RING_RADIUS = 24;
+const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+
+function remainingRatio(balance: LeaveBalance) {
+  const total = balance.used + balance.remaining;
+  if (total <= 0) return 0;
+  return Math.min(1, Math.max(0, balance.remaining / total));
+}
+
+function countedBalanceNote(type: CountedOnlyType) {
+  if (type === "cet") return "déduit du solde CET";
+  if (type === "strike") return "retenue estimée dans Ma paie";
+  if (type === "other") return "compté dans les jours non travaillés";
+  if (type === "work_accident") return "sans carence · CA superposés recrédités";
+  return null;
+}
+
 type BalanceDetail = {
   date: string;
   units: number;
@@ -67,6 +84,7 @@ export function LeaveBalancesSection({
   ];
   const countedBalanceButton = (type: CountedOnlyType) => {
     const used = countedOnly[type].used;
+    const note = countedBalanceNote(type);
     return (
       <button
         type="button"
@@ -77,17 +95,7 @@ export function LeaveBalancesSection({
       >
         <span className="leave-balance-copy">
           <span>{typeLabelFor(type, used)}</span>
-          <small>
-            {type === "cet"
-              ? "déduit du solde CET"
-              : type === "strike"
-                ? "retenue estimée dans Ma paie"
-                : type === "other"
-                  ? "compté dans les jours non travaillés"
-                  : type === "work_accident"
-                    ? "sans carence · CA superposés recrédités"
-                    : "sans effet sur les congés"}
-          </small>
+          {note ? <small>{note}</small> : null}
         </span>
         <strong>
           {used.toLocaleString("fr-FR")}
@@ -123,35 +131,52 @@ export function LeaveBalancesSection({
           <div className="leave-balance-subhead" aria-hidden="true">
             <span>Soldes à poser</span>
           </div>
-          {balances.map((balance) => (
-            <button
-              type="button"
-              key={balance.type}
-              className={`${balance.type} leave-balance-stock`}
-              onClick={() => onSelectBalance(balance.type)}
-              aria-label={`Afficher le détail de ${leaveTypeLabel(balance.type)}`}
-            >
-              <span className="leave-balance-stock-label">
-                <span className="leave-balance-name-full">{typeLabelFor(balance.type, balance.remaining)}</span>
-                <span className="leave-balance-name-short" aria-hidden="true">{STOCK_SHORT_LABELS[balance.type]}</span>
-              </span>
-              <strong>
-                {balance.remaining.toLocaleString("fr-FR")}
-                <i>j</i>
-              </strong>
-              <small className="leave-balance-detail">
-                <span>{balance.taken.toLocaleString("fr-FR")} déjà pris</span>
-                <i> · </i>
-                <span>{balance.upcoming.toLocaleString("fr-FR")} à venir</span>
-              </small>
-              {balance.manualUsed > 0 ? (
-                <small className="manual-balance-note">
-                  dont {balance.manualUsed.toLocaleString("fr-FR")} saisi
-                  {s(balance.manualUsed)} sans date
+          {balances.map((balance) => {
+            const ratio = remainingRatio(balance);
+            return (
+              <button
+                type="button"
+                key={balance.type}
+                className={`${balance.type} leave-balance-stock${balance.remaining === 0 ? " is-empty" : ""}`}
+                onClick={() => onSelectBalance(balance.type)}
+                aria-label={`Afficher le détail de ${leaveTypeLabel(balance.type)}`}
+              >
+                <span className="leave-balance-stock-label">
+                  <span className="leave-balance-name-full">{typeLabelFor(balance.type, balance.remaining)}</span>
+                  <span className="leave-balance-name-short" aria-hidden="true">{STOCK_SHORT_LABELS[balance.type]}</span>
+                </span>
+                <span className="leave-balance-ring">
+                  <svg viewBox="0 0 58 58" aria-hidden="true">
+                    <circle className="ring-track" cx="29" cy="29" r={RING_RADIUS} />
+                    {ratio > 0 ? (
+                      <circle
+                        className="ring-fill"
+                        cx="29"
+                        cy="29"
+                        r={RING_RADIUS}
+                        strokeDasharray={`${(ratio * RING_CIRCUMFERENCE).toFixed(1)} ${RING_CIRCUMFERENCE.toFixed(1)}`}
+                      />
+                    ) : null}
+                  </svg>
+                  <strong>
+                    {balance.remaining.toLocaleString("fr-FR")}
+                    <i> restant{s(balance.remaining)}</i>
+                  </strong>
+                </span>
+                <small className="leave-balance-detail">
+                  <span>{balance.taken.toLocaleString("fr-FR")} déjà pris</span>
+                  <i> · </i>
+                  <span>{balance.upcoming.toLocaleString("fr-FR")} à venir</span>
                 </small>
-              ) : null}
-            </button>
-          ))}
+                {balance.manualUsed > 0 ? (
+                  <small className="manual-balance-note">
+                    dont {balance.manualUsed.toLocaleString("fr-FR")} saisi
+                    {s(balance.manualUsed)} sans date
+                  </small>
+                ) : null}
+              </button>
+            );
+          })}
           <div className="leave-balance-subhead leave-balance-subhead-tracked" aria-hidden="true">
             <span>Autres absences</span>
           </div>

@@ -145,15 +145,12 @@
   padding: 0;
 }
 
-/* Trois chiffres à même la carte : les jours travaillés et les jours d'absence
-   du mois affiché, puis les jours de travail restants dans l'année. Le
-   premier est en terracotta ; un filet sépare les colonnes. Jusqu'au
-   9 novembre 2026, une pilule ouvrait un volet par-dessus le calendrier pour
-   donner le reste de l'année. */
+/* Proposition B : trois mini-cartes centrées de même taille avec point
+   couleur, puis l'encart violet doux des vacances scolaires juste dessous. */
 .worked-days {
   display: grid;
-  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.18fr);
-  gap: 6px 8px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
   flex: 1 1 220px;
   min-width: 220px;
   margin: 0;
@@ -168,57 +165,53 @@
   min-width: 0;
 }
 .worked-days li {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
   min-width: 0;
   border: 1px solid var(--border-control);
   border-radius: 13px;
+  padding: 10px 6px;
   background: var(--surface-soft);
+  text-align: center;
 }
-.worked-days li.worked-days-month {
-  grid-area: 1 / 1 / span 2 / 2;
-  display: grid;
-  align-content: center;
-  gap: 5px;
-  padding: 12px 13px;
-  border-radius: 15px;
-}
-.worked-days li:is(.worked-days-leave, .worked-days-year) {
-  grid-column: 2;
-  display: flex;
-  flex-direction: row-reverse;
+.worked-days-kicker {
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 8px 12px;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 750;
+  line-height: 1.15;
 }
+.worked-days-kicker::before {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--muted);
+  content: "";
+}
+.worked-days-month .worked-days-kicker::before { background: #9a4a2e; }
+.worked-days-year .worked-days-kicker::before { background: #2b6f4e; }
 .worked-days li b {
   flex: none;
   color: var(--text);
-  font-family: var(--font-display);
-  font-size: 2.1rem;
-  font-weight: 600;
-  line-height: 0.95;
+  font-family: inherit;
+  font-size: 1.42rem;
+  font-weight: 850;
+  line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 .worked-days li.worked-days-month b { color: #9a4a2e; }
-.worked-days li:is(.worked-days-leave, .worked-days-year) b {
-  font-family: inherit;
-  font-size: 1.08rem;
-  font-weight: 800;
-  line-height: 1;
-}
 .worked-days li.worked-days-year b { color: #2b6f4e; }
 .worked-days li small {
-  color: #6b5d50;
-  font-size: 0.7rem;
-  font-weight: 700;
-  line-height: 1.22;
-  text-align: left;
-  text-wrap: balance;
-}
-.worked-days li.worked-days-month small {
-  color: var(--text);
-  font-size: 0.74rem;
-  opacity: 0.84;
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 650;
+  line-height: 1.2;
+  text-align: center;
 }
 
 @media (max-width: 720px) {

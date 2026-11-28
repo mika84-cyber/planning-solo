@@ -48,10 +48,14 @@ html[data-theme="dark"] .work-exchange-cycle-calendar .exchange-cycle-day.select
    lisible sur sombre. */
 html[data-theme="dark"] .leave-balance-grid > button strong { color: color-mix(in srgb, var(--balance-color) 72%, #fff); }
 html[data-theme="dark"] .leave-balance-grid > button strong i { color: inherit; }
-html[data-theme="dark"] .leave-balances-direct .leave-balance-grid button.leave-balance-stock { border-color: color-mix(in srgb, var(--balance-color) 32%, rgba(255, 244, 232, 0.14)); background: color-mix(in srgb, var(--balance-color) 11%, #231f1c); }
+html[data-theme="dark"] .leave-balances-direct .leave-balance-grid button.leave-balance-stock { border-color: rgba(255, 244, 232, 0.12); background: #24201d; }
+html[data-theme="dark"] .leave-balance-ring .ring-track { stroke: rgba(255, 244, 232, 0.13); }
+html[data-theme="dark"] .leave-balance-ring .ring-fill { stroke: color-mix(in srgb, var(--balance-color) 76%, #fff); }
+html[data-theme="dark"] .leave-balance-stock.is-empty .leave-balance-ring strong { color: #8c8176; }
+html[data-theme="dark"] .leave-balances-direct .leave-balance-grid button.leave-balance-tracked:not(.is-zero) { border-color: color-mix(in srgb, var(--balance-color) 32%, rgba(255, 244, 232, 0.14)); background: color-mix(in srgb, var(--balance-color) 11%, #231f1c); }
+html[data-theme="dark"] .leave-balance-tracked:not(.is-zero) strong { background: color-mix(in srgb, var(--balance-color) 20%, #1c1917); }
 html[data-theme="dark"] .leave-balance-grid > button.leave-balance-tracked.is-zero strong { color: #8c8176; }
 html[data-theme="dark"] .leave-balance-grid > button.leave-balance-tracked.is-zero .leave-balance-copy > span { color: #b5a99c; }
-html[data-theme="dark"] .leave-balance-grid > button.leave-balance-tracked.is-zero { border-left-color: color-mix(in srgb, var(--balance-color) 42%, rgba(255, 244, 232, 0.12)); }
 /* Les repères de type de congé gardent la couleur du mode clair. */
 html[data-theme="dark"] .leave-choices button > i { background: var(--person-color); }
 
@@ -373,10 +377,12 @@ html[data-theme="dark"] .wish-conversion .wish-conversion-continue { background:
 html[data-theme="dark"] .wish-conversion .wish-conversion-continue.is-cancel { background: #c9475b; color: #fff; }
 html[data-theme="dark"] .wish-conversion .wish-conversion-continue:disabled { border-color: rgba(255, 244, 232, 0.11); background: #25211d; color: #a69b8e; }
 
-/* Repères du mois dans Mon planning (Proposition 3 : nombres colorés, cases neutres). */
-html[data-theme="dark"] .worked-days li { border-color: rgba(255, 244, 232, 0.17); background: #26221e; }
+/* Repères du mois dans Mon planning (Proposition B : 3 mini-cartes centrées). */
+html[data-theme="dark"] .worked-days li { border-color: rgba(255, 244, 232, 0.12); background: #26221e; }
 html[data-theme="dark"] .worked-days li.worked-days-month b { color: #e8a787; }
+html[data-theme="dark"] .worked-days-month .worked-days-kicker::before { background: #e8a787; }
 html[data-theme="dark"] .worked-days li.worked-days-year b { color: #8fd6ae; }
+html[data-theme="dark"] .worked-days-year .worked-days-kicker::before { background: #8fd6ae; }
 
 /* Plannings PDF en sombre : réglages sobres, groupes éclaircis et cartes lisibles. */
 html[data-theme="dark"] .pdf-quick-settings { border-color: rgba(255, 244, 232, 0.12); background: #24201d; }

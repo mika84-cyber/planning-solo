@@ -95,21 +95,20 @@
 .weekdays {
   margin-bottom: 7px;
 }
-/* Le mois en tête du calendrier (MonthNavigation) : titre « Mois Année » calé
-   à gauche et capsule [ ‹ | Aujourd'hui | › ] calée à droite (immobile d'un
-   mois à l'autre). */
+/* Le mois en tête du calendrier (MonthNavigation) : les deux capsules
+   [ Mois Année ⌄ ] et [ ‹ | Aujourd'hui | › ] occupent toute la ligne côte à
+   côte (50 / 50, alignées sur Poser un congé / Faire un échange). */
 .month-card-nav {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 10px;
   margin-bottom: 14px;
 }
 .month-card-title {
   display: flex;
-  flex: 1 1 auto;
-  align-items: center;
-  justify-content: flex-start;
+  align-items: stretch;
+  width: 100%;
   min-width: 0;
   margin: 0;
   color: var(--text);
@@ -118,20 +117,22 @@
   font-weight: 700;
   letter-spacing: -.01em;
   line-height: 1;
-  text-align: left;
+  text-align: center;
 }
 /* Capsule unifiée à droite : flèche précédente, Aujourd'hui, flèche suivante. */
 .month-card-controls {
-  display: inline-flex;
-  flex: none;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 40px;
   align-items: stretch;
+  width: 100%;
+  min-width: 0;
   overflow: hidden;
   border: 1px solid var(--border-control);
   border-radius: 999px;
   background: var(--surface);
 }
 .month-card-controls .period-step {
-  width: 36px;
+  width: 100%;
   height: 36px;
   min-height: 36px;
   border: 0;
@@ -145,12 +146,14 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 100%;
+  min-width: 0;
   min-height: 36px;
   border: 0;
   border-right: 1px solid var(--border-soft);
   border-left: 1px solid var(--border-soft);
   border-radius: 0;
-  padding: 0 12px;
+  padding: 0 8px;
   background: color-mix(in srgb, var(--accent) 11%, var(--surface));
   color: var(--accent-strong);
   font-size: 0.78rem;
@@ -169,14 +172,16 @@
   color: var(--accent-strong);
 }
 /* Le sélecteur du mois reprend la même pilule douce que la capsule de droite :
-   même hauteur, même bordure fine, texte bien lisible. */
-.month-card-picker { min-width: 0; }
+   même hauteur, même bordure fine, texte centré sur toute sa moitié. */
+.month-card-picker { width: 100%; min-width: 0; }
 .month-card-picker .choice-picker-trigger {
+  justify-content: center;
   gap: 6px;
+  width: 100%;
   min-height: 38px;
   border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border-control));
   border-radius: 999px;
-  padding: 0 13px 0 15px;
+  padding: 0 12px;
   background: color-mix(in srgb, var(--accent) 5%, #fff);
   color: var(--text);
   font: inherit;
@@ -824,30 +829,33 @@
   .month-card {
     padding: 7px;
   }
-  /* Le titre à gauche et la capsule à droite tiennent sur une ligne, même avec
+  /* Les deux capsules se partagent toute la ligne (50/50), même avec
      « Septembre 2026 » à 320 px. */
   .month-card-nav {
-    gap: 6px;
+    gap: 8px;
     margin-bottom: 12px;
   }
   .month-card-title {
-    font-size: clamp(0.88rem, 4vw, 1.08rem);
+    font-size: clamp(0.8rem, 3.8vw, 1.06rem);
   }
   .month-card-picker .choice-picker-trigger {
     gap: 4px;
     min-height: 36px;
-    padding: 0 9px 0 11px;
+    padding: 0 8px;
   }
   .month-card-picker .choice-picker-trigger svg { width: 14px; }
+  .month-card-controls {
+    grid-template-columns: 28px minmax(0, 1fr) 28px;
+  }
   .month-card-controls .period-step {
-    width: 28px;
+    width: 100%;
     height: 34px;
     min-height: 34px;
   }
   .month-card-controls .period-step svg { width: 14px; }
   .month-nav-today {
     min-height: 34px;
-    padding: 0 8px;
+    padding: 0 4px;
     font-size: 0.72rem;
   }
   .weekdays,

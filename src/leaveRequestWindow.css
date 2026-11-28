@@ -214,10 +214,10 @@ html[data-theme="dark"] .lrw-backdrop { background: rgba(10, 8, 6, 0.74); }
 /* 4. Calendrier fluide en ruban continu */
 .lrw-cal { margin: 0; border: 0; padding: 4px 14px 12px; background: none; box-shadow: none; }
 .lrw-cal .month-card-nav { gap: 6px; margin: 0 2px 10px; }
-#request-panel .lrw-cal .month-card-title { font-size: 0.96rem; font-weight: 700; }
-#request-panel .lrw-cal .month-card-picker .choice-picker-trigger { min-height: 34px; height: 34px; padding: 0 11px; border-color: var(--lrw-line); background: var(--lrw-elev); color: var(--lrw-ink); }
-#request-panel .lrw-cal .month-card-controls { border-color: var(--lrw-line); background: var(--lrw-elev); }
-#request-panel .lrw-cal .month-card-controls .period-step { width: 30px; height: 32px; min-height: 32px; border: 0; background: transparent; color: var(--lrw-ink); box-shadow: none; }
+#request-panel .lrw-cal .month-card-title { font-size: 0.94rem; font-weight: 700; }
+#request-panel .lrw-cal .month-card-picker .choice-picker-trigger { min-height: 34px; height: 34px; padding: 0 8px; border-color: var(--lrw-line); background: var(--lrw-elev); color: var(--lrw-ink); }
+#request-panel .lrw-cal .month-card-controls { grid-template-columns: 28px minmax(0, 1fr) 28px; border-color: var(--lrw-line); background: var(--lrw-elev); }
+#request-panel .lrw-cal .month-card-controls .period-step { width: 100%; height: 32px; min-height: 32px; border: 0; background: transparent; color: var(--lrw-ink); box-shadow: none; }
 #request-panel .lrw-cal .month-card-controls .month-nav-today { min-height: 32px; border-color: var(--lrw-line); }
 #request-panel .lrw-cal .month-card-controls :is(.period-step, .month-nav-today):hover { background: var(--lrw-soft); }
 

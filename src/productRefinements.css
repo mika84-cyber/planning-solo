@@ -99,12 +99,8 @@ html { scroll-padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
   background: #fff;
 }
 .app-shell .pay-app-screen { background: #fff; }
-.app-shell .leave-balances-direct .leave-balance-grid > button.leave-balance-stock {
+.app-shell .leave-balances-direct .leave-balance-grid > button {
   border-width: 1px;
-}
-.app-shell .leave-balances-direct .leave-balance-grid > button.leave-balance-tracked {
-  /* Filet couleur à gauche sur les sept suivis d'absences. */
-  border-width: 1px 1px 1px 3px;
 }
 .app-shell .overtime-balance-summary > article { border-width: 1px; }
 .app-shell .pay-missing-guidance {

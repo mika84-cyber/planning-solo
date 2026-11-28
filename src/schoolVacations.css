@@ -31,12 +31,11 @@
 .school-vacation-settings {
   display: grid;
   gap: 4px;
-  margin-top: 6px;
-  border: 0;
-  border-top: 1px solid var(--line);
-  border-radius: 0;
-  padding: 10px 2px 0;
-  background: none;
+  margin-top: 9px;
+  border: 1px solid color-mix(in srgb, #7446d6 26%, var(--border-control));
+  border-radius: 14px;
+  padding: 9px 11px;
+  background: color-mix(in srgb, #7446d6 7%, var(--surface));
 }
 .school-vacation-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 30px; }
 /* Sous la ligne, la période en cours ou la prochaine de la zone. */
@@ -150,6 +149,7 @@
 @media (max-width: 720px) {
   .day.school-vacation-day { --vacation-bar: 5px; }
 }
+html[data-theme="dark"] .school-vacation-settings { border-color: rgba(168, 139, 235, 0.30); background: rgba(168, 139, 235, 0.11); }
 html[data-theme="dark"] .school-vacation-zone small { border-color: rgba(182, 158, 235, 0.36); background: rgba(138, 108, 206, 0.18); color: #cbb9f5; }
 html[data-theme="dark"] .school-vacation-switch > span { border-color: rgba(182, 158, 235, 0.42); background: #191614; }
 html[data-theme="dark"] .school-vacation-switch > span i { background: #a993db; }

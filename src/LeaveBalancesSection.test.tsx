@@ -54,18 +54,18 @@ describe("LeaveBalancesSection", () => {
     // La classe de la carte est celle du type : c'est elle qui porte sa couleur
     // (--balance-color), sur le filet, le chiffre et sa mention. « restants » ou
     // « pris » suit le chiffre dans le même <strong>, puis la ligne d'explication.
-    expect(html).toMatch(/<button type="button" class="annual leave-balance-stock"[^>]*><span class="leave-balance-stock-label"><span class="leave-balance-name-full">Congés annuels<\/span><span class="leave-balance-name-short" aria-hidden="true">CA<\/span><\/span><strong>28<i>j<\/i><\/strong><small class="leave-balance-detail"><span>1 déjà pris<\/span><i> · <\/i><span>1 à venir<\/span><\/small>/);
-    expect(html).toMatch(/<button type="button" class="fraction leave-balance-stock"[^>]*><span class="leave-balance-stock-label"><span class="leave-balance-name-full">[^<]*fractionnement<\/span><span class="leave-balance-name-short" aria-hidden="true">Fract\.<\/span><\/span><strong>1<i>j<\/i><\/strong>/);
-    expect(html).toMatch(/<button type="button" class="sick leave-balance-tracked"[^>]*><span class="leave-balance-copy"><span>Maladie<\/span><small>sans effet sur les congés<\/small><\/span><strong>2<i>pris<\/i><\/strong>/);
+    expect(html).toMatch(/<button type="button" class="annual leave-balance-stock"[^>]*><span class="leave-balance-stock-label"><span class="leave-balance-name-full">Congés annuels<\/span><span class="leave-balance-name-short" aria-hidden="true">CA<\/span><\/span><span class="leave-balance-ring">[\s\S]*?<strong>28<i> restants<\/i><\/strong><\/span><small class="leave-balance-detail"><span>1 déjà pris<\/span><i> · <\/i><span>1 à venir<\/span><\/small>/);
+    expect(html).toMatch(/<button type="button" class="fraction leave-balance-stock"[^>]*><span class="leave-balance-stock-label"><span class="leave-balance-name-full">[^<]*fractionnement<\/span><span class="leave-balance-name-short" aria-hidden="true">Fract\.<\/span><\/span><span class="leave-balance-ring">[\s\S]*?<strong>1<i> restant<\/i><\/strong><\/span>/);
+    expect(html).toMatch(/<button type="button" class="sick leave-balance-tracked"[^>]*><span class="leave-balance-copy"><span>Maladie<\/span><\/span><strong>2<i>pris<\/i><\/strong>/);
+    expect(html).not.toContain("sans effet sur les congés");
     expect(html).toMatch(/<button type="button" class="cet leave-balance-tracked is-zero"[^>]*><span class="leave-balance-copy"><span>[^<]+<\/span><small>déduit du solde CET<\/small><\/span><strong>0<i>pris<\/i><\/strong>/);
     expect(html).toMatch(/<button type="button" class="strike leave-balance-tracked is-zero"[^>]*>[\s\S]*?<small>retenue estimée dans Ma paie<\/small>/);
   });
 
-  it("affiche les trois soldes à poser en trio épuré sans barre de progression", () => {
+  it("affiche les trois soldes à poser avec leur anneau circulaire", () => {
     const html = renderSection();
-    expect(html).toContain('class="annual leave-balance-stock"');
-    expect(html).toContain('class="rtt leave-balance-stock"');
-    expect(html).toContain('class="fraction leave-balance-stock"');
+    expect(html.match(/class="leave-balance-ring"/g)).toHaveLength(3);
+    expect(html.match(/class="ring-fill"/g)).toHaveLength(3);
     expect(html).not.toContain("--used:");
   });
 });
