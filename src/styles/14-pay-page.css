@@ -1606,7 +1606,6 @@
   .variable-pay-heading-actions { align-items: center; flex-direction: row; }
   .holiday-pay-amount { width: fit-content; }
   .variable-pay-card .variable-pay-heading-actions { align-items: flex-end; }
-  .variable-pay-card .pay-month-nav.compact { display: block; flex: 0 0 168px; width: 168px; }
   .pay-function-card { border-radius: 12px; }
   .pay-function-card>header { align-items: flex-start; }
   .payslip-period-fallback { grid-template-columns: repeat(2, minmax(0, 1fr)); }

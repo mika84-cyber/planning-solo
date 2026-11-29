@@ -10,7 +10,6 @@
 }
 
 @media (max-width: 720px) {
-  .pay-month-nav.compact { flex-wrap: wrap; }
 }
 
 /* Les actions d'une absence sont immédiatement visibles dans la fiche du jour. */

@@ -51,7 +51,7 @@ describe("HomeDashboard", () => {
 
   // Ancien contrôle textuel d'uiRefinement.test.mjs, devenu test de rendu.
   it("place le choix du groupe dans l’en-tête d’Aujourd’hui, sans carte à part", () => {
-    const heading = (html: string) => html.slice(html.indexOf('<div class="today-overview-heading">'), html.indexOf('<div class="today-blocks">'));
+    const heading = (html: string) => html.slice(html.indexOf('<div class="today-overview-heading'), html.indexOf('<div class="today-blocks">'));
     const chosen = renderToStaticMarkup(<HomeDashboard {...baseProps} hasConfiguredGroup />);
     expect(heading(chosen)).toContain('<button class="soft-detail-button group-heading-action" type="button" aria-label="Je suis groupe 2. Modifier mon groupe">Je suis groupe 2</button>');
     expect(chosen).not.toContain("today-group-card");
@@ -60,13 +60,13 @@ describe("HomeDashboard", () => {
   });
 
   // Ancien contrôle textuel d'uiRefinement.test.mjs, devenu test de rendu.
-  it("présente les repères du jour en blocs, la journée en tête et le prochain férié travaillé", () => {
+  it("présente les repères du jour avec statut intégré en tête, deux cartes repères et rappels dessous", () => {
     const labels = (html: string) => [...html.matchAll(/class="today-block-label">([^<]*)</g)].map((match) => match[1]);
     const today = { ...baseProps.today, nextWorkedHoliday: { date: new Date(2026, 10, 11), name: "Armistice" } };
     const html = renderToStaticMarkup(<HomeDashboard {...baseProps} today={today} />);
-    expect(labels(html)).toEqual(["Aujourd’hui", "Prochain jour travaillé", "Congés restants", "Prochain férié travaillé", "Prochain mécénat"]);
-    // La journée a le format des autres lignes : sa couleur tient à sa classe.
-    expect(html).toContain('<article class="today-block today-status tone-work"><span class="today-block-icon" aria-hidden="true">');
+    expect(labels(html)).toEqual(["Prochain travail", "Congés restants", "Prochain férié travaillé", "Prochain mécénat"]);
+    // Le statut du jour est intégré dans l'en-tête teinté (sans doublon « Aujourd’hui »).
+    expect(html).toContain('<div class="today-overview-heading today-status tone-work">');
     expect(html).toContain('<span class="today-block-label">Prochain férié travaillé</span><strong class="is-date">');
     expect(html).toContain('<small class="today-block-note">Armistice</small>');
     // Pas de férié travaillé à venir : pas de ligne vide. Ni grille ni éphéméride.
@@ -149,7 +149,7 @@ describe("HomeDashboard", () => {
   // Ancien contrôle textuel d'uiRefinement.test.mjs, devenu test de rendu.
   it("annonce le prochain mécénat ou les prochaines heures sup à la place du travail restant", () => {
     const html = renderToStaticMarkup(<HomeDashboard {...baseProps} />);
-    expect(html).toContain('<button class="today-block today-next-extra" type="button" aria-label="Prochain mécénat : Sam 12/09, 19 h – 23 h. Afficher les heures et mécénats.">');
+    expect(html).toContain('<button class="today-block today-reminder today-next-extra" type="button" aria-label="Prochain mécénat : Sam 12/09, 19 h – 23 h. Afficher les heures et mécénats.">');
     expect(html).not.toContain("today-remaining-work");
     expect(html).toContain("Prochain mécénat");
     expect(html).toContain("19 h – 23 h");

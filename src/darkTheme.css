@@ -377,12 +377,10 @@ html[data-theme="dark"] .wish-conversion .wish-conversion-continue { background:
 html[data-theme="dark"] .wish-conversion .wish-conversion-continue.is-cancel { background: #c9475b; color: #fff; }
 html[data-theme="dark"] .wish-conversion .wish-conversion-continue:disabled { border-color: rgba(255, 244, 232, 0.11); background: #25211d; color: #a69b8e; }
 
-/* Repères du mois dans Mon planning (Proposition B : 3 mini-cartes centrées). */
+/* Repères du mois dans Mon planning (3 mini-cartes centrées). */
 html[data-theme="dark"] .worked-days li { border-color: rgba(255, 244, 232, 0.12); background: #26221e; }
 html[data-theme="dark"] .worked-days li.worked-days-month b { color: #e8a787; }
-html[data-theme="dark"] .worked-days-month .worked-days-kicker::before { background: #e8a787; }
 html[data-theme="dark"] .worked-days li.worked-days-year b { color: #8fd6ae; }
-html[data-theme="dark"] .worked-days-year .worked-days-kicker::before { background: #8fd6ae; }
 
 /* Plannings PDF en sombre : réglages sobres, groupes éclaircis et cartes lisibles. */
 html[data-theme="dark"] .pdf-quick-settings { border-color: rgba(255, 244, 232, 0.12); background: #24201d; }
@@ -406,7 +404,17 @@ html[data-theme="dark"] .pdf-doc-download { background: color-mix(in srgb, var(-
 html[data-theme="dark"] .pdf-doc:hover:not(:disabled) .pdf-doc-download { background: color-mix(in srgb, var(--doc-tone) 32%, #1c1917); }
 
 /* Accueil & pose de congé en sombre : groupe en pilule sobre, pastille note et CET/Jour exceptionnel éclaircis. */
-html[data-theme="dark"] .today-overview-heading .soft-detail-button.group-heading-action { border-color: rgba(212, 134, 96, 0.36); background: rgba(182, 100, 63, 0.14); color: #f0c2a8; }
+/* En un coup d'œil (Proposition C) en mode sombre : bandeau du jour teinté,
+   date très lisible, 2 cartes repères sombres et rappels discrets. */
+html[data-theme="dark"] .app-shell .today-overview > .today-overview-heading.today-status { border-bottom-color: rgba(114, 206, 158, 0.28); background: rgba(71, 168, 118, 0.2); --block-ink: #8fd6ae; }
+html[data-theme="dark"] .app-shell .today-overview > .today-overview-heading.today-status.tone-off { border-bottom-color: rgba(255, 244, 232, 0.14); background: rgba(184, 170, 155, 0.16); --block-ink: #dcd0c3; }
+html[data-theme="dark"] .app-shell .today-overview > .today-overview-heading.today-status.tone-training { border-bottom-color: rgba(237, 208, 121, 0.28); background: rgba(214, 176, 68, 0.2); --block-ink: #edd079; }
+html[data-theme="dark"] .app-shell .today-overview > .today-overview-heading.today-status:is(.tone-leave, .tone-recovery) { border-bottom-color: rgba(243, 161, 181, 0.28); background: rgba(224, 108, 134, 0.22); --block-ink: #f3a1b5; }
+html[data-theme="dark"] .app-shell .today-overview > .today-overview-heading.today-status.tone-exchange { border-bottom-color: rgba(140, 219, 230, 0.28); background: rgba(88, 184, 198, 0.2); --block-ink: #8cdbe6; }
+html[data-theme="dark"] .app-shell .today-overview-heading .today-heading-date { color: #f4eee6; }
+html[data-theme="dark"] .today-metric { border-color: rgba(255, 244, 232, 0.12); background: #26221e; }
+html[data-theme="dark"] .today-reminder { border-top-color: rgba(255, 244, 232, 0.09); }
+html[data-theme="dark"] .today-overview-heading .soft-detail-button.group-heading-action { border-color: rgba(212, 134, 96, 0.36); background: rgba(31, 28, 25, 0.72); color: #f0c2a8; }
 html[data-theme="dark"] .today-next-note .today-note-more { background: rgba(217, 114, 126, 0.18); color: #f4a4ae; }
 html[data-theme="dark"] .request-choice .request-choice-row.leave-choice-cet { --leave-choice-accent: #6c9cf0; }
 html[data-theme="dark"] .request-choice .request-choice-row.leave-choice-exceptional { --leave-choice-accent: #d89b4a; }

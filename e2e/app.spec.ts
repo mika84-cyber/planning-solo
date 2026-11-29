@@ -436,28 +436,23 @@ test("le coup d’œil donne le prochain férié travaillé, même l’année su
 
 test("les cartes intérieures restent légères avec des bordures visibles et une ombre douce", async ({ page }, testInfo) => {
   await prepareDemo(page);
-  const card = page.locator('.today-blocks');
-  // « En un coup d'œil » : des lignes au même format posées dans la carte,
-  // séparées par des filets qui commencent après l'icône ; la journée n'a pas
-  // de fond coloré. Sur ordinateur, les mêmes lignes en deux colonnes, un
-  // filet vertical entre elles, sans filet en haut de chaque colonne.
-  const phone = (page.viewportSize()?.width || 0) <= 720;
-  await expect(card).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-  await expect(page.locator('.today-status')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-  await expect(page.locator('.today-leave-balance')).toHaveCSS('border-top-width', '0px');
-  expect(await page.locator('.today-next-work').evaluate((node) => getComputedStyle(node, '::before').backgroundColor)).toBe('rgb(239, 229, 218)');
-  expect(await page.locator('.today-status').evaluate((node) => getComputedStyle(node, '::before').content)).toBe('none');
-  if (!phone) {
-    expect(await card.evaluate((node) => getComputedStyle(node, '::after').backgroundColor)).toBe('rgb(239, 229, 218)');
-    const columnHeads = await card.evaluate((node) => {
-      const blocks = [...node.children] as HTMLElement[];
-      const left = blocks[0].getBoundingClientRect().x;
-      const right = blocks.filter((block) => block.getBoundingClientRect().x > left + 1);
-      return { right: right.length, headLine: right.length ? getComputedStyle(right[0], '::before').display : 'none' };
-    });
-    expect(columnHeads.right).toBeGreaterThan(0);
-    expect(columnHeads.headLine).toBe('none');
-  }
+  const card = page.locator(".today-blocks");
+  // « En un coup d'œil » (Proposition C) : statut du jour teinté dans l'en-tête,
+  // deux cartes repères côte à côte dessous, puis rappels pleine largeur séparés
+  // par un filet.
+  await expect(card).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  const [statusBox, nextWorkBox, leaveBox] = await Promise.all([
+    page.locator(".today-status").boundingBox(),
+    page.locator(".today-next-work").boundingBox(),
+    page.locator(".today-leave-balance").boundingBox(),
+  ]);
+  expect(statusBox && nextWorkBox && leaveBox).toBeTruthy();
+  expect(nextWorkBox!.y).toBeGreaterThanOrEqual(statusBox!.y + statusBox!.height - 1);
+  expect(Math.abs(nextWorkBox!.y - leaveBox!.y)).toBeLessThanOrEqual(2);
+  expect(leaveBox!.x).toBeGreaterThan(nextWorkBox!.x + nextWorkBox!.width - 1);
+  expect(Math.abs(nextWorkBox!.width - leaveBox!.width)).toBeLessThanOrEqual(2);
+  await expect(page.locator(".today-next-work")).toHaveCSS("border-top-width", "1px");
+  await expect(page.locator(".today-leave-balance")).toHaveCSS("border-top-width", "1px");
   await card.scrollIntoViewIfNeeded();
   await page.screenshot({ path: `previews/light-cards-${testInfo.project.name}.png` });
   await goToSection(page, "pay");
@@ -5113,7 +5108,7 @@ test("l’en-tête et les années sont confortables", async ({ page }, testInfo)
   await expect(page.locator(".section-dock")).toBeVisible();
   await expect(update).toBeVisible();
   await expect(page.locator(".today-overview")).toHaveCSS("border-top-color", await cssTokenRgb(page, "--border-card"));
-  await expect(page.locator(".today-overview-heading")).toHaveCSS("background-color", CHAPTER_TINT);
+  await expect(page.locator(".today-overview-heading")).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   const todayHeadingBox = await page.locator(".today-overview-heading").boundingBox();
   const headerBox = await header.boundingBox();
   const todayOverviewBox = await page.locator(".today-overview").boundingBox();
@@ -5160,44 +5155,20 @@ test("l’en-tête et les années sont confortables", async ({ page }, testInfo)
   if (viewportWidth > 720) {
     await expect(page.locator(".home-notes-section")).toHaveCSS("border-left-width", accentSpine(page));
   }
-  if (viewportWidth > 720) {
-    const [statusBox, nextWorkBox, leaveBox] = await Promise.all([
-      page.locator(".today-status").boundingBox(),
-      page.locator(".today-next-work").boundingBox(),
-      page.locator(".today-leave-balance").boundingBox(),
-    ]);
-    expect(statusBox).not.toBeNull();
-    expect(nextWorkBox).not.toBeNull();
-    expect(leaveBox).not.toBeNull();
-    // Deux colonnes de même largeur, lues de haut en bas : la journée ouvre
-    // celle de gauche, le prochain jour travaillé la suit.
-    await expect.poll(async () => {
-      const [status, nextWork] = await Promise.all([
-        page.locator(".today-status").boundingBox(), page.locator(".today-next-work").boundingBox(),
-      ]);
-      return Boolean(status && nextWork
-        && Math.abs(nextWork.x - status.x) <= 1 && nextWork.y >= status.y + status.height - 1);
-    }).toBe(true);
-    const columns = await page.locator(".today-blocks").evaluate((node) => {
-      const boxes = [...node.children].map((block) => block.getBoundingClientRect());
-      const right = boxes.filter((box) => box.x > boxes[0].x + boxes[0].width - 1);
-      return { right: right.length, sameWidth: right.every((box) => Math.abs(box.width - boxes[0].width) <= 2), sameTop: right.length > 0 && Math.abs(right[0].y - boxes[0].y) <= 1 };
-    });
-    expect(columns.right).toBeGreaterThan(0);
-    expect(columns.sameWidth).toBe(true);
-    expect(columns.sameTop).toBe(true);
-    expect(Math.abs(statusBox!.width - leaveBox!.width)).toBeLessThanOrEqual(2);
-  } else {
-    const [statusBox, nextWorkBox, leaveBox] = await Promise.all([
-      page.locator(".today-status").boundingBox(),
-      page.locator(".today-next-work").boundingBox(),
-      page.locator(".today-leave-balance").boundingBox(),
-    ]);
-    // Sur téléphone, des lignes empilées, toutes de la même largeur.
-    expect(nextWorkBox!.y).toBeGreaterThanOrEqual(statusBox!.y + statusBox!.height - 1);
-    expect(leaveBox!.y).toBeGreaterThanOrEqual(nextWorkBox!.y + nextWorkBox!.height - 1);
-    expect(Math.abs(statusBox!.width - leaveBox!.width)).toBeLessThanOrEqual(2);
-  }
+  const [statusBox, nextWorkBox, leaveBox] = await Promise.all([
+    page.locator(".today-status").boundingBox(),
+    page.locator(".today-next-work").boundingBox(),
+    page.locator(".today-leave-balance").boundingBox(),
+  ]);
+  expect(statusBox).not.toBeNull();
+  expect(nextWorkBox).not.toBeNull();
+  expect(leaveBox).not.toBeNull();
+  // Proposition C : statut intégré dans l'en-tête, puis Prochain travail et
+  // Congés restants côte à côte à largeur égale sur tous les écrans.
+  expect(nextWorkBox!.y).toBeGreaterThanOrEqual(statusBox!.y + statusBox!.height - 1);
+  expect(Math.abs(nextWorkBox!.y - leaveBox!.y)).toBeLessThanOrEqual(2);
+  expect(leaveBox!.x).toBeGreaterThan(nextWorkBox!.x + nextWorkBox!.width - 1);
+  expect(Math.abs(nextWorkBox!.width - leaveBox!.width)).toBeLessThanOrEqual(2);
   if (viewportWidth <= 720) {
     await expect(page.locator(".today-overview")).toHaveCSS("border-left-width", accentSpine(page));
     await expect(page.locator(".planning-workspace-shell.framed")).toHaveCSS("border-top-width", "0px");
@@ -5519,11 +5490,10 @@ test("le Z Fold ouvert garde un grand en-tête et le balayage tactile", async ({
   ]);
     // Le mois et l’année forment un seul titre, le mois juste avant l’année.
     expect(foldMonthBox!.x + foldMonthBox!.width).toBeLessThanOrEqual(foldYearBox!.x + 1);
-    // Déplié, le Fold garde les quatre lignes empilées du téléphone, de
-    // même largeur, la journée en premier.
+    // Déplié, le Fold garde le statut en tête puis les 2 cartes repères côte à côte.
     expect(foldNextWorkBox!.y).toBeGreaterThanOrEqual(foldStatusBox!.y + foldStatusBox!.height - 1);
-    expect(foldLeaveBox!.y).toBeGreaterThanOrEqual(foldNextWorkBox!.y + foldNextWorkBox!.height - 1);
-    expect(Math.abs(foldStatusBox!.width - foldLeaveBox!.width)).toBeLessThanOrEqual(2);
+    expect(Math.abs(foldNextWorkBox!.y - foldLeaveBox!.y)).toBeLessThanOrEqual(2);
+    expect(Math.abs(foldNextWorkBox!.width - foldLeaveBox!.width)).toBeLessThanOrEqual(2);
   }).toPass({ timeout: 10_000 });
   await swipeMainSection(page, 760, 120);
   await expect(page.locator(".top-header h1")).toHaveText("Congés et récupérations");

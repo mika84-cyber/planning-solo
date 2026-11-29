@@ -9,6 +9,14 @@
   font-display: swap;
   font-style: normal;
 }
+@font-face {
+  font-family: "Nunito";
+  src: url("/fonts/nunito-latin-wght-normal.woff2") format("woff2");
+  font-weight: 300 900;
+  font-display: swap;
+  font-style: normal;
+  size-adjust: 106%;
+}
 
 :root {
   /* Règle de la palette : une couleur veut dire quelque chose, ou elle
@@ -82,8 +90,8 @@ body {
   margin: 0;
   min-height: 100vh;
   background: var(--bg);
-  font-family: system-ui, -apple-system, "Segoe UI Variable", "Segoe UI",
-    Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: "Nunito", system-ui, -apple-system, "Segoe UI Variable",
+    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 /* Les titres portent la serif d'affichage, le texte courant reste en
    sans-serif : une serif en petit corps se lit moins bien sur téléphone. */

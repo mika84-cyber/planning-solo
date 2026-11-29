@@ -145,8 +145,8 @@
   padding: 0;
 }
 
-/* Proposition B : trois mini-cartes centrées de même taille avec point
-   couleur, puis l'encart violet doux des vacances scolaires juste dessous. */
+/* Trois mini-cartes centrées de même taille, puis l'encart violet doux des
+   vacances scolaires juste dessous. */
 .worked-days {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -177,24 +177,12 @@
   text-align: center;
 }
 .worked-days-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
+  display: block;
   color: var(--muted);
   font-size: 0.68rem;
   font-weight: 750;
   line-height: 1.15;
 }
-.worked-days-kicker::before {
-  width: 6px;
-  height: 6px;
-  flex: none;
-  border-radius: 50%;
-  background: var(--muted);
-  content: "";
-}
-.worked-days-month .worked-days-kicker::before { background: #9a4a2e; }
-.worked-days-year .worked-days-kicker::before { background: #2b6f4e; }
 .worked-days li b {
   flex: none;
   color: var(--text);

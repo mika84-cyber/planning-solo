@@ -212,13 +212,11 @@ describe("finitions d’interface", () => {
     // dans src/HomeDashboard.test.tsx.
     expect(css.anywhere(".today-overview-grid")).toBe(false);
     expect(refinements.mentions(".today-overview-grid")).toBe(false);
-    // Des lignes empilées sur téléphone et sur le Z Fold ouvert (tactile,
-    // jusqu'à 1100 px) ; sur grand écran, les mêmes lignes en deux colonnes
-    // lues de haut en bas (la disposition est mesurée par le scénario e2e).
+    // Proposition C : statut intégré dans l'en-tête teinté, deux cartes repères
+    // côte à côte, puis rappels pleine largeur dessous.
     expect(overview.declares("grid-template-areas", '"icon label value go" "icon note value go"')).toBe(true);
-    expect(overview.hasMedia("(min-width: 1101px), (min-width: 721px) and (pointer: fine)")).toBe(true);
-    expect(overview.declaresTogether({ "grid-template-columns": "repeat(2, minmax(0, 1fr))", "grid-auto-flow": "column" })).toBe(true);
-    expect(overview.declaresTogether({ "grid-auto-flow": "column", "grid-auto-columns": "minmax(0, 1fr)" })).toBe(false);
+    expect(overview.anyRuleDeclares(".today-blocks", { "grid-template-columns": "repeat(2, minmax(0, 1fr))" })).toBe(true);
+    expect(overview.anyRuleDeclares(".today-reminder", { "grid-column": "1 / -1" })).toBe(true);
     // La journée garde le même format que les autres lignes : sa couleur
     // n'est que sur l'icône et le libellé, sans fond coloré ni pastille.
     expect(overview.anyRuleDeclares(".today-status:is(.tone-leave, .tone-recovery)", { "--block-ink": "#9a2c40" })).toBe(true);
@@ -566,7 +564,7 @@ describe("finitions d’interface", () => {
 
   it("regroupe les commandes de l’en-tête et harmonise le groupe", () => {
     // Le groupe des commandes de l'en-tête : AppNavigation.test.tsx.
-    expect(app).toContain("Prochain jour travaillé");
+    expect(app).toContain("Prochain travail");
     expect(css.anywhere(".planning-group-action-row")).toBe(false);
     expect(css.mentions(".leave-request-archive")).toBe(true);
   });

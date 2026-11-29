@@ -277,11 +277,16 @@ export function HomeDashboard({
       ) : null}
 
       <section className="today-overview" aria-labelledby="today-title">
-        <div className="today-overview-heading">
-          <div>
-            <span className="step-label">En un coup d’œil</span>
-            <h2 id="today-title">Aujourd’hui</h2>
-            <small>{longDate(now)}</small>
+        <div className={`today-overview-heading today-status tone-${today.tone}`}>
+          <div className="today-status-copy">
+            <h2 id="today-title" className="today-heading-date">
+              <span className="home-setup-hidden">Aujourd’hui — </span>
+              {longDate(now)}
+            </h2>
+            <div className="today-status-line">
+              <strong>{today.status}</strong>
+              {today.todayGroupLabel ? <small className="today-block-note">{today.todayGroupLabel}</small> : null}
+            </div>
           </div>
           <button
             className={hasConfiguredGroup ? "soft-detail-button group-heading-action" : "primary-action add-action group-heading-action"}
@@ -296,60 +301,38 @@ export function HomeDashboard({
             {groupActionLabel}
           </button>
         </div>
-        {/* Quatre blocs au même format : la journée d'abord, puis les trois
-            compteurs. En lignes sur téléphone, en cartes sur ordinateur. */}
+        {/* Deux cartes repères côte à côte (Prochain travail + Congés restants),
+            puis les rappels contextuels (férié, heures sup/mécénat, note) en
+            lignes compactes pleine largeur juste dessous. */}
         <div className="today-blocks">
-          <article className={`today-block today-status tone-${today.tone}`}>
-            <span className="today-block-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24">
-                <circle cx="12" cy="12" r="8" />
-                <path d="M12 7v5l3 2" />
-              </svg>
-            </span>
-            <span className="today-block-label">Aujourd’hui</span>
-            <strong>{today.status}</strong>
-            {today.todayGroupLabel ? <small className="today-block-note">{today.todayGroupLabel}</small> : null}
-          </article>
           <button
-            className="today-block today-next-work"
+            className="today-block today-metric today-next-work"
             type="button"
             disabled={!today.nextWork}
             onClick={() => today.nextWork && onOpenNextWork(today.nextWork)}
           >
-            <span className="today-block-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24">
-                <path d="M6 3v3m12-3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13H4V6a1 1 0 0 1 1-1Z" />
-                <path d="m9 14 2 2 4-4" />
-              </svg>
-            </span>
-            <span className="today-block-label">Prochain jour travaillé</span>
+            <span className="today-block-label">Prochain travail</span>
+            {today.nextWork ? chevron : null}
             <strong className={nextWorkIsDate ? "is-date" : undefined}>
               {nextWorkLabel}
               {nextWorkDetail ? <span className="today-value-detail">{nextWorkDetail}</span> : null}
             </strong>
             {today.nextWorkGroupLabel ? <small className="today-block-note">{today.nextWorkGroupLabel}</small> : null}
-            {today.nextWork ? chevron : null}
           </button>
           <button
-            className="today-block today-leave-balance"
+            className="today-block today-metric today-leave-balance"
             type="button"
             onClick={onOpenLeave}
             aria-label={`Congés restants${otherLeaveYear ? ` en ${leaveYear}` : ""} : ${totalLeaveRemaining.toLocaleString("fr-FR")} jours. Afficher le détail des soldes.`}
           >
-            <span className="today-block-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24">
-                {/* Le même soleil sur la mer que la rubrique Congés du dock. */}
-                <path d="M12 3.5v1.5M5.6 6.6l1.1 1.1M18.4 6.6l-1.1 1.1M3 13h2m14 0h2M8 13a4 4 0 0 1 8 0M3 17.5c1.5 0 1.5 1 3 1s1.5-1 3-1 1.5 1 3 1 1.5-1 3-1 1.5 1 3 1 1.5-1 3-1" />
-              </svg>
-            </span>
             <span className="today-block-label">Congés restants</span>
+            {chevron}
             <strong>{totalLeaveRemaining.toLocaleString("fr-FR")} jour{Math.abs(totalLeaveRemaining) > 1 ? "s" : ""}</strong>
             <small className="today-block-note">{otherLeaveYear ? `en ${leaveYear}` : "à poser"}</small>
-            {chevron}
           </button>
           {today.nextWorkedHoliday ? (
             <button
-              className="today-block today-next-holiday"
+              className="today-block today-reminder today-next-holiday"
               type="button"
               onClick={() => today.nextWorkedHoliday && onOpenNextWork(today.nextWorkedHoliday.date)}
             >
@@ -367,7 +350,7 @@ export function HomeDashboard({
           ) : null}
           {nextExtraWork ? (
           <button
-            className="today-block today-next-extra"
+            className="today-block today-reminder today-next-extra"
             type="button"
             onClick={onOpenLeave}
             aria-label={`${nextExtraWork.kind === "overtime" ? "Prochaine heure sup" : "Prochain mécénat"} : ${extraWorkDate(nextExtraWork.date, now)}, ${extraWorkHours(nextExtraWork)}. Afficher les heures et mécénats.`}
@@ -387,7 +370,7 @@ export function HomeDashboard({
           ) : null}
           {nextNote ? (
             <button
-              className="today-block today-next-note"
+              className="today-block today-reminder today-next-note"
               type="button"
               onClick={() => onOpenNextWork(new Date(`${nextNote.date}T12:00:00`))}
               aria-label={`${nextNoteMore ? "Prochaines notes" : "Prochaine note"} : ${extraWorkDate(nextNote.date, now)}, ${nextNoteLines.join(", ") || nextNoteFirst}. Afficher ce jour.`}

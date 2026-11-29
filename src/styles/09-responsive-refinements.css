@@ -256,9 +256,6 @@
   font-weight: 850;
   cursor: pointer;
 }
-.pay-month-nav.compact {
-  gap: 4px;
-}
 
 /* Repère clavier commun à tous les composants, y compris ceux ajoutés plus
    tard : le focus ne dépend plus de quelques sélecteurs isolés. */

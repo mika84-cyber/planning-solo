@@ -5,14 +5,6 @@
   display: grid;
   gap: 12px;
 }
-/* Le mois de « La paie de … » est entouré de deux flèches plutôt qu'un
-   span nu : la carte suit `.allowance-card > header span` par cascade, mais
-   la vraie mise en forme du bloc — l'alignement des flèches — vit ici. */
-.pay-month-nav {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-}
 .header-control-cluster {
   display: flex;
   align-items: center;

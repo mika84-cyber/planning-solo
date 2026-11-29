@@ -1,81 +1,117 @@
-/* Accueil, « En un coup d'œil » : des blocs sous l'en-tête, tous au même
-   format. La journée d'abord, puis les compteurs. Une ligne par bloc :
-   icône, libellé en petites capitales à la couleur du repère et précision à
-   gauche, valeur à droite. Sur téléphone et sur le Z Fold ouvert, les lignes
-   s'empilent ; sur grand écran, elles se répartissent en deux colonnes. La
-   journée prend la couleur de sa situation sur son icône et son libellé,
-   sans fond coloré. */
-.today-blocks { display: grid; margin: -12px calc(-1 * var(--chapter-pad, 18px)) calc(-1 * var(--chapter-pad, 18px)); }
-.today-block { --block-ink: #6b5a44; --block-soft: #f1ebe2; position: relative; display: grid; grid-template-columns: 34px minmax(0, 1fr) auto 12px; grid-template-areas: "icon label value go" "icon note value go"; align-items: center; column-gap: 12px; row-gap: 2px; min-width: 0; margin: 0; border: 0; border-radius: 0; padding: 12px var(--chapter-pad, 18px); background: transparent; color: var(--text); font: inherit; text-align: left; }
-.today-block:last-child { padding-bottom: calc(var(--chapter-pad, 18px) + 2px); }
-/* Un filet entre deux lignes, qui commence après l'icône. */
-.today-block + .today-block::before { position: absolute; top: 0; right: var(--chapter-pad, 18px); left: calc(var(--chapter-pad, 18px) + 46px); height: 1px; background: #efe5da; content: ""; }
-.today-next-work { --block-ink: #2f5f94; --block-soft: #e6eef9; }
-.today-leave-balance { --block-ink: #9a4a2e; --block-soft: #f7e4d6; }
-.today-next-holiday { --block-ink: #7b3f6e; --block-soft: #f3e4ef; }
-.today-next-extra { --block-ink: #2f6b5e; --block-soft: #e0f0eb; }
-.today-next-note { --block-ink: #a8434c; --block-soft: #f8e3e4; }
-/* Plusieurs notes le même jour : la première, coupée si besoin, puis une
-   pastille courte « +2 » pour laisser plus de place au texte. */
-.today-next-note .today-note-text { display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; }
-.today-note-first { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.today-note-more { flex: none; border-radius: 999px; padding: 0 6px; background: var(--block-soft); color: var(--block-ink); font-size: 10.5px; font-weight: 800; line-height: 1.45; }
-/* Une fois le groupe choisi, le bouton d'en-tête adopte le contour sobre de
-   « Choisir un planning » pour laisser les actions quotidiennes en avant. */
-.app-shell .today-overview-heading .soft-detail-button.group-heading-action { align-self: flex-start; width: auto; min-width: 0; max-width: none; min-height: 34px; margin-top: 0; border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--border-control)); border-radius: 999px; padding: 5px 13px; background: color-mix(in srgb, var(--accent) 9%, var(--surface)); color: var(--accent-strong); font-size: 0.78rem; font-weight: 750; line-height: 1.2; white-space: nowrap; box-shadow: none; }
-.app-shell .today-overview-heading .soft-detail-button.group-heading-action:hover { border-color: color-mix(in srgb, var(--accent) 60%, var(--border-control)); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
-button.today-block { cursor: pointer; transition: background-color .15s ease; }
-button.today-block:hover { background: color-mix(in srgb, var(--block-soft) 40%, #fff); }
-button.today-block:hover .today-block-go { color: var(--block-ink); }
-
-/* La journée : icône et libellé à la couleur de la situation. */
+/* Accueil, « En un coup d'œil » (Proposition C) : bandeau unifié date + statut
+   du jour en tête, 2 cartes repères côte à côte (Prochain travail + Congés
+   restants), puis rappels contextuels compacts (férié, heures/mécénat, note). */
 .today-status { --block-ink: #1d6b45; --block-soft: #e3f3e9; }
 .today-status.tone-off { --block-ink: #5b5044; --block-soft: #eee7de; }
 .today-status.tone-training { --block-ink: #7a5e08; --block-soft: #f8efcb; }
 .today-status:is(.tone-leave, .tone-recovery) { --block-ink: #9a2c40; --block-soft: #fbe3e8; }
 .today-status.tone-exchange { --block-ink: #1f6f7b; --block-soft: #dff4f6; }
 
-.today-block-icon { grid-area: icon; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: var(--block-soft); color: var(--block-ink); }
+.app-shell.app-shell .today-overview > .today-overview-heading.today-status {
+  margin-bottom: 0;
+  border-bottom-color: color-mix(in srgb, var(--block-ink) 22%, var(--border-soft));
+  background: color-mix(in srgb, var(--block-soft) 72%, #fff);
+}
+.today-status-copy { display: grid; gap: 3px; min-width: 0; }
+.app-shell .today-overview-heading .today-heading-date {
+  margin: 0;
+  color: var(--block-ink);
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  line-height: 1.25;
+  text-transform: uppercase;
+}
+.today-status-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-width: 0; }
+.today-status-line strong {
+  color: var(--block-ink);
+  font-family: var(--font-display);
+  font-size: clamp(1.22rem, 4.4vw, 1.48rem);
+  font-weight: 700;
+  line-height: 1.15;
+}
+.today-status-line small { color: var(--muted); font-size: 12px; font-weight: 650; line-height: 1.25; }
+
+.today-blocks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 12px;
+}
+.today-block {
+  --block-ink: #6b5a44;
+  --block-soft: #f1ebe2;
+  position: relative;
+  min-width: 0;
+  margin: 0;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease;
+}
+.today-block:disabled { cursor: default; }
+.today-next-work { --block-ink: #2f5f94; --block-soft: #e6eef9; }
+.today-leave-balance { --block-ink: #9a4a2e; --block-soft: #f7e4d6; }
+.today-next-holiday { --block-ink: #7b3f6e; --block-soft: #f3e4ef; }
+.today-next-extra { --block-ink: #2f6b5e; --block-soft: #e0f0eb; }
+.today-next-note { --block-ink: #a8434c; --block-soft: #f8e3e4; }
+
+/* Deux cartes repères du quotidien côte à côte. */
+.today-metric {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto 1fr;
+  grid-template-areas: "label go" "value value" "note note";
+  align-content: start;
+  gap: 3px 6px;
+  border: 1px solid var(--border-soft);
+  border-radius: 14px;
+  padding: 10px 11px;
+  background: var(--surface-soft);
+}
+.today-metric:hover:not(:disabled) { border-color: color-mix(in srgb, var(--block-ink) 40%, var(--border-soft)); background: color-mix(in srgb, var(--block-soft) 36%, var(--surface-soft)); }
+.today-metric > strong { grid-area: value; color: var(--text); font-size: 16px; font-weight: 850; letter-spacing: -.01em; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.today-metric.today-leave-balance > strong { color: var(--block-ink); }
+.today-metric > strong.is-date { font-size: 15px; }
+.today-metric > strong .today-value-detail { display: block; margin-top: 2px; color: var(--block-ink); font-size: 11.5px; font-weight: 750; letter-spacing: 0; }
+
+/* Rappels contextuels en lignes compactes pleine largeur sous les 2 cartes. */
+.today-reminder {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto 12px;
+  grid-template-areas: "icon label value go" "icon note value go";
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 1px;
+  border: 0;
+  border-top: 1px solid #efe5da;
+  border-radius: 0;
+  padding: 9px 2px 1px;
+  background: transparent;
+}
+.today-reminder + .today-reminder { margin-top: -2px; padding-top: 9px; }
+.today-reminder:hover { color: var(--block-ink); }
+.today-reminder > strong { grid-area: value; max-width: 11.5em; color: var(--text); font-size: 13px; font-weight: 800; line-height: 1.2; text-align: right; font-variant-numeric: tabular-nums; }
+.app-shell .today-blocks .today-block-label { font-size: 11.5px; font-weight: 800; letter-spacing: 0; text-transform: none; }
+
+.today-block-icon { grid-area: icon; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; background: var(--block-soft); color: var(--block-ink); }
 .today-block-icon svg, .today-block-go { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.today-block-icon svg { width: 18px; height: 18px; }
-.today-block-label { grid-area: label; align-self: end; min-width: 0; color: var(--block-ink); font-size: 10px; font-weight: 800; letter-spacing: .06em; line-height: 1.3; text-transform: uppercase; }
-.today-block-note { grid-area: note; align-self: start; min-width: 0; color: var(--muted); font-size: 11.5px; font-weight: 600; line-height: 1.3; }
-/* Sans précision dessous, le libellé se centre sur la hauteur de la ligne. */
-.today-block:not(:has(.today-block-note)) .today-block-label { grid-row: 1 / span 2; align-self: center; }
-/* Ce libellé d'un seul mot ne se replie pas : sa colonne garde sa largeur, et
-   c'est une longue valeur (« Repos · Armistice 1918 ») qui passe à la ligne.
-   Sur petit écran en grande police, elle recouvrait le libellé. */
-.today-block:not(:has(.today-block-note)) { grid-template-columns: 34px minmax(min-content, 1fr) auto 12px; }
-.today-block > strong { grid-area: value; max-width: 11.5em; color: var(--text); font-size: 14.5px; font-weight: 800; letter-spacing: -.01em; line-height: 1.25; text-align: right; font-variant-numeric: tabular-nums; }
-/* Journée échangée : « Repos · remplacé par Auricio » à côté de
-   « Aujourd'hui », sur la même ligne. Le libellé garde sa largeur ; sur un
-   écran très étroit, la valeur passe à la ligne mais reste à droite. */
-.today-block.tone-exchange > strong { max-width: none; }
-@media (max-width: 720px), (max-width: 1100px) and (not (pointer: fine)) {
-  .today-block.tone-exchange { grid-template-columns: 34px auto minmax(0, 1fr) 12px; }
-  .today-block.tone-exchange .today-block-label { white-space: nowrap; }
-}
-.today-block > strong.is-date { font-size: 14px; }
+.today-block-icon svg { width: 15px; height: 15px; }
+.today-block-label { grid-area: label; min-width: 0; color: var(--block-ink); font-size: 10px; font-weight: 800; letter-spacing: .06em; line-height: 1.25; text-transform: uppercase; }
+.today-block-note { grid-area: note; min-width: 0; color: var(--muted); font-size: 11.5px; font-weight: 600; line-height: 1.3; }
 .today-block-go { grid-area: go; width: 12px; height: 12px; color: #c7b6a5; transition: color .15s ease; }
+.today-block:hover .today-block-go { color: var(--block-ink); }
 
-/* Grand écran : les mêmes lignes, en deux colonnes que l'on lit de haut en
-   bas (deux lignes chacune jusqu'à quatre blocs, trois au-delà), un filet
-   vertical entre elles. La journée ouvre la colonne de gauche ; le haut de
-   chaque colonne n'a pas de filet, le bas des deux garde la même marge. Le
-   grand écran tactile d'un téléphone pliable (Z Fold ouvert, de 721 à
-   1100 px) garde les lignes empilées du téléphone. */
-@media (min-width: 1101px), (min-width: 721px) and (pointer: fine) {
-  .today-blocks { position: relative; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, auto); grid-auto-flow: column; }
-  .today-blocks:has(> :nth-child(5)) { grid-template-rows: repeat(3, auto); }
-  .today-blocks::after { position: absolute; top: 12px; bottom: calc(var(--chapter-pad, 18px) + 2px); left: 50%; width: 1px; background: #efe5da; content: ""; }
-  .today-blocks:not(:has(> :nth-child(5))) > :nth-child(3)::before,
-  .today-blocks:has(> :nth-child(5)) > :nth-child(4)::before { display: none; }
-  .today-blocks:not(:has(> :nth-child(5))) > :nth-child(2),
-  .today-blocks:has(> :nth-child(5)) > :nth-child(3) { padding-bottom: calc(var(--chapter-pad, 18px) + 2px); }
-}
+.today-next-note .today-note-text { display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; }
+.today-note-first { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.today-note-more { flex: none; border-radius: 999px; padding: 0 6px; background: var(--block-soft); color: var(--block-ink); font-size: 10.5px; font-weight: 800; line-height: 1.45; }
 
-/* Formation, fermeture ou demi-journée : une seconde ligne sous la date. */
-.today-block > strong .today-value-detail { display: block; margin-top: 1px; color: var(--block-ink); font-size: 12px; font-weight: 750; letter-spacing: 0; }
+/* Bouton de groupe sobre dans l'en-tête. */
+.app-shell .today-overview-heading .soft-detail-button.group-heading-action { flex: none; align-self: flex-start; width: auto; min-width: 0; max-width: none; min-height: 34px; margin-top: 0; border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--border-control)); border-radius: 999px; padding: 5px 12px; background: color-mix(in srgb, var(--surface) 88%, transparent); color: var(--accent-strong); font-size: 0.78rem; font-weight: 750; line-height: 1.2; white-space: nowrap; box-shadow: none; }
+.app-shell .today-overview-heading .soft-detail-button.group-heading-action:hover { border-color: color-mix(in srgb, var(--accent) 60%, var(--border-control)); background: var(--surface); }
 
 /* « Mise en route » (13 novembre 2026) : un anneau dit les étapes réglées, une
    frise les montre toutes, la carte met en avant celle à faire, avec son
