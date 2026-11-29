@@ -50,8 +50,8 @@ createServer(async (request, response) => {
   const body = await readFile(file);
   response.writeHead(200, {
     "content-type": TYPES[extname(file)] || "application/octet-stream",
-    // Comme en ligne : le service worker, la version et les pages sont toujours relus.
-    "cache-control": /sw\.js$|\.html$|version\.json$/.test(file) ? "no-cache" : "public, max-age=31536000, immutable",
+    // Seuls les fichiers hachés sous /assets/ sont immuables ; le reste est toujours revalidé.
+    "cache-control": /[\\/]assets[\\/]/.test(file) ? "public, max-age=31536000, immutable" : "no-cache",
   });
   response.end(body);
 }).listen(port, "127.0.0.1", () => console.log(`serve-dist : ${root} sur ${port}`));

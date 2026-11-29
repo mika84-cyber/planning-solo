@@ -1,15 +1,18 @@
 /* service worker : rend l'application installable et utilisable hors connexion */
-var VERSION = '80';
+var VERSION = '81';
 var CACHE = 'demandes-' + VERSION;
 var SHELL = ['./', './index.html', './device.js', './form.css', './sheets.js', './app.js',
-             './form-value-utils.js', './form-calendar.js', './form-file-utils.js', './form-signature-controller.js',
+             './form-value-utils.js', './form-calendar.js', './form-file-utils.js', './form-signature-controller.js', './form-guided.js',
              './app.webmanifest',
              './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png',
              './form-bg-1.jpg', './form-bg-2.png', './form-bg-3.png', './form-bg-4.png', './form-bg-5.png'];
 
 self.addEventListener('install', function(e){
-  e.waitUntil(caches.open(CACHE).then(function(c){ return c.addAll(SHELL); })
-              .then(function(){ return self.skipWaiting(); }));
+  e.waitUntil(caches.open(CACHE).then(function(c){
+    return Promise.all(SHELL.map(function(u){
+      return fetch(new Request(u, { cache: 'reload' })).then(function(r){ if(r.ok) return c.put(u, r); });
+    }));
+  }).then(function(){ return self.skipWaiting(); }));
 });
 
 self.addEventListener('activate', function(e){

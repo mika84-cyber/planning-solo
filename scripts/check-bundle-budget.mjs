@@ -198,7 +198,12 @@ const budgets = {
   // (LeaveRequestWindow chargée à la demande), annulation sélective multi-jours
   // sur tout le mois et mini-calendrier/édition des inscriptions mécénat ;
   // 2 188,5 / 729,1 Kio mesurés (le chargement initial baisse à 558,8 / 173 Kio).
-  totalJavaScript: { raw: 2_200 * KIB, gzip: 735 * KIB },
+  // Relevé le 29 novembre 2026 à 2 225 / 742 Kio, avec l'accord de
+  // l'administrateur (« oui vas y ») : ajout de la saisie guidée dans le
+  // formulaire autonome (/formulaire/form-guided.js, non chargé à l'ouverture
+  // de l'appli) ; 2 218,4 / 739,6 Kio mesurés (JS initial inchangé à 559,6 /
+  // 173,2 Kio et Total CSS abaissé à 569,3 / 111,6 Kio).
+  totalJavaScript: { raw: 2_225 * KIB, gzip: 742 * KIB },
   // Le moteur OCR est chargé uniquement lorsque l'utilisateur choisit une
   // photo. Trois noyaux sont livrés pour laisser le navigateur sélectionner
   // la variante compatible ; un seul est téléchargé sur l'appareil.

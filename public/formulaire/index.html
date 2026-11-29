@@ -27,9 +27,15 @@
     <div class="form-choice">
       <h1>Accueil des Publics</h1>
       <div class="sheet-block">
-        <label class="sheet-label" for="sheet">Choisir le formulaire</label>
+        <label class="sheet-label" for="sheetBtn">Choisir le formulaire</label>
         <div class="sheet-wrap">
-          <select id="sheet" aria-label="Choix du formulaire"></select>
+          <select id="sheet" aria-label="Choix du formulaire" tabindex="-1"></select>
+          <button type="button" id="sheetBtn" class="sheet-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="sheetMenu">
+            <span class="sheet-ico" id="sheetBtnIco" aria-hidden="true"></span>
+            <span class="sheet-btn-label" id="sheetBtnLabel">Demande de congés</span>
+            <span class="sheet-chev" aria-hidden="true"></span>
+          </button>
+          <div id="sheetMenu" class="sheet-menu" role="listbox" aria-label="Choisir le formulaire" hidden></div>
         </div>
       </div>
     </div>
@@ -66,27 +72,63 @@
   <button type="button" data-order="" aria-pressed="true">Vous</button>
   <button type="button" data-order="2" aria-pressed="false">Le collègue</button>
 </div>
-<div id="ferieSheets" role="group" aria-label="Feuilles de l’échange de fériés" hidden>
-  <span>Échange de fériés</span>
-  <button type="button" data-part="1" aria-pressed="true">Feuille 1 · votre férié</button>
-  <button type="button" data-part="2" aria-pressed="false">Feuille 2 · son férié</button>
+<div id="ferieSheets" class="ferie-tabs" role="group" aria-label="Feuilles de l’échange de fériés" hidden>
+  <button type="button" class="ferie-tab" data-part="1" aria-pressed="true">Feuille 1 · votre férié</button>
+  <button type="button" id="btnAddFerieReturn" class="ferie-tab ferie-add">+ Férié du collègue</button>
+  <div id="feriePart2Wrap" class="ferie-tab-wrap" hidden>
+    <button type="button" class="ferie-tab" data-part="2" aria-pressed="false">Feuille 2 · son férié</button>
+    <button type="button" id="btnRemoveFerieReturn" class="ferie-tab-x" aria-label="Retirer la 2e feuille" title="Retirer la 2e feuille">×</button>
+  </div>
 </div>
 
-<div class="stage" id="stage">
-  <div class="paper" id="paper">
-    <img id="bg" alt="Formulaire" decoding="async" fetchpriority="high">
-    <div id="sighint">Signez ici</div>
-    <canvas id="sig"></canvas>
-    <button type="button" id="sigclear">Recommencer la signature</button>
-    <button type="button" id="sigSaveManual">Enregistrer cette signature</button>
-    <button type="button" id="sigSavedDelete" aria-label="Supprimer la signature enregistrée" title="Supprimer la signature enregistrée">×</button>
-    <div id="sighint2" hidden>Signature du collègue</div>
-    <canvas id="sig2" hidden aria-label="Signature du collègue"></canvas>
-    <button type="button" id="sigclear2" hidden>Effacer sa signature</button>
-    <button type="button" id="obsPreview" hidden aria-label="Observation sur le document — cliquer pour modifier">
-      <span class="obs-prev-head" id="obsPreviewHead">OBSERVATIONS :</span>
-      <span class="obs-prev-body" id="obsPreviewBody"></span>
-    </button>
+<div class="att" id="att"></div>
+<div class="att-note" id="attNote"></div>
+
+<div id="workspaceBar" class="workspace-bar">
+  <div id="viewSwitch" class="view-switch" role="group" aria-label="Mode d’affichage">
+    <button type="button" data-view="paper" aria-pressed="true">Feuille A4</button>
+    <button type="button" data-view="guided" aria-pressed="false">Saisie guidée</button>
+  </div>
+  <button type="button" id="guidedStatus" class="guided-status" aria-live="polite"></button>
+  <div id="paperZoomBar" class="paper-zoom" role="group" aria-label="Zoom de la feuille">
+    <button type="button" data-zoom="out" aria-label="Réduire l’aperçu">−</button>
+    <button type="button" data-zoom="fit" id="paperZoomLabel" title="Ajuster à la largeur">Ajusté</button>
+    <button type="button" data-zoom="in" aria-label="Agrandir l’aperçu">+</button>
+  </div>
+</div>
+
+<div id="workspace" class="workspace">
+  <aside id="guidedPanel" class="guided-panel" aria-label="Saisie guidée du formulaire"></aside>
+  <div class="stage-col">
+    <div class="stage" id="stage">
+      <div class="paper" id="paper">
+        <img id="bg" alt="Formulaire" decoding="async" fetchpriority="high">
+        <div id="sighint">Signez ici</div>
+        <canvas id="sig"></canvas>
+        <button type="button" id="sigclear">Recommencer la signature</button>
+        <button type="button" id="sigSaveManual">Enregistrer cette signature</button>
+        <button type="button" id="sigSavedDelete" aria-label="Supprimer la signature enregistrée" title="Supprimer la signature enregistrée">×</button>
+        <div id="sighint2" hidden>Signature du collègue</div>
+        <canvas id="sig2" hidden aria-label="Signature du collègue"></canvas>
+        <button type="button" id="sigclear2" hidden>Effacer sa signature</button>
+        <button type="button" id="obsPreview" hidden aria-label="Observation sur le document — cliquer pour modifier">
+          <span class="obs-prev-head" id="obsPreviewHead">OBSERVATIONS :</span>
+          <span class="obs-prev-body" id="obsPreviewBody"></span>
+        </button>
+      </div>
+    </div>
+    <div id="observationBox">
+      <div class="obsHead">
+        <label for="observation">Observation (facultatif)</label>
+        <div class="obsActions">
+          <button type="button" class="btn" id="obsValidate" disabled>Valider</button>
+          <button type="button" class="btn ghost" id="obsEdit" hidden>Modifier</button>
+          <button type="button" class="btn ghost" id="obsClear" hidden>Effacer</button>
+        </div>
+      </div>
+      <textarea id="observation" maxlength="350" placeholder="Précisez ici une information utile si nécessaire."></textarea>
+      <div class="obsHint" id="obsHint">Si elle est remplie, l’observation est intégrée directement au bas du formulaire.</div>
+    </div>
   </div>
 </div>
 
@@ -202,22 +244,6 @@
       <button type="button" class="btn" id="timeOk">Valider</button>
     </div>
   </div>
-</div>
-
-<div class="att" id="att"></div>
-<div class="att-note" id="attNote"></div>
-
-<div id="observationBox">
-  <div class="obsHead">
-    <label for="observation">Observation (facultatif)</label>
-    <div class="obsActions">
-      <button type="button" class="btn" id="obsValidate" disabled>Valider</button>
-      <button type="button" class="btn ghost" id="obsEdit" hidden>Modifier</button>
-      <button type="button" class="btn ghost" id="obsClear" hidden>Effacer</button>
-    </div>
-  </div>
-  <textarea id="observation" maxlength="350" placeholder="Précisez ici une information utile si nécessaire."></textarea>
-  <div class="obsHint" id="obsHint">Si elle est remplie, l’observation est intégrée directement au bas du formulaire.</div>
 </div>
 
 <div class="edit" id="edit">

@@ -19,6 +19,7 @@ import {
   readImageAttachment as readImage,
 } from './form-file-utils.js';
 import { createSignatureController, drawSignature, planningApiAvailable } from './form-signature-controller.js';
+import { createGuidedController } from './form-guided.js';
 
 (function(){
 "use strict";
@@ -53,7 +54,9 @@ function showToast(t){
 /* ================= etat du feuillet courant ================= */
 var M, IW, IH, PW, PH, K;
 var inputs = [], IF = [], byName = {}, cells = [], cellOf = {}, extras = [];
-var hasInk = false, pdfDone = false, cur = -1;
+var hasInk = false, pdfDone = false, cur = -1, sigRev = 0;
+var guided = null;
+function guidedRefresh(){ if(guided) guided.refresh(); }
 var checkState = {};
 var files = {};        // justificatifs joints, en memoire uniquement
 var pageSnapshots = [null], pageIndex = 0, pageCount = 1;
@@ -102,10 +105,11 @@ function layoutObs(){
     obsPreviewHead.style.borderBottomWidth = bPx + 'px';
   }
   if(obsPreviewBody){
+    var wide = g.w > 180;
     obsPreviewBody.textContent = clean;
-    obsPreviewBody.style.fontSize = (5.9 * p) + 'px';
-    obsPreviewBody.style.lineHeight = (6.2 * p) + 'px';
-    obsPreviewBody.style.padding = (3.5 * p) + 'px ' + (7 * p) + 'px';
+    obsPreviewBody.style.fontSize = ((wide ? 8.2 : 5.9) * p) + 'px';
+    obsPreviewBody.style.lineHeight = ((wide ? 10.2 : 6.2) * p) + 'px';
+    obsPreviewBody.style.padding = ((wide ? 5 : 3.5) * p) + 'px ' + ((wide ? 9 : 7) * p) + 'px';
   }
 }
 function syncObsUI(){
@@ -127,6 +131,7 @@ function syncObsUI(){
         : 'Si elle est remplie, l’observation est intégrée directement au bas du formulaire.';
   }
   layoutObs();
+  guidedRefresh();
 }
 function setObservationText(text, autoShow){
   if(!observation) return;
@@ -330,6 +335,7 @@ function refreshAtt(){
   attNote.textContent = any
     ? "Le justificatif est ajouté en page suivante du PDF. Il reste sur cet appareil et n'est pas conservé si tu recharges la page."
     : '';
+  guidedRefresh();
 }
 async function takeFile(a, file){
   if(!file) return;
@@ -562,10 +568,12 @@ function loadSheet(idx){
   setObservationText('', false);
   buildAtt();
   clearSig(); pdfDone = false;
+  feriePairManual = false;
   applyZoom(); layout();
   pageSnapshots = [null]; pageIndex = 0; pageCount = 1; updatePageUI();
   return restore().then(function(){ return restoreSavedSignature(); }).then(function(){
     applyProfile(); prefill(); recalcAll(); refreshAtt(); layout(); updateSignaturePersistenceUI(); fillAccountName();
+    if(guided){ guided.syncTabs(idx); guided.refresh(); }
   });
 }
 
@@ -637,8 +645,10 @@ function layout(){
 }
 function applyZoom(){
   var v = document.getElementById('zoom').value;
-  if(v === 'fit') paper.style.width = 'min(100%, 1000px)';
-  else paper.style.width = Math.round(Math.min(stage.clientWidth-20, 1000)*parseFloat(v)) + 'px';
+  var ws = document.getElementById('workspace');
+  var maxW = ws && ws.classList.contains('mode-split') ? 820 : 1000;
+  if(v === 'fit') paper.style.width = 'min(100%, ' + maxW + 'px)';
+  else paper.style.width = Math.round(Math.min(Math.max(stage.clientWidth - 20, 320), maxW) * parseFloat(v)) + 'px';
   setTimeout(layout, 30);
 }
 document.getElementById('zoom').addEventListener('change', applyZoom);
@@ -877,7 +887,7 @@ var signatureController = createSignatureController({
   canvasScale:SS,
   getModel:sheetModel,
   getHasInk:function(){ return hasInk; },
-  setHasInk:function(value){ hasInk=value; },
+  setHasInk:function(value){ hasInk=value; sigRev++; guidedRefresh(); },
   getPdfDone:function(){ return pdfDone; },
   setPdfDone:function(value){ pdfDone=value; },
   getOwnerSuffix:planningOwnerSuffix,
@@ -954,28 +964,86 @@ lineOrder.addEventListener('click', function(e){
    feuille 1 porte votre férié, la feuille 2 celui du collègue, où vous
    passez en seconde ligne. */
 var FERIE_PAIR_KEY = 'demandes:ferie-pair-v1', ferieSheets = document.getElementById('ferieSheets');
+var feriePart2Wrap = document.getElementById('feriePart2Wrap');
+var btnAddFerieReturn = document.getElementById('btnAddFerieReturn');
+var btnRemoveFerieReturn = document.getElementById('btnRemoveFerieReturn');
+var feriePairManual = false;
 function readFeriePair(){
   try{ var d = JSON.parse(sessionStorage.getItem(FERIE_PAIR_KEY) || 'null'); return d && d.agreementDate && d.returnDate ? d : null; }
   catch(e){ return null; }
 }
-function feriePairOn(){ return !!(M && M.id === 'ferie' && readFeriePair() && pageCount === 2); }
+function feriePairOn(){ return !!(M && M.id === 'ferie' && pageCount === 2 && (feriePairManual || readFeriePair())); }
 function refreshFerieSheets(){
+  var isFerie = !!(M && M.id === 'ferie');
   var on = feriePairOn();
-  ferieSheets.hidden = !on;
+  var showBar = isFerie && (on || pageCount === 1);
+  ferieSheets.hidden = !showBar;
+  if(btnAddFerieReturn) btnAddFerieReturn.hidden = on;
+  if(feriePart2Wrap){
+    feriePart2Wrap.hidden = !on;
+    feriePart2Wrap.classList.toggle('on', on && pageIndex === 1);
+  }
   lineOrder.hidden = !M.swap || on;
   document.getElementById('pageNav').classList.toggle('on', pageCount > 1 && !on);
-  if(on) Array.prototype.forEach.call(ferieSheets.querySelectorAll('button'), function(b){
-    b.setAttribute('aria-pressed', String(b.getAttribute('data-part') === String(pageIndex + 1)));
+  if(showBar) Array.prototype.forEach.call(ferieSheets.querySelectorAll('button[data-part]'), function(b){
+    var active = on ? b.getAttribute('data-part') === String(pageIndex + 1) : b.getAttribute('data-part') === '1';
+    b.setAttribute('aria-pressed', String(active));
   });
 }
-/* Les signatures figurent sur les deux feuilles : la vôtre et, s'il a signé,
-   celle du collègue, chacune à sa ligne. */
+/* Les signatures et les noms figurent sur les deux feuilles : la vôtre et,
+   s'il a signé, celle du collègue, chacune à sa ligne. */
 function syncFerieSignatures(){
   if(!feriePairOn()) return;
   var a = pageSnapshots[0] || {}, b = pageSnapshots[1] || {};
   ['s','s2'].forEach(function(k){ var v = a[k] || b[k]; if(v){ a[k] = v; b[k] = v; } });
+  ['nom','collegue','date_sig'].forEach(function(n){
+    var i = byName[n];
+    if(i === undefined || !a.v || !b.v) return;
+    var curVal = pageIndex === 0 ? a.v[i] : b.v[i];
+    var otherVal = pageIndex === 0 ? b.v[i] : a.v[i];
+    if(curVal && !otherVal){ if(pageIndex === 0) b.v[i] = curVal; else a.v[i] = curVal; }
+    else if(otherVal && !curVal){ if(pageIndex === 0) a.v[i] = otherVal; else b.v[i] = otherVal; }
+  });
   pageSnapshots[0] = a; pageSnapshots[1] = b;
 }
+function addFerieReturnSheet(){
+  if(!M || M.id !== 'ferie' || feriePairOn()) return;
+  if(byName.ordre !== undefined && swapped()) onEdit(byName.ordre, '');
+  var first = capturePage();
+  var second = blankPageFrom(first);
+  ['collegue'].forEach(function(n){ var i = byName[n]; if(i !== undefined && first.v) second.v[i] = first.v[i] || ''; });
+  if(byName.ordre !== undefined) second.v[byName.ordre] = '2';
+  second.s2 = first.s2 || '';
+  feriePairManual = true;
+  pageSnapshots = [first, second];
+  pageCount = 2;
+  pageIndex = 1;
+  applyPageState(second);
+  updatePageUI();
+  refreshFerieSheets();
+  scheduleSave();
+  say('Feuille 2 prête : indiquez le jour férié récupéré par votre collègue (vous passez en 2e ligne).');
+  showToast('2e demande ajoutée (férié du collègue)');
+}
+function removeFerieReturnSheet(){
+  if(!feriePairOn()) return;
+  pageSnapshots[pageIndex] = capturePage();
+  syncFerieSignatures();
+  var first = pageSnapshots[0] || capturePage();
+  feriePairManual = false;
+  try{ sessionStorage.removeItem(FERIE_PAIR_KEY); }catch(e){}
+  pageSnapshots = [null];
+  pageCount = 1;
+  pageIndex = 0;
+  applyPageState(first);
+  updatePageUI();
+  refreshFerieSheets();
+  scheduleSave();
+  say('Deuxième feuille retirée : retour à une seule demande.');
+  showToast('2e demande retirée');
+}
+if(btnAddFerieReturn) btnAddFerieReturn.addEventListener('click', addFerieReturnSheet);
+if(btnRemoveFerieReturn) btnRemoveFerieReturn.addEventListener('click', removeFerieReturnSheet);
 function fillFerieSheet(data, part){
   var mine = part !== 2;
   ['rep_date','rep_de','rep_a','col_plan','col_de','col_a'].forEach(function(n){
@@ -990,10 +1058,10 @@ function fillFerieSheet(data, part){
   refreshFerieSheets(); layout(); scheduleSave();
 }
 ferieSheets.addEventListener('click', function(e){
-  var b = e.target.closest('button[data-part]'), pair = readFeriePair();
-  if(!b || !pair || !M || M.id !== 'ferie') return;
+  var b = e.target.closest('button[data-part]');
+  if(!b || !M || M.id !== 'ferie' || !feriePairOn()) return;
   var part = +b.getAttribute('data-part');
-  if(!feriePairOn() || part - 1 === pageIndex) return;
+  if(part - 1 === pageIndex) return;
   pageSnapshots[pageIndex] = capturePage();
   syncFerieSignatures();
   pageIndex = part - 1; applyPageState(pageSnapshots[pageIndex]); updatePageUI(); refreshFerieSheets();
@@ -1005,10 +1073,12 @@ function sig2Box(){ return swapped() ? M.sig : M.sig2; }
 function clr2Box(){ return swapped() ? M.clr : M.clr2; }
 function paintSig2(ink){
   hasInk2 = ink;
+  sigRev++;
   sig2.classList.toggle('has', ink);
   hint2.style.display = ink ? 'none' : '';
   clr2.style.display = ink ? 'block' : 'none';
   if(!ink) fitHint2();
+  guidedRefresh();
 }
 // Selon les polices du téléphone, l'invite peut déborder : on la réduit,
 // puis, si elle ne tient toujours pas, elle se raccourcit en « Collègue ».
@@ -1107,11 +1177,16 @@ function chooseCycleGroup(g){
   }
   updateCycleInfo();
   if(calModal.classList.contains('on')) renderCal();
+  guidedRefresh();
 }
 /* Le choix du groupe n'est proposé que sur le site autonome Congé CP, qui n'a
    pas l'application derrière lui pour régler le planning. Sous /formulaire/ de
    Planning Solo, la case « Groupe » des feuilles reste la seule entrée. */
 var standaloneSite=(document.querySelector('meta[name="planning-api"]') || {}).content === 'none';
+if(standaloneSite){
+  var sp=document.getElementById('sigSavePromptText');
+  if(sp) sp.textContent='Elle sera réutilisée automatiquement sur cet appareil pour vos prochaines demandes. Vous pourrez la supprimer à tout moment avec la croix.';
+}
 var calGroupChoice=document.getElementById('calGroupChoice');
 if(!standaloneSite && calGroupChoice){ calGroupChoice.remove(); calGroupChoice=null; }
 var calGroupButtons=calGroupChoice ? [].slice.call(calGroupChoice.querySelectorAll('.calgroup')) : [];
@@ -1137,6 +1212,8 @@ function updateCycleInfo(){
    seulement les fériés travaillés pour un remplacement de jour férié. */
 function daySelectable(ci){
   var f=calField >= 0 ? IF[calField] : null;
+  if(M && M.id === 'ferie' && swapped() && f && f.n === 'rep_date')
+    return !!ci.holiday && (ci.kind === 'off' || ci.kind === 'unknown');
   var mode=!f ? '' : (swapped() && 'cal2' in f ? f.cal2 : f.cal);
   if(mode === 'any') return true;
   if(mode === 'off') return ci.kind === 'off' || ci.kind === 'unknown';
@@ -1180,37 +1257,63 @@ function fitRangeHelpToVisualViewport(){
   box.style.transform=browserScale>1.01 ? 'scale('+(1/browserScale)+')' : '';
 }
 function showRangeHelpIfNeeded(){
-  var first=firstRangeRow();
-  if(calRangeHelpShown || !calRangeRow || calRangeRow!==first) return;
-  calRangeHelpShown=true;
-  var help=document.getElementById('calRangeHelp');
-  /* Réinjecté à chaque ouverture afin que le mobile affiche toujours le même
-     texte, notamment après avoir vidé puis réutilisé le formulaire. */
-  document.getElementById('calRangeHelpText').textContent=CAL_RANGE_HELP_TEXT;
-  fitRangeHelpToVisualViewport();
-  help.classList.add('on');
-  requestAnimationFrame(function(){ document.getElementById('calRangeHelpOk').focus(); });
+  /* Le bandeau d'étapes en tête du calendrier guide désormais la sélection
+     sans interrompre le geste par une fenêtre bloquante. */
 }
 function updateRangeHint(){
   var el=document.getElementById('calRangeHint');
   el.innerHTML='';
-  if(!calRangeRow){ el.classList.remove('on','awaiting'); return; }
-  el.classList.add('on');
-  var step=document.createElement('span'); step.className='rangeStep';
-  var date=document.createElement('strong'); date.className='rangeDate';
-  var instruction=document.createElement('span'); instruction.className='rangeInstruction';
-  if(calRangeAwaitingEnd && calRangeStart){
-    el.classList.add('awaiting');
-    step.textContent='Étape 2 sur 2';
-    date.textContent='Date de début sélectionnée : '+calendarDayValue(calRangeStart);
-    instruction.textContent=CAL_RANGE_HELP_TEXT;
-  } else {
+  if(!calRangeRow){
+    var f=calField >= 0 ? IF[calField] : null;
+    var mode=!f ? '' : (swapped() && 'cal2' in f ? f.cal2 : f.cal);
+    var tip=M && M.id === 'ferie' && swapped() && f && f.n === 'rep_date'
+      ? 'Choisissez le jour férié (en repos pour vous) que votre collègue souhaite récupérer.'
+      : mode === 'holiday' ? 'Choisissez un jour férié travaillé.'
+      : mode === 'off' ? 'Choisissez un jour de repos pour votre échange.'
+      : f && f.n === 'date_sig' ? 'Choisissez la date de signature.'
+      : 'Touchez la date souhaitée dans le calendrier.';
+    el.classList.add('on');
     el.classList.remove('awaiting');
-    step.textContent='Étape 1 sur 2';
-    date.textContent='Sélection de la période';
-    instruction.textContent='Sélectionnez d’abord la date de début.';
+    var single=document.createElement('span');
+    single.className='rangeInstruction';
+    single.textContent=tip;
+    el.appendChild(single);
+    return;
   }
-  el.appendChild(step); el.appendChild(date); el.appendChild(instruction);
+  el.classList.add('on');
+  var awaiting=!!(calRangeAwaitingEnd && calRangeStart);
+  el.classList.toggle('awaiting', awaiting);
+
+  var steps=document.createElement('div');
+  steps.className='rangeSteps';
+  var s1=document.createElement('span');
+  s1.className='rangePill ' + (awaiting ? 'done' : 'active');
+  s1.textContent=awaiting ? ('1 · Début : ' + calendarDayValue(calRangeStart)) : '1 · Date de début';
+  var arr=document.createElement('span');
+  arr.className='rangeSep'; arr.textContent='→'; arr.setAttribute('aria-hidden','true');
+  var s2=document.createElement('span');
+  s2.className='rangePill ' + (awaiting ? 'active' : '');
+  s2.textContent='2 · Date de fin';
+  steps.appendChild(s1); steps.appendChild(arr); steps.appendChild(s2);
+  el.appendChild(steps);
+
+  var instruction=document.createElement('span');
+  instruction.className='rangeInstruction';
+  if(awaiting){
+    var shortDay=('0'+calRangeStart.getDate()).slice(-2)+'/'+('0'+(calRangeStart.getMonth()+1)).slice(-2);
+    instruction.textContent='Touchez le dernier jour, ou validez une seule journée :';
+    el.appendChild(instruction);
+    var oneDay=document.createElement('button');
+    oneDay.type='button';
+    oneDay.className='btn secondary rangeOneDay';
+    oneDay.id='calOneDay';
+    oneDay.textContent='Valider le ' + shortDay + ' seulement (1 jour)';
+    oneDay.addEventListener('click', function(){ pickDay(calRangeStart); });
+    el.appendChild(oneDay);
+  } else {
+    instruction.textContent='Touchez le premier jour de votre période.';
+    el.appendChild(instruction);
+  }
 }
 function renderCal(){
   calLastView = { y: calView.y, m: calView.m };
@@ -1470,7 +1573,7 @@ function applyPageState(d){
   (M.checks||[]).forEach(function(c){checkState[c.n]=!!(d.c&&d.c[c.n]);paintCheck(c);});
   sctx.clearRect(0,0,sig.width,sig.height); hasInk=false; sig.classList.remove('has'); hint.style.display='';
   signatureController.markInkFromAccount(false);
-  if(d.s){ var im=new Image(); im.onload=function(){sctx.drawImage(im,0,0,sig.width,sig.height);hasInk=true;sig.classList.add('has');hint.style.display='none';signatureController.markInkFromAccount(d.sa===1);updateClr();}; im.src=d.s; }
+  if(d.s){ var im=new Image(); im.onload=function(){sctx.drawImage(im,0,0,sig.width,sig.height);hasInk=true;sigRev++;sig.classList.add('has');hint.style.display='none';signatureController.markInkFromAccount(d.sa===1);updateClr();guidedRefresh();}; im.src=d.s; }
   clearSig2(); drawSig2(d.s2);
   recalcAll(); refreshAtt(); layout();
 }
@@ -1492,6 +1595,7 @@ function updatePageUI(){
   document.getElementById('pageNext').disabled=pageIndex===pageCount-1;
   document.getElementById('pageRemove').disabled=pageCount===1;
   layoutObs();
+  guidedRefresh();
 }
 function switchPage(n){
   if(n<0 || n>=pageCount || n===pageIndex) return;
@@ -1517,6 +1621,7 @@ document.getElementById('pageRemove').addEventListener('click',function(){
 /* ================= sauvegarde ================= */
 var tmr;
 function scheduleSave(){
+  guidedRefresh();
   clearTimeout(tmr);
   tmr = setTimeout(function(){
     if(!M) return;
@@ -1633,7 +1738,9 @@ document.getElementById('btnReset').addEventListener('click', function(){
   hideRangeHelp();
   effacerErreurs();
   try{ sessionStorage.removeItem(FERIE_PAIR_KEY); }catch(e){}
-  clearSig(); clearSig2(); closeEditor(); applyProfile(); prefill(true); recalcAll(); refreshAtt(); layout();
+  feriePairManual = false;
+  if(pageCount > 1){ pageSnapshots = [null]; pageCount = 1; pageIndex = 0; }
+  clearSig(); clearSig2(); closeEditor(); applyProfile(); prefill(true); recalcAll(); refreshAtt(); updatePageUI(); layout();
   restoreSavedSignature();
   if(pageCount>1) pageSnapshots[pageIndex]=capturePage(); scheduleSave();
   endTake();
@@ -1994,24 +2101,26 @@ async function buildPdfBytes(){
       color:obsInk
     });
     var clean=obsText.replace(/\s+/g,' ').trim();
-    var words=clean.split(' '), lines=[], line='', fontSize=5.9, usable=boxW-10;
+    var wide = boxW > 180;
+    var fontSize = wide ? 8.2 : 5.9, lineStep = wide ? 10.2 : 6.2, padX = wide ? 9 : 7;
+    var words=clean.split(' '), lines=[], line='', usable=boxW - padX * 2;
     for(var wi=0;wi<words.length;wi++){
       var test=line ? line+' '+words[wi] : words[wi];
       if(obsBold.widthOfTextAtSize(test,fontSize) > usable && line){ lines.push(line); line=words[wi]; }
       else line=test;
     }
     if(line) lines.push(line);
-    var maxLines = Math.max(1, Math.floor((obsHeaderY - boxY - 14) / 6.2) + 1);
+    var maxLines = Math.max(1, Math.floor((obsHeaderY - boxY - (wide ? 18 : 14)) / lineStep) + 1);
     if(lines.length>maxLines){
       lines=lines.slice(0,maxLines);
       var last=lines[maxLines-1];
       while(last && obsBold.widthOfTextAtSize(last+'…',fontSize)>usable) last=last.slice(0,-1);
       lines[maxLines-1]=last+'…';
     }
-    var y = obsHeaderY - 11;
+    var y = obsHeaderY - (wide ? 13.5 : 11);
     lines.forEach(function(t){
-      obsPage.drawText(t,{x:boxX+7,y:y,size:fontSize,font:obsBold,color:PDFLib.rgb(INK[0]/255,INK[1]/255,INK[2]/255)});
-      y-=6.2;
+      obsPage.drawText(t,{x:boxX+padX,y:y,size:fontSize,font:obsBold,color:PDFLib.rgb(INK[0]/255,INK[1]/255,INK[2]/255)});
+      y-=lineStep;
     });
   }
   var font = ctx.font;
@@ -2832,7 +2941,115 @@ var exchangeImport=planningImportActive ? null : readExchangeImport();
 var askedSheet=planningImportActive || exchangeImport ? null : new URLSearchParams(location.search).get('feuille');
 var firstIndex=planningImportActive ? planningSheetIndex(planningImport)
   : storedSheetIndex(exchangeImport ? (exchangeImport.sheet==='ferie' ? 'ferie' : 'echange') : askedSheet || lastSheetFast);
+guided = createGuidedController({
+  getState:function(){
+    return {
+      M:M, checkState:checkState, files:files, hasInk:hasInk, hasInk2:hasInk2, sigRev:sigRev,
+      sig:sig, sig2:sig2, activeGroup:activeGroup(), swapped:swapped(),
+      pageIndex:pageIndex, pageCount:pageCount, feriePairOn:feriePairOn(),
+      standaloneSite:standaloneSite, obsText:observation ? observation.value : '', obsShown:obsValidated,
+      val:valeur,
+      hasField:function(n){ return byName[n] !== undefined; },
+      attState:function(id){ return id ? (files[id] ? '1' : '0') : ''; }
+    };
+  },
+  selectSheet:function(i){
+    if(+sel.value === i) return;
+    sel.value = String(i);
+    sel.dispatchEvent(new Event('change'));
+  },
+  setField:function(name, value){
+    var i = byName[name];
+    if(i !== undefined) onEdit(i, value);
+  },
+  setGroup:function(g){ chooseCycleGroup(g); },
+  openDate:function(name){
+    var i = byName[name];
+    if(i !== undefined) openCalendar(i);
+  },
+  openTime:function(name){
+    var i = byName[name];
+    if(i !== undefined) openTimePicker(i);
+  },
+  toggleCheck:function(name){
+    var c = (M.checks || []).find(function(x){ return x.n === name; });
+    if(c && c.el) c.el.click();
+  },
+  openSig:function(){ openSigModal(); },
+  clearSig:function(){ clearSig(); pdfDone=false; scheduleSave(); },
+  openSig2:function(){
+    closeEditor();
+    signatureController.openModal({
+      canvas:sig2, hasInk:hasInk2,
+      name:(byName.collegue !== undefined ? inputs[byName.collegue].value.trim() : ''),
+      done:function(ink){ paintSig2(ink); pdfDone=false; scheduleSave(); }
+    });
+  },
+  clearSig2:function(){ clearSig2(); pdfDone=false; scheduleSave(); },
+  setOrder:function(val){
+    var b = lineOrder && lineOrder.querySelector('button[data-order="'+val+'"]');
+    if(b) b.click();
+  },
+  setFeriePart:function(part){
+    var b = ferieSheets && ferieSheets.querySelector('button[data-part="'+part+'"]');
+    if(b) b.click();
+  },
+  addFerieReturn:function(){ addFerieReturnSheet(); },
+  removeFerieReturn:function(){ removeFerieReturnSheet(); },
+  setObs:function(text, show){
+    setObservationText(text, show);
+    scheduleSave();
+  },
+  triggerAttach:function(id){
+    var a = (M.attach || []).find(function(x){ return x.id === id; });
+    if(a && a.addEl){
+      var inp = a.addEl.querySelector('input[type="file"]');
+      if(inp) inp.click();
+    }
+  },
+  removeAttach:function(id){
+    var a = (M.attach || []).find(function(x){ return x.id === id; });
+    if(a && a.delEl) a.delEl.click();
+  },
+  clearRow:function(r){
+    [r.f, r.t, r.de, r.ar, r.s, r.m].forEach(function(n){
+      if(n && byName[n] !== undefined) onEdit(byName[n], '');
+    });
+  },
+  onViewChange:function(){
+    applyZoom();
+    requestAnimationFrame(function(){ layout(); });
+  },
+  statusCheck:function(){
+    if(!M) return { ready:false, missing:[], firstTarget:null, summary:'' };
+    var missing = [], firstTarget = null, filled = 0;
+    function miss(label, target){ missing.push(label); if(!firstTarget) firstTarget = target; }
+    if(!valeur('nom')) miss('Nom', 'nom');
+    if(byName.groupe !== undefined && !valeur('groupe')) miss('Groupe', 'groupe');
+    if(byName.collegue !== undefined && !valeur('collegue')) miss('Collègue', 'collegue');
+    M.rows.forEach(function(r){
+      var vf = valeur(r.f), vt = r.t ? valeur(r.t) : '', vd = r.de ? valeur(r.de) : '', va = r.ar ? valeur(r.ar) : '';
+      if(r.q && !vf){ miss('Date', 'row'); return; }
+      if(!(vf || vt || vd || va)) return;
+      filled++;
+      if(!dateValide(vf) || (r.t && vt && !dateValide(vt))) miss('Date', 'row');
+      if(r.k === 'dur' && (!heureValide(vd) || !heureValide(va))) miss('Horaires', 'row');
+      if(r.m && !valeur(r.m)) miss('Motif', 'motif');
+    });
+    if(!filled) miss('Période', 'row');
+    if((M.checks || []).length && !M.checks.some(function(c){ return checkState[c.n]; })) miss('Objet', 'row');
+    if(!hasInk) miss('Signature', 'sig');
+    (M.attach || []).forEach(function(a){ if(attNeeded(a) && !files[a.id]) miss('Justificatif', 'att'); });
+    var uniq = missing.filter(function(x, i){ return missing.indexOf(x) === i; });
+    var summary = 'Prêt à exporter · ' + filled + (filled > 1 ? ' lignes' : ' ligne') + ' · Signé';
+    return { ready: uniq.length === 0, missing: uniq, firstTarget: firstTarget, summary: summary };
+  }
+});
+guided.buildSheetTabs(SHEETS);
+if(planningImportActive || exchangeImport) guided.setMode('paper', true);
+
 sel.value=firstIndex;
+guided.syncTabs(firstIndex);
 bg.onload=function(){ bg.onload=null; layout(); };
 loadSheet(firstIndex).then(function(){
   if(planningImportActive) return applyPlanningImport(planningImport);
@@ -2847,7 +3064,7 @@ afterFirstPaint(function(){
   if(planningImportActive || exchangeImport || askedSheet) return;
   store.get('demandes:v4:last').then(function(v){
     var i=v ? storedSheetIndex(v) : firstIndex;
-    if(i!==firstIndex){ sel.value=i; bg.onload=function(){ bg.onload=null; layout(); }; loadSheet(i); }
+    if(i!==firstIndex){ sel.value=i; guided.syncTabs(i); bg.onload=function(){ bg.onload=null; layout(); }; loadSheet(i); }
   }).catch(function(){});
 });
 })();

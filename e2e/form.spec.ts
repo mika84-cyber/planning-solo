@@ -1,6 +1,14 @@
 import { devices, expect, test, type Page, type Route } from "@playwright/test";
 import { adaptStandalonePage } from "../scripts/build-congecp.mjs";
 
+/** Sur téléphone (< 1080 px), bascule sur l'onglet « Feuille A4 » pour les scénarios qui interagissent directement avec les cases du papier. */
+async function showPaperView(page: Page) {
+  const btn = page.locator('#viewSwitch button[data-view="paper"]');
+  if (await btn.isVisible().catch(() => false) && (await btn.getAttribute("aria-pressed")) !== "true") {
+    await btn.click();
+  }
+}
+
 test("le formulaire modulaire charge ses données et ses commandes", async ({ page }) => {
   const runtimeErrors: string[] = [];
   page.on("pageerror", (error) => runtimeErrors.push(error.message));
@@ -199,6 +207,7 @@ test("la demande d’échange se remplit, reporte les dates chez le collègue et
     "Demande de remplacement férié", "Demande d'annulation de congés",
   ]);
   await page.locator("#sheet").selectOption({ label: "Demande d'échange" });
+  await showPaperView(page);
   await expect(page.locator("#bg")).toHaveAttribute("src", /form-bg-4\.png/);
 
   const field = (name: string) => page.getByRole("textbox", { name, exact: true });
@@ -308,6 +317,7 @@ test("la demande de remplacement de jour férié se remplit comme l’échange :
     "Demande de remplacement férié", "Demande d'annulation de congés",
   ]);
   await page.locator("#sheet").selectOption({ label: "Demande de remplacement férié" });
+  await showPaperView(page);
   await expect(page.locator("#bg")).toHaveAttribute("src", /form-bg-5\.png/);
 
   const field = (name: string) => page.getByRole("textbox", { name, exact: true });
@@ -371,6 +381,7 @@ test("le nom du compte Netlify préremplit la feuille, et « Vider » efface dat
     route.fulfill({ json: { account_name: "Camille Durand", form_profile: null } }));
   await page.goto("/formulaire/index.html");
   await page.locator("#sheet").selectOption({ label: "Demande d'échange" });
+  await showPaperView(page);
   const field = (name: string) => page.getByRole("textbox", { name, exact: true });
   await expect(field("Prénom - Nom")).toHaveValue("Camille Durand");
 
@@ -395,6 +406,7 @@ test("le nom du compte Netlify préremplit la feuille, et « Vider » efface dat
 test("sous Planning Solo, le calendrier renvoie à la case « Groupe » sans en proposer le choix", async ({ page }) => {
   await page.goto("/formulaire/index.html");
   await page.locator("#sheet").selectOption({ label: "Demande d'échange" });
+  await showPaperView(page);
   await page.getByRole("textbox", { name: "Et être planifié en échange le", exact: true }).click();
   await expect(page.locator("#calModal")).toHaveClass(/on/);
   // Le choix du groupe appartient au site autonome : ici, il n'existe pas.
@@ -414,6 +426,7 @@ test("sur le site autonome, le calendrier laisse choisir son groupe et applique 
   });
   await page.goto("/formulaire/index.html");
   await page.locator("#sheet").selectOption({ label: "Demande d'échange" });
+  await showPaperView(page);
   // Cette feuille n'a pas de case « Groupe » : le cycle se règle au calendrier.
   await expect(page.getByRole("combobox", { name: "Groupe", exact: true })).toHaveCount(0);
 
@@ -598,6 +611,7 @@ test("la date de signature changée sur la première feuille passe sur les autre
   // Le calendrier demande d'abord le groupe : il est déjà dans le profil.
   await page.addInitScript(() => localStorage.setItem("demandes:v6:profil", JSON.stringify({ nom: "Mika Test", groupe: "2" })));
   await page.goto("/formulaire/index.html?feuille=conges");
+  await showPaperView(page);
   const signedOn = page.getByRole("textbox", { name: "Signature de l’agent — le", exact: true });
   await expect(page.getByRole("combobox", { name: "Groupe", exact: true })).toHaveValue("2");
   await page.locator("#btnSecond").click();
@@ -628,4 +642,166 @@ test("la date de signature changée sur la première feuille passe sur les autre
   await expect(signedOn).toHaveValue(after);
   await page.locator("#pageNext").click();
   await expect(signedOn).toHaveValue(after);
+});
+
+test("la saisie guidée remplit la feuille officielle en direct, suit l’avancement et bascule vers l’aperçu A4", async ({ page }) => {
+  await page.route("**/formulaire/index.html*", async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({
+      body: adaptStandalonePage(await response.text()),
+      contentType: "text/html; charset=utf-8",
+    });
+  });
+  await page.goto("/formulaire/index.html?feuille=conges");
+
+  // Le menu personnalisé du choix du formulaire s'ouvre, change de feuille et se referme.
+  await page.locator("#sheetBtn").click();
+  await expect(page.locator("#sheetMenu")).toBeVisible();
+  await page.locator('#sheetMenu [data-sheet="recup"]').click();
+  await expect(page.locator("#sheetMenu")).toBeHidden();
+  await expect(page.locator("#sheetBtnLabel")).toHaveText("Demande de récupérations");
+  await page.locator("#sheetBtn").click();
+  await page.locator('#sheetMenu [data-sheet="conges"]').click();
+  await expect(page.locator("#sheetBtnLabel")).toHaveText("Demande de congés");
+
+  // « Feuille A4 » (ou « Feuille seule » sur PC) précède bien « Saisie guidée » (ou « Côte à côte »).
+  const switchBtns = page.locator("#viewSwitch button[data-view]");
+  await expect(switchBtns.nth(0)).toHaveAttribute("data-view", "paper");
+  await expect(switchBtns.nth(1)).toHaveAttribute("data-view", "guided");
+  if ((await switchBtns.nth(1).getAttribute("aria-pressed")) !== "true") {
+    await switchBtns.nth(1).click();
+  }
+
+  const guided = page.locator("#guidedPanel");
+  const status = page.locator("#guidedStatus");
+  await expect(guided).toBeVisible();
+  await expect(status).toContainText("À compléter");
+
+  // Identité et groupe saisis en mode guidé.
+  await guided.getByLabel("Nom et prénom").fill("DUPONT Camille");
+  await guided.getByRole("button", { name: "Gr. 2" }).click();
+  await expect(guided.getByRole("button", { name: "Gr. 2" })).toHaveAttribute("aria-pressed", "true");
+
+  // Choix d'une période via la nouvelle aide du calendrier (sans fenêtre bloquante + bouton 1 jour).
+  await guided.locator('[data-gdate="ca0_from"]').click();
+  const cal = page.locator("#calModal");
+  await expect(cal).toHaveClass(/on/);
+  await expect(page.locator("#calRangeHint")).toContainText("1 · Date de début");
+  await cal.locator(".calday:not(:disabled)").first().click();
+  await expect(page.locator("#calRangeHelp")).not.toHaveClass(/on/);
+  await expect(page.locator("#calOneDay")).toBeVisible();
+  await page.locator("#calOneDay").click();
+  await expect(cal).not.toHaveClass(/on/);
+  await expect(guided.locator('[data-gsoit="ca0_soit"]')).toHaveClass(/on/);
+
+  // Garde d'enfant : le bouton justificatif apparaît directement sous la date choisie.
+  await guided.getByRole("button", { name: "+ Garde d’enfant" }).click();
+  await guided.locator('[data-gdate="gard0_from"]').click();
+  await cal.locator(".calday:not(:disabled)").first().click();
+  await page.locator("#calOneDay").click();
+  const gardCat = guided.locator(".g-cat").filter({ hasText: "Garde d’enfant" });
+  const gardDateBox = await gardCat.locator('[data-gdate="gard0_from"]').boundingBox();
+  const gardAttBtn = gardCat.getByRole("button", { name: /Joindre le justificatif/ });
+  await expect(gardAttBtn).toBeVisible();
+  expect((await gardAttBtn.boundingBox())!.y).toBeGreaterThan(gardDateBox!.y + gardDateBox!.height - 1);
+
+  // Jours exceptionnels : justificatif sous la date et avant le champ Motif.
+  await guided.getByRole("button", { name: "+ Jours exceptionnels" }).click();
+  await guided.locator('[data-gdate="exc0_from"]').click();
+  await cal.locator(".calday:not(:disabled)").first().click();
+  await page.locator("#calOneDay").click();
+  const excCat = guided.locator(".g-cat").filter({ hasText: "Jours exceptionnels" });
+  const excDateBox = await excCat.locator('[data-gdate="exc0_from"]').boundingBox();
+  const excAttBox = await excCat.getByRole("button", { name: /Joindre le justificatif/ }).boundingBox();
+  const excMotifBox = await excCat.locator("#g-motif").boundingBox();
+  expect(excAttBox!.y).toBeGreaterThan(excDateBox!.y + excDateBox!.height - 1);
+  expect(excMotifBox!.y).toBeGreaterThan(excAttBox!.y);
+  await excCat.locator("#g-motif").fill("Déménagement");
+  // Retire les rubriques justificatifs pour tester le passage au vert « Prêt à exporter ».
+  await gardCat.locator(".g-clear").click();
+  await excCat.locator(".g-clear").click();
+
+  // Signature depuis la carte Saisie guidée.
+  await guided.getByRole("button", { name: "Appuyer pour signer" }).click();
+  await expect(page.locator("#sigModal")).toHaveClass(/on/);
+  if (await page.locator("#sigTypedName").isVisible()) {
+    await expect(page.locator("#sigTypedName")).toHaveValue("DUPONT Camille");
+  } else {
+    const pad = (await page.locator("#sigBig").boundingBox())!;
+    await page.mouse.move(pad.x + 20, pad.y + pad.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(pad.x + pad.width - 20, pad.y + pad.height / 2, { steps: 5 });
+    await page.mouse.up();
+  }
+  await page.locator("#sigModalOk").click();
+  if (await page.locator("#sigSaveNo").isVisible().catch(() => false)) {
+    await expect(page.locator("#sigSavePromptText")).not.toContainText("Planning Solo");
+    await page.locator("#sigSaveNo").click();
+  }
+
+  // L'indicateur passe au vert « Prêt à exporter ».
+  await expect(status).toHaveClass(/ready/);
+  await expect(status).toContainText("Prêt à exporter");
+
+  // Sur la feuille officielle A4, les valeurs et la signature sont synchronisées.
+  await showPaperView(page);
+  await expect(page.locator("#paper")).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "NOM - Prénom", exact: true })).toHaveValue("DUPONT Camille");
+  await expect(page.getByRole("combobox", { name: "Groupe", exact: true })).toHaveValue("2");
+  await expect(page.locator("#sig")).toHaveClass(/has/);
+});
+
+test("la demande de remplacement férié propose la 2e feuille pour le férié récupéré par le collègue", async ({ page }) => {
+  await page.route("**/formulaire/index.html*", async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({
+      body: adaptStandalonePage(await response.text()),
+      contentType: "text/html; charset=utf-8",
+    });
+  });
+  await page.addInitScript(() => localStorage.setItem("demandes:v6:profil", JSON.stringify({ nom: "Mika Test", groupe: "2" })));
+  await page.goto("/formulaire/index.html?feuille=ferie");
+
+  // Feuille 1 : votre férié travaillé + nom du collègue.
+  await showPaperView(page);
+  const field = (name: string) => page.getByRole("textbox", { name, exact: true });
+  await field("Je souhaite être en repos le (jour férié)").click();
+  const cal = page.locator("#calModal");
+  await expect(cal).toHaveClass(/on/);
+  await cal.locator(".calday:not(:disabled)").first().click();
+  const myHoliday = await field("Je souhaite être en repos le (jour férié)").inputValue();
+  await field("Prénom - Nom du collègue").click();
+  await page.locator("#editInp").fill("Agnès Exemple");
+  await page.locator("#navDone").click();
+
+  // Proposition de 2e demande visible -> clic crée la feuille 2 (lignes inversées).
+  await expect(page.locator("#btnAddFerieReturn")).toBeVisible();
+  await page.locator("#btnAddFerieReturn").click();
+  const sheetsBar = page.locator("#ferieSheets");
+  await expect(sheetsBar).toBeVisible();
+  await expect(sheetsBar.getByRole("button", { name: "Feuille 2 · son férié" })).toHaveAttribute("aria-pressed", "true");
+  await expect(field("Prénom - Nom")).toHaveValue("Mika Test");
+  await expect(field("Prénom - Nom du collègue")).toHaveValue("Agnès Exemple");
+  // Sur la feuille 2, le collègue est passé en première ligne (plus haut que vous).
+  const [myBox, colBox] = await Promise.all([field("Prénom - Nom").boundingBox(), field("Prénom - Nom du collègue").boundingBox()]);
+  expect(colBox!.y).toBeLessThan(myBox!.y);
+
+  // Sur la feuille 2, le calendrier propose uniquement les jours fériés où vous êtes en repos.
+  await field("Je souhaite être en repos le (jour férié)").click();
+  await expect(cal).toHaveClass(/on/);
+  await expect(cal.locator(".calday:not(.off):not(:disabled)")).toHaveCount(0);
+  await cal.locator(".calday.off:not(:disabled)").first().click();
+  const colHoliday = await field("Je souhaite être en repos le (jour férié)").inputValue();
+  expect(colHoliday).toMatch(/^\d{2}\/\d{2}\/\d{4}$/);
+  await expect(field("Le collègue sera planifié le")).toHaveValue(colHoliday);
+
+  // Retour sur la feuille 1 : votre férié initial est intact.
+  await sheetsBar.getByRole("button", { name: "Feuille 1 · votre férié" }).click();
+  await expect(field("Je souhaite être en repos le (jour férié)")).toHaveValue(myHoliday);
+
+  // Retrait de la 2e demande : retour propre à une seule feuille.
+  await page.locator("#btnRemoveFerieReturn").click();
+  await expect(page.locator("#feriePart2Wrap")).toBeHidden();
+  await expect(page.locator("#btnAddFerieReturn")).toBeVisible();
+  await expect(field("Je souhaite être en repos le (jour férié)")).toHaveValue(myHoliday);
 });

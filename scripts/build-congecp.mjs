@@ -74,9 +74,21 @@ export function stampFormServiceWorker(source, digest) {
   return stamped;
 }
 
+async function listFiles(directory, prefix = "") {
+  const entries = await readdir(directory, { withFileTypes: true });
+  const files = [];
+  for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
+    const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+    const full = join(directory, entry.name);
+    if (entry.isDirectory()) files.push(...(await listFiles(full, rel)));
+    else files.push({ rel, full });
+  }
+  return files;
+}
+
 async function totalSize(directory) {
   let total = 0;
-  for (const name of await readdir(directory)) total += (await stat(join(directory, name))).size;
+  for (const { full } of await listFiles(directory)) total += (await stat(full)).size;
   return total;
 }
 
@@ -89,6 +101,9 @@ async function build() {
   await mkdir(TARGET, { recursive: true });
   await cp(SOURCE, TARGET, { recursive: true });
   await rm(join(TARGET, "README.md"), { force: true });
+  // Embarque la police d'affichage utilisée par form.css (/fonts/fraunces-…).
+  await mkdir(join(TARGET, "fonts"), { recursive: true });
+  await cp(join("public", "fonts", "fraunces-latin-wght-normal.woff2"), join(TARGET, "fonts", "fraunces-latin-wght-normal.woff2"));
 
   const page = join(TARGET, "index.html");
   await writeFile(page, adaptStandalonePage(await readFile(page, "utf8")));
@@ -96,10 +111,10 @@ async function build() {
   await compactStandalone(TARGET);
 
   const hash = createHash("sha256");
-  for (const name of (await readdir(TARGET)).sort()) {
-    if (name === "sw.js") continue;
-    hash.update(name);
-    hash.update(await readFile(join(TARGET, name)));
+  for (const { rel, full } of await listFiles(TARGET)) {
+    if (rel === "sw.js") continue;
+    hash.update(rel);
+    hash.update(await readFile(full));
   }
   const digest = hash.digest("hex").slice(0, 12);
   const serviceWorker = join(TARGET, "sw.js");

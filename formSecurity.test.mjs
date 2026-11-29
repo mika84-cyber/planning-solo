@@ -57,6 +57,7 @@ describe("formulaire de demande", () => {
       "form-calendar.js",
       "form-file-utils.js",
       "form-signature-controller.js",
+      "form-guided.js",
     ])
       expect(serviceWorker).toContain(`'./${asset}'`);
     expect(formScript).toContain("from './form-value-utils.js'");
