@@ -3,7 +3,7 @@ import { emptyEntry } from "./appModel";
 import { createAnnualPlanningIcs } from "./planningIcs";
 
 describe("createAnnualPlanningIcs", () => {
-  it("génère un fichier ICS valide avec jours travaillés, congés, notes, heures sup et mécénats", () => {
+  it("génère un fichier ICS valide avec travail occupé, formations, fermetures, congés, notes, heures sup et mécénats", () => {
     const result = createAnnualPlanningIcs({
       year: 2026,
       group: 2,
@@ -17,6 +17,7 @@ describe("createAnnualPlanningIcs", () => {
       ]),
       halfMoments: new Map([["2026-01-07", "afternoon"]]),
       halfBalances: new Map([["2026-01-07", "rtt"]]),
+      closedDates: new Set(["2026-09-10"]),
       overtimeEntries: [
         { id: "ot-1", date: "2026-03-14", start: "18:00", end: "20:30", disposition: "paid" },
       ],
@@ -35,6 +36,10 @@ describe("createAnnualPlanningIcs", () => {
     expect(result.content).toContain("SUMMARY:Travail · Accueil\r\n");
     expect(result.content).toContain("SUMMARY:Congés annuels\r\n");
     expect(result.content).toContain("SUMMARY:Travail · 1/2 journée RTT (après-midi)\r\n");
+    // Mercredi 2 décembre 2026 : journée de formation du groupe 2, marquée occupée.
+    expect(result.content).toContain("DTSTART;VALUE=DATE:20261202\r\nDTEND;VALUE=DATE:20261203\r\nSUMMARY:Formation\r\nDESCRIPTION:Horaires : 9 h 15 – 17 h 15\r\nTRANSP:OPAQUE\r\n");
+    // Fermeture exceptionnelle : jamais exportée en « Travail ».
+    expect(result.content).toContain("DTSTART;VALUE=DATE:20260910\r\nDTEND;VALUE=DATE:20260911\r\nSUMMARY:Grand Palais fermé\r\nTRANSP:TRANSPARENT\r\n");
     expect(result.content).toContain("SUMMARY:Heures supplémentaires\r\n");
     expect(result.content).toContain("DTSTART:20260314T180000\r\n");
     expect(result.content).toContain("DTEND:20260314T203000\r\n");

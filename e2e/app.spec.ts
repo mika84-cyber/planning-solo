@@ -524,10 +524,10 @@ test("toutes les rubriques utilisent des cartes blanches, des contours fins et d
   await expect(payslipChoice).toHaveCSS("color", "rgb(255, 255, 255)");
 
   await openPlanningPdf(page);
-  // Bandeau de réglages sobre et quatre documents chacun à sa couleur.
+  // Bandeau de réglages sobre et cinq exports (4 PDF + agenda .ics) chacun à sa couleur.
   await expect(page.locator(".pdf-quick-settings")).toBeVisible();
   const docTones = await page.locator(".pdf-doc-download").evaluateAll((buttons) => buttons.map((button) => getComputedStyle(button).color));
-  expect(new Set(docTones).size).toBe(4);
+  expect(new Set(docTones).size).toBe(5);
   await closePlanningPdf(page);
 
   await openUsefulResource(page, "Formulaires");
@@ -2344,7 +2344,7 @@ test("menu, contact administrateur, paie et PDF restent accessibles", async ({ p
   expect(Math.abs((await headerHeight()) - homeHeaderHeight)).toBeLessThan(0.5);
 
   await openPlanningPdf(page);
-  await expect(page.getByRole("heading", { name: "Télécharger les plannings en PDF" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Télécharger les plannings (PDF et agenda)" })).toBeVisible();
   const pdfScreen = page.locator(".pdf-download-screen");
   expect(await pdfScreen.evaluate((node) => getComputedStyle(node).backgroundImage)).not.toContain("pdf-art.jpg");
   await expect(pdfScreen).toHaveCSS("border-top-color", await cssTokenRgb(page, "--border-card"));
@@ -3524,9 +3524,9 @@ test("la programmation GP suit l’ordre demandé et range tous les espaces au m
   expect(exhibitionBorder.background).toBe("rgb(233, 221, 247)");
   await expect(page.locator('.useful-expo-timeline article[data-status="En cours"]')).toContainText("Hilma af Klint");
   const officialLink = page.getByRole("link", { name: "Voir sur le site du Grand Palais" }).first();
-  await expect(officialLink).toHaveCSS("border-top-style", "none");
-  await expect(officialLink).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-  await expect(officialLink).toHaveCSS("text-decoration-line", "underline");
+  await expect(officialLink).toHaveCSS("border-top-style", "solid");
+  await expect(officialLink).toHaveCSS("border-radius", "999px");
+  await expect(officialLink).toHaveCSS("text-decoration-line", "none");
   await expect(page.locator('.useful-expo-timeline article[data-status="En cours"] .expo-card-status em')).toHaveText("En cours");
   await expect(page.locator(".grand-palais-venue-panel")).toContainText("Girls - Adolescence, mode et rébellion");
   await expect(page.locator(".grand-palais-venue-panel")).not.toContainText("Programmé");
@@ -5076,10 +5076,11 @@ test("un férié peut être simplement remplacé, sans férié rendu ni seconde 
   await hours.getByLabel("À — heures").selectOption("18");
   await replacement.getByRole("button", { name: "Valider le remplacement" }).click();
 
-  // Une seule feuille : pas de choix entre deux feuilles.
+  // Une seule feuille active : pas de seconde feuille tant qu’on n’en ajoute pas.
   await expect(page).toHaveURL(/\/formulaire\/index\.html/);
   await expect(page.locator("#bg")).toHaveAttribute("src", /form-bg-5\.png/);
-  await expect(page.getByRole("group", { name: "Feuilles de l’échange de fériés" })).toBeHidden();
+  await expect(page.locator("#feriePart2Wrap")).toBeHidden();
+  await expect(page.locator("#btnAddFerieReturn")).toBeVisible();
   await expect(page.getByRole("textbox", { name: "Prénom - Nom du collègue", exact: true })).toHaveValue("Camille");
   await expect(page.getByRole("textbox", { name: "Horaires du collègue — de (heure)", exact: true })).toHaveValue("10h00");
 
@@ -5856,13 +5857,13 @@ test("une formation utilise le bon nombre d’heures et apparaît en REC", async
     .getByRole("button", { name: /^Récupération/ })
     .click();
   const recoveryPanel = page.locator("#request-panel");
-  await recoveryPanel.getByRole("button", { name: /formation/i }).click();
-  await page.locator(".month-card .day").first().click();
+  await chooseRequestDuration(recoveryPanel, /formation/i);
+  await recoveryPanel.locator(".day").first().click();
   const trainingHours = page.getByRole("dialog", { name: "Choisissez les horaires" });
   await setClockTime(trainingHours, "Heure de début", "10:00");
   await setClockTime(trainingHours, "Heure de fin", "16:00");
   await trainingHours.getByRole("button", { name: "Valider les horaires" }).click();
-  await recoveryPanel.getByRole("button", { name: "Enregistrer sans formulaire" }).click();
+  await saveRequestPlanningOnly(recoveryPanel);
 
   const recoveryDay = page.getByRole("button", { name: /formation en récupération de 6 h/i });
   await expect(recoveryDay).toHaveCSS("background-color", "rgb(243, 179, 166)");
@@ -6342,7 +6343,7 @@ test("les choix principaux et ceux d’une date suivent l’ordre demandé", asy
   await expect(chooser.getByRole("button", { name: /^CET/ })).toContainText("Pas de CET disponible");
   const choiceButtons = chooser.locator(".request-choice-families .request-choice-row");
   await expect(choiceButtons.locator("strong")).toHaveText([
-    "CA", "RTT", "Fractionnement", "CET", "Récupération",
+    "Congés annuels", "RTT", "Fractionnement", "CET", "Récupération",
     "Maladie", "Garde d’enfant", "Jour exceptionnel", "Divers", "Grève",
   ]);
   // Une pastille de couleur différente par type.
@@ -6643,7 +6644,7 @@ test("les congés mensuels affichent les repères CA RTT et FRA", async ({ page 
     await page.locator(".planning-leave-panel .planning-leave-action").click();
     const chooser = page.getByRole("dialog", { name: "Poser un congé" });
     await chooser.getByRole("button", {
-      name: index === 0 ? /^CA / : index === 1 ? /^RTT/ : /^Fractionnement/,
+      name: index === 0 ? /^Congés annuels / : index === 1 ? /^RTT/ : /^Fractionnement/,
     }).click();
     const request = page.locator("#request-panel");
     await pickWorkDay(page, index);
@@ -6828,7 +6829,7 @@ test("la signature enregistrée sur téléphone est synchronisée avec le profil
   await page.mouse.down();
   await page.mouse.move(signatureBox!.x + 150, signatureBox!.y + 85, { steps: 8 });
   await page.mouse.up();
-  await page.getByRole("button", { name: "Valider", exact: true }).click();
+  await page.getByRole("dialog", { name: "Signature" }).getByRole("button", { name: "Valider", exact: true }).click();
   const savePrompt = page.getByRole("alertdialog", { name: "Conserver cette signature ?" });
   await expect(savePrompt).toContainText("synchronisée avec votre compte Planning Solo");
   await savePrompt.getByRole("button", { name: "Oui, enregistrer" }).click();

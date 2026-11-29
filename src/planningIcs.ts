@@ -21,6 +21,7 @@ export type AnnualPlanningIcsOptions = {
   leaveTypes: ReadonlyMap<string, LeaveType>;
   halfMoments: ReadonlyMap<string, HalfMoment>;
   halfBalances: ReadonlyMap<string, StoredHalfBalance>;
+  closedDates?: ReadonlySet<string>;
   overtimeEntries?: ReadonlyArray<Pick<OvertimeEntry, "id" | "date" | "start" | "end" | "disposition">>;
   mecenatEntries?: ReadonlyArray<Pick<MecenatEntry, "id" | "date" | "start" | "end">>;
   workSchedule?: WorkSchedule;
@@ -66,6 +67,7 @@ export function createAnnualPlanningIcs({
   leaveTypes,
   halfMoments,
   halfBalances,
+  closedDates,
   overtimeEntries = [],
   mecenatEntries = [],
   workSchedule,
@@ -84,12 +86,11 @@ export function createAnnualPlanningIcs({
   ];
   let eventCount = 0;
 
-  const push = (uid: string, start: string, end: string, summary: string, desc?: string, allDay = false) => {
+  const push = (uid: string, start: string, end: string, summary: string, desc?: string, free = false) => {
     eventCount += 1;
     lines.push("BEGIN:VEVENT", `UID:${uid}@planning-solo.app`, `DTSTAMP:${stamp}`, start, end, `SUMMARY:${esc(summary)}`);
     if (desc) lines.push(`DESCRIPTION:${esc(desc)}`);
-    if (allDay) lines.push("TRANSP:TRANSPARENT");
-    lines.push("END:VEVENT");
+    lines.push(free ? "TRANSP:TRANSPARENT" : "TRANSP:OPAQUE", "END:VEVENT");
   };
 
   const first = `${year}-01-01`;
@@ -103,18 +104,29 @@ export function createAnnualPlanningIcs({
     const post = entry?.workPost ? POST_LABELS.get(entry.workPost) || "" : "";
     const isReturn = entry?.exchangeRole === "return";
     const isGiven = entry?.exchangeRole === "given";
-    const works = (!info.holiday && info.kind === "work" && !isGiven) || isReturn;
+    const isClosed = Boolean(closedDates?.has(key));
+    const isTraining = !info.holiday && info.kind === "training" && !isGiven && !isClosed;
+    const works = ((!info.holiday && info.kind === "work" && !isGiven) || isReturn) && !isClosed;
 
     let summary = "";
+    let free = false;
     const desc: string[] = [];
     if (leaveType === "half") {
       const bal = halfBalanceOf({ halfBalance: halfBalances.get(key) });
       const mom = halfMoments.get(key);
       const half = `1/2 journée ${bal === "annual" ? "CA" : TYPE_LABELS[bal]}${mom === "morning" ? " (matin)" : mom === "afternoon" ? " (après-midi)" : ""}`;
-      summary = post ? `Travail (${post}) · ${half}` : `Travail · ${half}`;
+      const base = isTraining ? "Formation" : post ? `Travail (${post})` : "Travail";
+      summary = `${base} · ${half}`;
       if (schedNote) desc.push(schedNote);
     } else if (leaveType) {
       summary = TYPE_LABELS[leaveType];
+      free = true;
+    } else if (isClosed && (info.kind === "work" || info.kind === "training" || isReturn)) {
+      summary = "Grand Palais fermé";
+      free = true;
+    } else if (isTraining && !isReturn) {
+      summary = "Formation";
+      if (schedNote) desc.push(schedNote);
     } else if (works) {
       if (isReturn) {
         const who = entry?.exchangePartner ? ` avec ${entry.exchangePartner}` : "";
@@ -125,11 +137,12 @@ export function createAnnualPlanningIcs({
         summary = post ? `Travail · ${post}` : `Travail · Groupe ${group}`;
         if (schedNote) desc.push(schedNote);
       }
-    } else if (info.holiday && info.kind === "work" && !isGiven) {
+    } else if (info.holiday && info.kind === "work" && !isGiven && !isClosed) {
       summary = `Férié travaillé · ${info.holiday}`;
       if (schedNote) desc.push(schedNote);
     } else if (notes.length) {
       summary = `Note · ${notes[0].slice(0, 60)}`;
+      free = true;
     }
     if (notes.length) desc.push(notes.join("\n"));
     if (summary) {
@@ -139,7 +152,7 @@ export function createAnnualPlanningIcs({
         `DTEND;VALUE=DATE:${ymd(dateKey(addDays(date, 1)))}`,
         summary,
         desc.length ? desc.join("\n\n") : undefined,
-        true,
+        free,
       );
     }
   }

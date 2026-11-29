@@ -183,6 +183,7 @@ export function useAnnualPdfExport(
           recoveryUses,
           legacyOtherDates,
         );
+        const { closedDates } = buildAnnualPdfOverlays(year, entries, isExceptionallyClosed);
         const { createAnnualPlanningIcs } = await import("./deferredScreens");
         const result = createAnnualPlanningIcs({
           year,
@@ -191,6 +192,7 @@ export function useAnnualPdfExport(
           leaveTypes,
           halfMoments,
           halfBalances,
+          closedDates,
           overtimeEntries: extras?.overtimeEntries,
           mecenatEntries: extras?.mecenatEntries,
           workSchedule: extras?.workSchedule,
@@ -305,7 +307,11 @@ export function useAnnualPdfExport(
       });
       deliverPdf(result.blob, result.filename);
     } catch {
-      notify("Le PDF n’a pas pu être créé. Rechargez la page puis réessayez.");
+      notify(
+        scope === "ics"
+          ? "L’agenda n’a pas pu être créé. Rechargez la page puis réessayez."
+          : "Le PDF n’a pas pu être créé. Rechargez la page puis réessayez.",
+      );
     } finally {
       setPdfExporting(null);
     }

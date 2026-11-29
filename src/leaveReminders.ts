@@ -47,10 +47,11 @@ export function computeLeaveProactiveReminders({
     });
   }
 
+  const isPastYear = year < Number(todayKey.slice(0, 4));
   if (usesFractionRule(year) && offSeasonDays > 0) {
     const max = offSeasonDays >= 4 ? 7 : 4;
     const missing = Math.round((max - offSeasonDays) * 2) / 2;
-    if (offSeasonDays >= 7 || (offSeasonDays >= 4 && annualRemaining < missing)) {
+    if (offSeasonDays >= 7 || (offSeasonDays >= 4 && (isPastYear || annualRemaining < missing))) {
       const gained = offSeasonDays >= 7 ? 2 : 1;
       out.push({
         id: "fraction",
@@ -59,7 +60,7 @@ export function computeLeaveProactiveReminders({
         detail: `${fmt(offSeasonDays)} j de CA posés hors mai–octobre en ${year}.`,
         progress: { value: max, max },
       });
-    } else if (annualRemaining >= missing) {
+    } else if (!isPastYear && annualRemaining >= missing) {
       out.push({
         id: "fraction",
         tone: "info",

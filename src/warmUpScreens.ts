@@ -41,10 +41,25 @@ const PREFETCHED_FILES = [
 
 let started = false;
 
+/** Délai avant le préchargement en arrière-plan : laisse l'ouverture et une
+ *  éventuelle mise à jour du service worker se terminer sans contention. */
+const WARM_UP_DELAY_MS = 3000;
+
 function whenIdle(task: () => void) {
-  const idle = (window as Window & { requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number }).requestIdleCallback;
-  if (idle) idle(task, { timeout: 4000 });
-  else window.setTimeout(task, 1500);
+  window.setTimeout(() => {
+    const idle = (window as Window & { requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number }).requestIdleCallback;
+    if (idle) idle(task, { timeout: 4000 });
+    else task();
+  }, WARM_UP_DELAY_MS);
+}
+
+async function isServiceWorkerUpdating() {
+  try {
+    const registration = await navigator.serviceWorker?.getRegistration?.();
+    return Boolean(registration?.installing || registration?.waiting);
+  } catch {
+    return false;
+  }
 }
 
 function prefetchFile(href: string) {
@@ -60,13 +75,16 @@ export function warmUpScreens() {
   if (started || typeof window === "undefined") return;
   started = true;
   whenIdle(async () => {
+    if (await isServiceWorkerUpdating()) return;
     for (const load of SCREEN_MODULES) {
+      if (await isServiceWorkerUpdating()) return;
       try {
         await load();
       } catch {
         // Hors connexion ou publication en cours : l'écran se chargera à son ouverture.
       }
     }
+    if (await isServiceWorkerUpdating()) return;
     PREFETCHED_FILES.forEach(prefetchFile);
   });
 }

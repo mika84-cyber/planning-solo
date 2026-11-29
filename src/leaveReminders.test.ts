@@ -92,5 +92,16 @@ describe("computeLeaveProactiveReminders", () => {
       tone: "ok",
       title: "2 jours de fractionnement acquis",
     });
+
+    // Année passée : pas d'incitation à poser des CA.
+    expect(
+      computeLeaveProactiveReminders({
+        year: 2027,
+        todayKey: "2028-02-01",
+        annualCarry: { fromPrevious: null },
+        offSeasonDays: 2,
+        annualRemaining: 10,
+      }),
+    ).toEqual([]);
   });
 });

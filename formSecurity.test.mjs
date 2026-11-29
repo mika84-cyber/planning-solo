@@ -113,7 +113,7 @@ describe("formulaire de demande", () => {
       "Récupération",
       "Primes et jours fériés",
       "Détail du calcul",
-      "Télécharger les plannings en PDF",
+      "Télécharger les plannings (PDF et agenda)",
       "Afficher les vacances scolaires",
     ]) expect(app).toContain(label);
     expect(app).toContain('className="native-back-button"');

@@ -791,7 +791,7 @@
   border: 1px solid var(--border-card);
   border-left: 3px solid var(--tone);
   border-radius: 12px;
-  padding: 11px 12px 12px;
+  padding: 11px 10px 12px;
   background: var(--surface);
 }
 .contact-theme-who { grid-area: who; display: grid; align-content: center; gap: 2px; min-width: 0; }
@@ -804,7 +804,7 @@
 .contact-theme-who small { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; text-wrap: balance; }
 .contact-theme-actions { display: contents; }
 .contact-theme-phones { grid-area: phones; display: grid; gap: 6px; }
-.contact-theme-phone { display: flex; align-items: stretch; gap: 6px; }
+.contact-theme-phone { display: flex; align-items: stretch; gap: 5px; }
 .contact-theme-number,
 .contact-theme-sms,
 .contact-copy-btn,
@@ -844,7 +844,7 @@
   font-size: 11px;
 }
 .contact-theme-sms { flex: none; width: 52px; padding: 0; background: var(--tone); color: #fff; font-size: 12px; font-weight: 800; }
-.contact-copy-btn { flex: none; width: 38px; border: 1px solid color-mix(in srgb, var(--tone) 24%, transparent); padding: 0; background: color-mix(in srgb, var(--tone) 8%, #fff); color: var(--tone); cursor: pointer; }
+.contact-copy-btn { flex: none; width: 34px; border: 1px solid color-mix(in srgb, var(--tone) 24%, transparent); padding: 0; background: color-mix(in srgb, var(--tone) 8%, #fff); color: var(--tone); cursor: pointer; }
 .contact-copy-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .contact-copy-btn.copied { border-color: #2f7a52; background: #e2f3e8; color: #1f6641; }
 .contact-theme-edit {

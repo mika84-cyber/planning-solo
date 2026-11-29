@@ -66,7 +66,7 @@ export function PdfDownloadPage({
   const personalDocs: readonly PdfDocEntry[] = [
     ["my-leaves", "Mon planning avec mes congés", `Groupe ${group} · vos congés et absences de l’année`, "1 p.", "#a4532f"],
     ["selected", pdfGroup === group ? "Mon planning sans congés" : `Planning du groupe ${pdfGroup}, sans congés`, `Groupe ${pdfGroup} · le cycle de travail seul`, "1 p.", GROUP_TONES[pdfGroup]],
-    ["ics", "Mon agenda téléphone", `Groupe ${group} · travail, congés, heures et notes · Apple / Google`, ".ics", "#1f6f7b"],
+    ["ics", "Mon agenda téléphone", `Groupe ${group} · travail, formations, congés et notes · préférer un calendrier dédié`, ".ics", "#1f6f7b"],
   ];
   const teamDocs: readonly PdfDocEntry[] = [
     ["all", "Planning des 3 groupes", `Groupes 1, 2 et 3 · une page par groupe · ${year}${showSchoolVacations ? " · vacances" : ""}`, "3 p.", "#4a5a78"],
@@ -97,8 +97,8 @@ export function PdfDownloadPage({
   return (
     <section className="pdf-download-screen" id="planning-pdf" aria-labelledby="pdf-download-title">
       <div className="native-screen-heading pdf-download-intro">
-        <span className="step-label">Plannings PDF</span>
-        <h2 id="pdf-download-title">Télécharger les plannings en PDF</h2>
+        <span className="step-label">Plannings &amp; agenda</span>
+        <h2 id="pdf-download-title">Télécharger les plannings (PDF et agenda)</h2>
       </div>
       {/* Un bandeau de réglages sobre, puis deux groupes de documents :
           Mon planning (perso) et Tous les groupes (équipe et échanges). */}
