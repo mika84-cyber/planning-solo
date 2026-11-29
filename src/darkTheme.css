@@ -405,24 +405,24 @@ html[data-theme="dark"] .pdf-doc-download { background: color-mix(in srgb, var(-
 html[data-theme="dark"] .pdf-doc:hover:not(:disabled) .pdf-doc-download { background: color-mix(in srgb, var(--doc-tone) 32%, #1c1917); }
 
 /* Accueil & pose de congé en sombre : groupe en pilule sobre, pastille note et CET/Jour exceptionnel éclaircis. */
-/* En un coup d'œil (Mix D+E) en mode sombre : dégradé doux à la couleur du
-   jour, feuillet calendrier net et capsules teintées sans bordure grise. */
-html[data-theme="dark"] body .app-shell.app-shell .today-overview > .today-overview-heading.today-status { --block-ink: #8ad8ac; --leaf-bd: rgba(114, 212, 158, 0.34); --leaf-top: rgba(74, 179, 122, 0.24); border-bottom-color: rgba(114, 212, 158, 0.22); background: linear-gradient(135deg, #21372c 0%, #1d2b24 58%, #24211e 100%); }
+/* En un coup d'œil (Mix D+E, bas neutre) en mode sombre : en-tête dégradé doux
+   à la couleur du jour, capsules et rappels neutres, couleur sur les titres/icônes. */
+html[data-theme="dark"] body .app-shell.app-shell .today-overview > .today-overview-heading.today-status { --block-ink: #8ad8ac; --leaf-bd: rgba(114, 212, 158, 0.34); --leaf-top: rgba(74, 179, 122, 0.24); border-bottom-color: rgba(114, 212, 158, 0.22); background: linear-gradient(135deg, #1f3328 0%, #1d2822 65%, #221f1c 100%); }
 html[data-theme="dark"] body .app-shell.app-shell .today-overview > .today-overview-heading.today-status.tone-off { --block-ink: #dcd0c3; --leaf-bd: rgba(255, 244, 232, 0.2); --leaf-top: rgba(255, 244, 232, 0.08); border-bottom-color: rgba(255, 244, 232, 0.14); background: linear-gradient(135deg, #2d2823 0%, #24201c 65%, #1f1c19 100%); }
 html[data-theme="dark"] body .app-shell.app-shell .today-overview > .today-overview-heading.today-status.tone-training { --block-ink: #edd079; --leaf-bd: rgba(237, 208, 121, 0.34); --leaf-top: rgba(214, 176, 68, 0.24); border-bottom-color: rgba(237, 208, 121, 0.22); background: linear-gradient(135deg, #39311e 0%, #2b251b 62%, #23201c 100%); }
 html[data-theme="dark"] body .app-shell.app-shell .today-overview > .today-overview-heading.today-status:is(.tone-leave, .tone-recovery) { --block-ink: #f3a1b5; --leaf-bd: rgba(243, 161, 181, 0.34); --leaf-top: rgba(224, 108, 134, 0.24); border-bottom-color: rgba(243, 161, 181, 0.22); background: linear-gradient(135deg, #3c222b 0%, #2b1e23 62%, #231e1c 100%); }
 html[data-theme="dark"] body .app-shell.app-shell .today-overview > .today-overview-heading.today-status.tone-exchange { --block-ink: #8cdbe6; --leaf-bd: rgba(140, 219, 230, 0.34); --leaf-top: rgba(88, 184, 198, 0.24); border-bottom-color: rgba(140, 219, 230, 0.22); background: linear-gradient(135deg, #1d3439 0%, #1c292c 62%, #22201e 100%); }
 html[data-theme="dark"] .app-shell .today-overview-heading h2.today-heading-date { color: #f4eee6; }
 html[data-theme="dark"] .today-leaf { background: #231f1b; }
-html[data-theme="dark"] .today-next-work { --block-ink: #95c5f7; --block-soft: rgba(102, 162, 232, 0.16); }
-html[data-theme="dark"] .today-leave-balance { --block-ink: #eca987; --block-soft: rgba(224, 134, 92, 0.16); }
-html[data-theme="dark"] .today-next-holiday { --block-ink: #d7a8e8; --block-soft: rgba(190, 128, 212, 0.16); }
-html[data-theme="dark"] .today-next-extra { --block-ink: #8cd4c3; --block-soft: rgba(82, 184, 158, 0.16); }
-html[data-theme="dark"] .today-next-note { --block-ink: #f29eb2; --block-soft: rgba(232, 114, 140, 0.16); }
-html[data-theme="dark"] .today-block-icon { background: rgba(31, 28, 25, 0.65); }
-html[data-theme="dark"] .today-note-more { background: #1f1c19; }
+html[data-theme="dark"] .today-next-work { --block-ink: #95c5f7; }
+html[data-theme="dark"] .today-leave-balance { --block-ink: #eca987; }
+html[data-theme="dark"] .today-next-holiday { --block-ink: #d7a8e8; --block-soft: rgba(190, 128, 212, 0.2); }
+html[data-theme="dark"] .today-next-extra { --block-ink: #8cd4c3; --block-soft: rgba(82, 184, 158, 0.2); }
+html[data-theme="dark"] .today-next-note { --block-ink: #f29eb2; --block-soft: rgba(232, 114, 140, 0.2); }
+html[data-theme="dark"] :is(.today-metric, .today-reminder) { border-color: #332c26; background: #231e1b; }
+html[data-theme="dark"] :is(.today-metric:hover:not(:disabled), .today-reminder:hover) { border-color: color-mix(in srgb, var(--block-ink) 38%, #332c26); }
 html[data-theme="dark"] .today-overview-heading .soft-detail-button.group-heading-action { border-color: var(--leaf-bd); background: rgba(31, 28, 25, 0.56); color: #f4eee6; }
-html[data-theme="dark"] .today-next-note .today-note-more { background: rgba(217, 114, 126, 0.18); color: #f4a4ae; }
+html[data-theme="dark"] .today-next-note .today-note-more { background: #322b25; color: #c9bdb0; }
 html[data-theme="dark"] .request-choice .request-choice-row.leave-choice-cet { --leave-choice-accent: #6c9cf0; }
 html[data-theme="dark"] .request-choice .request-choice-row.leave-choice-exceptional { --leave-choice-accent: #d89b4a; }
 html[data-theme="dark"] #request-panel .lrw-cal .month-card-picker .choice-picker-trigger { border-color: rgba(255, 244, 232, 0.22); background: #2d2722; color: #f8f3ec; }
