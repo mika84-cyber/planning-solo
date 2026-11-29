@@ -33,7 +33,7 @@ import {
 import "./leaveRequestWindow.css";
 
 const LEAVE_MENU_TYPES: Array<{ type: SelectionType; label: string; short: string; balanceKey?: BalanceType | "cet" }> = [
-  { type: "annual", label: "Congés annuels (CA)", short: "CA", balanceKey: "annual" },
+  { type: "annual", label: "Congés annuels", short: "CA", balanceKey: "annual" },
   { type: "rtt", label: "RTT", short: "RTT", balanceKey: "rtt" },
   { type: "fraction", label: "Fractionnement", short: "Fract.", balanceKey: "fraction" },
   { type: "cet", label: "Compte épargne-temps (CET)", short: "CET", balanceKey: "cet" },

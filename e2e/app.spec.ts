@@ -3653,7 +3653,7 @@ test("pendant le choix des dates, le bouton d’enregistrement reste toujours ac
   await prepareDemo(page);
   await pickCalendarMonth(page, "octobre");
   await page.getByRole("button", { name: "Poser un congé" }).first().click();
-  await page.getByRole("dialog", { name: "Poser un congé" }).getByRole("button", { name: /^Congés annuels \(CA\)/ }).click();
+  await page.getByRole("dialog", { name: "Poser un congé" }).getByRole("button", { name: /^Congés annuels/ }).click();
   const request = page.locator("#request-panel");
   const cta = request.locator(".lrw-cta");
   const workDays = request.locator(".day.work");
@@ -3846,7 +3846,7 @@ test("le mois, son panneau et ses flèches se lisent en tête du calendrier, pen
   await pickCalendarMonth(page, "mars");
   await expect(title).toHaveText(/^mars 2026$/i);
   await page.getByRole("button", { name: "Poser un congé" }).first().click();
-  await page.getByRole("dialog", { name: "Poser un congé" }).getByRole("button", { name: /^Congés annuels \(CA\)/ }).click();
+  await page.getByRole("dialog", { name: "Poser un congé" }).getByRole("button", { name: /^Congés annuels/ }).click();
   const request = page.locator("#request-panel");
   await expect(request).toBeInViewport();
   const reqNav = request.locator(".month-card-nav");
@@ -3866,7 +3866,7 @@ test("un congé de l’année suivante se pose à l’avance sur le solde de cet
   await page.clock.setFixedTime(new Date("2026-10-04T12:00:00"));
   await prepareDemo(page);
   await page.getByRole("button", { name: "Poser un congé" }).first().click();
-  await page.getByRole("dialog", { name: "Poser un congé" }).getByRole("button", { name: /^Congés annuels \(CA\)/ }).click();
+  await page.getByRole("dialog", { name: "Poser un congé" }).getByRole("button", { name: /^Congés annuels/ }).click();
   const request = page.locator("#request-panel");
   for (let step = 0; step < 3; step += 1) await request.locator(".month-card-nav").getByRole("button", { name: "Mois suivant" }).click();
   await expect(request.locator(".month-card-title")).toHaveText(/^janvier 2027$/i);
@@ -3997,7 +3997,7 @@ test("un jour exceptionnel se pose en journée entière, un Divers aussi en demi
 
   // ASA : toujours en journée entière, la date se choisit sans demander de durée.
   await page.getByRole("button", { name: "Poser un congé" }).first().click();
-  await page.getByRole("dialog", { name: "Poser un congé" }).getByRole("button", { name: /^Congés annuels \(CA\)/ }).click();
+  await page.getByRole("dialog", { name: "Poser un congé" }).getByRole("button", { name: /^Congés annuels/ }).click();
   const panel = page.locator("#request-panel");
   await chooseRequestType(panel, /Jour exceptionnel/);
   await panel.getByRole("button", { name: /^jeudi 1 octobre 2026/i }).click();
@@ -6331,7 +6331,7 @@ test("les choix principaux et ceux d’une date suivent l’ordre demandé", asy
     "Avec solde", "Absences et repères",
   ]);
   // Les types à solde montrent ce qu’il en reste.
-  await expect(chooser.getByRole("button", { name: /^Congés annuels \(CA\)/ })).toContainText(/(\d+(,5)? jours? restants?|Aucun jour restant)/);
+  await expect(chooser.getByRole("button", { name: /^Congés annuels/ })).toContainText(/(\d+(,5)? jours? restants?|Aucun jour restant)/);
   await expect(chooser.getByRole("button", { name: /^RTT/ })).toContainText(/(\d+(,5)? jours? restants?|Aucun jour restant)/);
   await expect(chooser.getByRole("button", { name: /^Récupération/ })).toContainText(/disponibles?$/);
   // Sans compte épargne-temps ouvert, le CET le dit.
@@ -6396,7 +6396,7 @@ test("la demande guide sans masquer les options avancées", async ({ page }) => 
   const chooser = page.getByRole("dialog", { name: "Poser un congé" });
   await expect(chooser.getByRole("heading", { name: /Que voulez-vous poser/ })).toBeVisible();
   await expect(chooser.getByText("Étape 1 sur 2")).toBeVisible();
-  await chooser.getByRole("button", { name: /^Congés annuels \(CA\)/ }).click();
+  await chooser.getByRole("button", { name: /^Congés annuels/ }).click();
 
   const request = page.locator("#request-panel");
   await expect(request.getByRole("heading", { name: "Nouveau congé" })).toBeVisible();
@@ -6415,7 +6415,7 @@ test("un CA choisi depuis une case se pose en journée entière, ou le matin ou 
     .getByRole("button", { name: /^Congé/ })
     .click();
   const chooser = page.getByRole("dialog", { name: "Poser un congé" });
-  await chooser.getByRole("button", { name: /^Congés annuels \(CA\)/ }).click();
+  await chooser.getByRole("button", { name: /^Congés annuels/ }).click();
   const request = page.locator("#request-panel");
   const durationBtn = request.getByRole("button", { name: "Durée du congé" });
   await expect(durationBtn).toContainText("Journée");
@@ -6460,7 +6460,7 @@ test("les RTT et le fractionnement se posent en journée entière", async ({ pag
   await page.getByRole("dialog", { name: /2026/ })
     .getByRole("button", { name: /^Congé/ })
     .click();
-  await page.getByRole("dialog", { name: "Poser un congé" }).getByRole("button", { name: /^Congés annuels \(CA\)/ }).click();
+  await page.getByRole("dialog", { name: "Poser un congé" }).getByRole("button", { name: /^Congés annuels/ }).click();
   const request = page.locator("#request-panel");
   const durationBtn = request.getByRole("button", { name: "Durée du congé" });
   await expect(durationBtn).toBeVisible();
@@ -6492,7 +6492,7 @@ test("les RTT et le fractionnement se posent en journée entière", async ({ pag
 test("pendant une demande, le congé et sa durée restent en haut de l’écran, et on n’annule que d’une façon", async ({ page }) => {
   await prepareDemo(page);
   await page.locator(".planning-leave-panel .planning-leave-action").click();
-  await page.getByRole("dialog", { name: "Poser un congé" }).getByRole("button", { name: /^Congés annuels \(CA\) / }).click();
+  await page.getByRole("dialog", { name: "Poser un congé" }).getByRole("button", { name: /^Congés annuels / }).click();
   const request = page.locator("#request-panel");
   await expect(request).toBeVisible();
   await expect(request.getByRole("button", { name: "Fermer" })).toHaveCount(1);
@@ -6533,7 +6533,7 @@ test("sans CA restant, une demi-journée de CA est bloquée ; en RTT, elle devie
   await page.getByRole("dialog", { name: /\d{4}/ })
     .getByRole("button", { name: /^Congé/ })
     .click();
-  await page.getByRole("dialog", { name: "Poser un congé" }).getByRole("button", { name: /^Congés annuels \(CA\)/ }).click();
+  await page.getByRole("dialog", { name: "Poser un congé" }).getByRole("button", { name: /^Congés annuels/ }).click();
   const request = page.locator("#request-panel");
   await chooseRequestDuration(request, "Matin");
   // Plus de CA : la demi-journée de CA ne s'enregistre pas ; passée en RTT,
@@ -6656,7 +6656,7 @@ test("une demande mixte accepte 3 CA, 2 RTT et 3 CET", async ({ page }) => {
   await prepareDemo(page);
   await page.locator(".planning-leave-panel .planning-leave-action").click();
   await page.getByRole("dialog", { name: "Poser un congé" })
-    .getByRole("button", { name: /^Congés annuels \(CA\) / })
+    .getByRole("button", { name: /^Congés annuels / })
     .click();
   const request = page.locator("#request-panel");
   for (let index = 0; index < 3; index += 1) await pickWorkDay(page, index);
@@ -6744,7 +6744,7 @@ test("les parcours congé, récupération et maladie s’ouvrent correctement", 
 
   await page.locator(".planning-leave-panel .planning-leave-action").click();
   await page.getByRole("dialog", { name: "Poser un congé" })
-    .getByRole("button", { name: /^Congés annuels \(CA\) / })
+    .getByRole("button", { name: /^Congés annuels / })
     .click();
   const request = page.locator("#request-panel");
   await expect(request.getByRole("heading", { name: "Nouveau congé" })).toBeVisible();
@@ -6773,7 +6773,7 @@ test("les dates choisies sont préremplies dans le formulaire de congé", async 
 
   await page.locator(".planning-leave-panel .planning-leave-action").click();
   await page.getByRole("dialog", { name: "Poser un congé" })
-    .getByRole("button", { name: /^Congés annuels \(CA\) / })
+    .getByRole("button", { name: /^Congés annuels / })
     .click();
 
   const request = page.locator("#request-panel");
@@ -8296,7 +8296,7 @@ test("« Liste des raccourcis » ouvre, de n’importe quelle page, la page ou l
   // Le congé choisi, on arrive directement sur les jours du planning.
   await help.click();
   await sheet.getByRole("button", { name: /^Poser un congé/ }).click();
-  await page.getByRole("dialog", { name: "Poser un congé" }).getByRole("button", { name: /^Congés annuels \(CA\)/ }).click();
+  await page.getByRole("dialog", { name: "Poser un congé" }).getByRole("button", { name: /^Congés annuels/ }).click();
   await expect(page.locator("#request-panel")).toBeVisible();
   await page.locator("#request-panel").getByRole("button", { name: "Fermer" }).click();
   await help.click();
@@ -8837,7 +8837,7 @@ test("la fenêtre de pose de congé et l’annulation sélective du mois fonctio
   await page.clock.setFixedTime(new Date("2026-12-01T12:00:00"));
   await prepareDemo(page);
   await page.locator(".planning-leave-panel .planning-leave-action").click();
-  await page.getByRole("dialog", { name: "Poser un congé" }).getByRole("button", { name: /^Congés annuels \(CA\) / }).click();
+  await page.getByRole("dialog", { name: "Poser un congé" }).getByRole("button", { name: /^Congés annuels / }).click();
 
   const request = page.locator("#request-panel");
   await expect(request).toBeVisible();
