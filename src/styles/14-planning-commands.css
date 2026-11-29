@@ -193,7 +193,8 @@
   font-variant-numeric: tabular-nums;
 }
 .worked-days li.worked-days-month b { color: #9a4a2e; }
-.worked-days li.worked-days-year b { color: #2b6f4e; }
+.worked-days li.worked-days-leave b { color: #2b6f4e; }
+.worked-days li.worked-days-year b { color: #2c5c94; }
 .worked-days li small {
   color: var(--muted);
   font-size: 0.68rem;

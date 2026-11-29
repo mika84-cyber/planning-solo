@@ -187,6 +187,8 @@ export function HomeDashboard({
   const chevron = (
     <svg className="today-block-go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
   );
+  const leafMonth = now.toLocaleDateString("fr-FR", { month: "short" }).replace(".", "").toUpperCase();
+  const leafWeekday = now.toLocaleDateString("fr-FR", { weekday: "short" }).replace(".", "").toUpperCase();
 
   return (
     <>
@@ -278,14 +280,19 @@ export function HomeDashboard({
 
       <section className="today-overview" aria-labelledby="today-title">
         <div className={`today-overview-heading today-status tone-${today.tone}`}>
+          <span className="today-leaf" aria-hidden="true">
+            <em>{leafMonth}</em>
+            <b>{now.getDate()}</b>
+            <i>{leafWeekday}</i>
+          </span>
           <div className="today-status-copy">
             <h2 id="today-title" className="today-heading-date">
-              <span className="home-setup-hidden">Aujourd’hui — </span>
-              {longDate(now)}
+              Aujourd’hui
+              <span className="home-setup-hidden"> — {longDate(now)}</span>
             </h2>
             <div className="today-status-line">
-              <strong>{today.status}</strong>
-              {today.todayGroupLabel ? <small className="today-block-note">{today.todayGroupLabel}</small> : null}
+              <strong className={today.status.length > 14 ? "is-long" : undefined}>{today.status}</strong>
+              {today.todayGroupLabel ? <small>{today.todayGroupLabel}</small> : null}
             </div>
           </div>
           <button

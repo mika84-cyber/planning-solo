@@ -5108,7 +5108,7 @@ test("l’en-tête et les années sont confortables", async ({ page }, testInfo)
   await expect(page.locator(".section-dock")).toBeVisible();
   await expect(update).toBeVisible();
   await expect(page.locator(".today-overview")).toHaveCSS("border-top-color", await cssTokenRgb(page, "--border-card"));
-  await expect(page.locator(".today-overview-heading")).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(page.locator(".today-overview-heading")).toHaveCSS("background-image", /linear-gradient/);
   const todayHeadingBox = await page.locator(".today-overview-heading").boundingBox();
   const headerBox = await header.boundingBox();
   const todayOverviewBox = await page.locator(".today-overview").boundingBox();
