@@ -1,5 +1,5 @@
 import { type ComponentProps, type Dispatch, lazy, type SetStateAction, Suspense } from "react";
-import { PdfDownloadPage } from "./appSections";
+import { AnnualPdfActions, PdfDownloadPage } from "./appSections";
 import { CalendarCleanupPanel, CalendarCleanupTrigger } from "./CalendarCleanup";
 import { PlanningCommandCenter } from "./PlanningCommandCenter";
 import { MonthCalendar } from "./PlanningView";
@@ -23,9 +23,6 @@ import type { useWorkTimeUiState } from "./useWorkTimeUiState";
 import { WorkExchangePanel } from "./WorkExchangePanel";
 import type { SelectedDay } from "./appModel";
 
-const AnnualPdfActions = lazy(() =>
-  import("./AnnualPdfActions").then(({ AnnualPdfActions: Component }) => ({ default: Component })),
-);
 const planningRequestPanelsModule = () => import("./PlanningRequestPanels");
 const NoteSelectionPanel = lazy(() =>
   planningRequestPanelsModule().then(({ NoteSelectionPanel: Component }) => ({ default: Component })),

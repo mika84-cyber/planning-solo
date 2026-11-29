@@ -1,5 +1,5 @@
-import { type Dispatch, lazy, type SetStateAction, Suspense } from "react";
-import { CetSection, LeaveBalancesSection, LeaveManagementPage } from "./appSections";
+import { type Dispatch, type SetStateAction, Suspense } from "react";
+import { CetSection, LeaveBalancesSection, LeaveManagementPage, LongAbsenceNotice } from "./appSections";
 import type { BalanceType } from "./appModel";
 import { DeferredSection } from "./DeferredSection";
 import { type CountedOnlyType, dateKey } from "./planningLogic";
@@ -14,8 +14,6 @@ import type { useProfileAdjustmentActions } from "./useProfileAdjustmentActions"
 import type { useRequestArchive } from "./useRequestArchive";
 import type { useWorkTimeActions } from "./useWorkTimeActions";
 import type { useWorkTimeUiState } from "./useWorkTimeUiState";
-
-const LongAbsenceNotice = lazy(() => import("./LongAbsenceNotice").then((module) => ({ default: module.LongAbsenceNotice })));
 
 type CalendarData = ReturnType<typeof useCalendarDataState>;
 
@@ -120,6 +118,10 @@ export function LeaveSectionScreen({
                 }}
                 onSelectBalance={setBalanceDetailType}
                 onOpenManualAdjustments={openManualAdjustments}
+                todayKey={dateKey(now)}
+                annualCarry={leaveStats.annualCarry}
+                offSeasonDays={leaveStats.offSeasonDays}
+                onRequestAnnualLeave={() => beginRequest("leave", undefined, "annual")}
               />
             </Suspense>
           }

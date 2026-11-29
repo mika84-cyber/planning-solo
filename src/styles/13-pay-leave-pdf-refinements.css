@@ -1,56 +1,10 @@
-/* Ma paie : l’œuvre carrée devient un vrai bandeau. Le calque pictural est
-   recadré selon l’écran et légèrement ravivé ; les voiles restent limités au
-   titre et aux commandes afin de laisser respirer les couleurs. */
-.top-header.top-header-pay,
-.top-header.top-header-leave {
-  isolation: isolate;
-  overflow: hidden;
-}
-
-.top-header.top-header-pay > *,
-.top-header.top-header-leave > * {
-  position: relative;
-  z-index: 1;
-}
-
-.top-header.top-header-pay .account-menu,
-.top-header.top-header-leave .account-menu {
-  position: relative;
-  z-index: 2;
-}
-
-.top-header.top-header-pay {
-  background: #d8c9ae;
-}
-
-.top-header.top-header-pay .top-header-title h1,
-.top-header.top-header-pay .top-header-title .eyebrow {
-  text-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.96),
-    0 0 10px rgba(255, 251, 240, 0.82);
-}
-
-/* Congés et récupérations : même traitement pictural que Ma paie. Le bleu,
-   le rouge et les formes noires gagnent en présence sans passer sous le titre. */
-.top-header.top-header-leave {
-  background: #7a6f5f;
-}
-
-.top-header.top-header-leave .top-header-title h1,
-.top-header.top-header-leave .top-header-title .eyebrow {
-  text-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.98),
-    0 0 10px rgba(253, 250, 244, 0.92);
-}
-
+/* Finition téléphone des espaces pratiques (les en-têtes bicolores vivent
+   dans pageHeaders.css, la page Congés dans 19-leave-page.css). */
 @media (min-width: 721px) {
   :root .top-header > .header-command-area {
     position: static;
   }
 }
-
-/* Finition téléphone des espaces pratiques (la page Congés est dans
-   19-leave-page.css). */
 
 /* Accueil, paie et PDF : composition mobile plus directe. Les grands cadres
    imbriqués sont allégés et chaque action conserve une zone tactile généreuse. */

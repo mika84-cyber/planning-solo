@@ -1192,3 +1192,18 @@
 /* Mon CET : « Je n'ai pas de CET » a été répondu ; le rappel de l'accueil est
    coupé, et l'avis dit comment le retrouver. */
 .cet-declined { margin: 0; padding: 10px 12px; border-left: 4px solid #7a6f5f; border-radius: 4px 10px 10px 4px; background: var(--surface-high); color: var(--text); line-height: 1.45; }
+
+/* Rappels proactifs (report du 30 avril, paliers de fractionnement) : sobres,
+   fond crème neutre et fin repère latéral coloré. */
+.leave-reminders { display: grid; gap: 8px; }
+.leave-reminder { --rem-accent: #2c5c94; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; border: 1px solid #ebe2d7; border-left: 4px solid var(--rem-accent); border-radius: 14px; padding: 10px 12px; background: #faf6f0; }
+.leave-reminder.tone-warn { --rem-accent: #b86b24; }
+.leave-reminder.tone-urgent { --rem-accent: #b23a48; }
+.leave-reminder.tone-ok { --rem-accent: #2a7a52; }
+.leave-reminder-copy { display: grid; gap: 2px; flex: 1 1 200px; min-width: 0; }
+.leave-reminder-copy strong { color: var(--text); font-size: 0.84rem; font-weight: 850; line-height: 1.25; }
+.leave-reminder-copy small { color: var(--muted); font-size: 0.76rem; line-height: 1.35; }
+.leave-reminder-bar { display: block; height: 5px; margin-top: 5px; overflow: hidden; border-radius: 999px; background: #e8dfd4; }
+.leave-reminder-bar i { display: block; height: 100%; border-radius: inherit; background: var(--rem-accent); }
+.app-shell .leave-reminder-action { flex: none; min-height: 34px; margin: 0; border: 1px solid color-mix(in srgb, var(--rem-accent) 32%, #e6ddd2); border-radius: 999px; padding: 5px 12px; background: var(--surface); color: var(--rem-accent); font: inherit; font-size: 0.76rem; font-weight: 800; cursor: pointer; }
+.app-shell .leave-reminder-action:hover { border-color: var(--rem-accent); }

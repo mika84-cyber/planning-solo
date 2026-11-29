@@ -91,4 +91,43 @@ describe("LeaveBalancesSection", () => {
     expect(html.match(/class="ring-fill"/g)).toHaveLength(3);
     expect(html).not.toContain("--used:");
   });
+
+  it("affiche les rappels proactifs de report et de fractionnement quand ils s’appliquent", () => {
+    const html = renderToStaticMarkup(
+      <LeaveBalancesSection
+        year={2027}
+        totalRemaining={25}
+        balances={[
+          { type: "annual", allowance: 30, manualUsed: 0, used: 5, taken: 5, upcoming: 0, remaining: 25, details: [] },
+        ]}
+        countedOnly={countedOnly}
+        manualSundayLeaveTotal={0}
+        onYearChange={vi.fn()}
+        onSelectBalance={vi.fn()}
+        onOpenManualAdjustments={vi.fn()}
+        onRequestAnnualLeave={vi.fn()}
+        reminders={[
+          {
+            id: "carry-over",
+            tone: "urgent",
+            title: "2 jours reportés de 2026 à poser avant le 30 avril",
+            detail: "Il reste 10 jours avant l’échéance.",
+            actionLabel: "Poser des CA",
+          },
+          {
+            id: "fraction",
+            tone: "info",
+            title: "Fractionnement : plus que 1 j pour +1 jour",
+            detail: "3 / 4 j de CA posés hors mai–octobre en 2027.",
+            progress: { value: 3, max: 4 },
+            actionLabel: "Poser des CA",
+          },
+        ]}
+      />,
+    );
+    expect(html).toContain("leave-reminders");
+    expect(html).toContain("2 jours reportés de 2026 à poser avant le 30 avril");
+    expect(html).toContain("width:75%");
+    expect(html).toContain("Poser des CA");
+  });
 });

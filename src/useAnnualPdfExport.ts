@@ -16,7 +16,8 @@ import {
   type HalfBalance,
   type StoredHalfBalance,
 } from "./planningLogic";
-import type { RecoveryUse } from "./overtime";
+import type { MecenatEntry } from "./mecenat";
+import type { OvertimeEntry, RecoveryUse, WorkSchedule } from "./overtime";
 import { fractionAllowance, isOffSeasonDate } from "./fractionRules";
 import type { Entries } from "./appModel";
 import type { PdfExchangeMarker } from "./planningPdf";
@@ -29,7 +30,13 @@ type PdfExportPeriod = {
   halfBalance?: HalfBalance;
 };
 
-export type AnnualPdfScope = "selected" | "all" | "my-leaves" | "worked-holidays";
+export type AnnualPdfScope = "selected" | "all" | "my-leaves" | "worked-holidays" | "ics";
+
+type AnnualExportExtras = {
+  overtimeEntries?: ReadonlyArray<Pick<OvertimeEntry, "id" | "date" | "start" | "end" | "disposition">>;
+  mecenatEntries?: ReadonlyArray<Pick<MecenatEntry, "id" | "date" | "start" | "end">>;
+  workSchedule?: WorkSchedule;
+};
 
 function normalizePdfBlob(blob: Blob) {
   return blob.type === "application/pdf"
@@ -139,22 +146,25 @@ export function useAnnualPdfExport(
   entries: Entries,
   isExceptionallyClosed: (date: string) => boolean,
   notify: (text: string) => void,
+  extras?: AnnualExportExtras,
 ) {
   const [pdfExporting, setPdfExporting] = useState<
     AnnualPdfScope | null
   >(null);
-  const deliverPdf = useCallback((blob: Blob, filename: string) => {
-    const pdfBlob = normalizePdfBlob(blob);
-    const url = URL.createObjectURL(pdfBlob);
+  const deliverFile = useCallback((blob: Blob, filename: string, mimeType: string) => {
+    const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
     link.download = filename;
-    link.type = "application/pdf";
+    link.type = mimeType;
     document.body.appendChild(link);
     link.click();
     link.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
   }, []);
+  const deliverPdf = useCallback((blob: Blob, filename: string) => {
+    deliverFile(normalizePdfBlob(blob), filename, "application/pdf");
+  }, [deliverFile]);
   /** `selectedGroup` : le groupe choisi sur la page PDF, pour « Mon groupe »
    *  seulement ; vos congés restent toujours sur votre groupe. */
   async function exportAnnualPlanning(
@@ -165,6 +175,29 @@ export function useAnnualPdfExport(
     if (pdfExporting) return;
     setPdfExporting(scope);
     try {
+      if (scope === "ics") {
+        const year = view.getFullYear();
+        const { leaveTypes, halfMoments, halfBalances } = buildAnnualPdfAbsences(
+          year,
+          periods,
+          recoveryUses,
+          legacyOtherDates,
+        );
+        const { createAnnualPlanningIcs } = await import("./deferredScreens");
+        const result = createAnnualPlanningIcs({
+          year,
+          group,
+          entries,
+          leaveTypes,
+          halfMoments,
+          halfBalances,
+          overtimeEntries: extras?.overtimeEntries,
+          mecenatEntries: extras?.mecenatEntries,
+          workSchedule: extras?.workSchedule,
+        });
+        deliverFile(result.blob, result.filename, "text/calendar;charset=utf-8");
+        return;
+      }
       const { createAnnualPlanningPdf, createWorkedHolidaysPdf, loadPlanningPdfAssets } = await import("./planningPdf");
       if (scope === "worked-holidays") {
         const result = createWorkedHolidaysPdf({ ...workedHolidaysYearRange(), getDayInfo });

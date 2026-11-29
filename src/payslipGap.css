@@ -6,19 +6,19 @@
 .payslip-gap-result h4 { margin: 0; font-family: var(--font-display); font-size: 1.12rem; line-height: 1.25; }
 .payslip-gap-kicker { color: var(--muted); font-size: 0.7rem; font-weight: 850; letter-spacing: 0.08em; text-transform: uppercase; }
 
-.payslip-gap-trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; border: 1px solid rgba(44, 38, 33, 0.35); border-radius: 16px; overflow: hidden; background: #fff; }
-.payslip-gap-trio > div { display: grid; gap: 3px; min-width: 0; padding: 10px 10px 11px; }
+.payslip-gap-trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; border: 1px solid var(--border-card); border-radius: 16px; overflow: hidden; background: var(--surface); }
+.payslip-gap-trio > div { display: grid; gap: 3px; min-width: 0; padding: 11px 11px 12px; }
 .payslip-gap-trio > div + div { border-left: 1px solid #efe6dc; }
 .payslip-gap-trio dt { color: var(--muted); font-size: 0.72rem; font-weight: 700; }
 .payslip-gap-trio dd { margin: 0; font-size: 1rem; font-weight: 850; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.payslip-gap-trio .gap { background: #fdf3f1; }
+.payslip-gap-trio .gap { background: #fcf4f3; }
 .payslip-gap-trio .gap dd { color: #a5283a; }
-.payslip-gap-trio .gap.plus { background: #f2f8f4; }
+.payslip-gap-trio .gap.plus { background: #f3faf6; }
 .payslip-gap-trio .gap.plus dd { color: #2f6e4a; }
 
-.payslip-gap-why { display: grid; gap: 10px; padding: 12px 14px; border: 1px solid rgba(44, 38, 33, 0.35); border-left: 4px solid #8a3d22; border-radius: 16px; background: #fffaf6; }
+.payslip-gap-why { display: grid; gap: 10px; padding: 13px 14px; border: 1px solid var(--border-card); border-left: 4px solid #8a3d22; border-radius: 16px; background: #faf6f0; }
 .payslip-gap-why ol { display: grid; margin: 0; padding: 0; list-style: none; }
-.payslip-gap-why li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 8px; align-items: start; padding: 9px 0; border-top: 1px solid #f0e4da; }
+.payslip-gap-why li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 8px; align-items: start; padding: 9px 0; border-top: 1px solid #ece2d7; }
 .payslip-gap-why li:first-child { padding-top: 2px; border-top: 0; }
 .payslip-gap-why li > i { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #8a3d22; color: #fff; font: 800 0.72rem var(--font-body, inherit); font-style: normal; }
 .payslip-gap-why li.applied > i { background: #2f6e4a; }
@@ -30,7 +30,7 @@
 .payslip-gap-unit { color: var(--muted); font-size: 0.64rem; font-style: normal; font-weight: 750; letter-spacing: 0.04em; text-transform: uppercase; }
 .payslip-gap-why .minus { color: #a5283a; }
 .payslip-gap-why .plus { color: #2f6e4a; }
-.payslip-gap-total { display: flex; justify-content: space-between; align-items: baseline; margin: 0; padding-top: 8px; border-top: 1.5px solid #2c2621; font-weight: 850; }
+.payslip-gap-total { display: flex; justify-content: space-between; align-items: baseline; margin: 0; padding-top: 9px; border-top: 1.5px solid #dfd4c7; font-weight: 850; }
 .payslip-gap-total b { font-variant-numeric: tabular-nums; }
 .payslip-gap-verdict { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 0.8rem; font-weight: 800; }
 .payslip-gap-verdict.ok { color: #2f6e4a; }
@@ -44,8 +44,9 @@
 
 
 .payslip-gap-options { display: grid; gap: 8px; }
-.payslip-gap-option { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; padding: 11px 12px; border: 1.5px solid rgba(44, 38, 33, 0.4); border-radius: 16px; background: #fff; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
-.payslip-gap-option.accept { border-color: #2f6e4a; background: #f2f8f4; }
+.payslip-gap-option { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; padding: 11px 12px; border: 1px solid var(--border-control); border-radius: 16px; background: var(--surface); color: var(--text); font: inherit; text-align: left; cursor: pointer; transition: border-color .15s ease, background-color .15s ease; }
+.payslip-gap-option:hover { border-color: var(--muted); }
+.payslip-gap-option.accept { border-color: #9ec9b0; background: #f4faf6; }
 .payslip-gap-option-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; }
 .payslip-gap-option-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .payslip-gap-option.accept .payslip-gap-option-icon { background: #2f6e4a; color: #fff; }
@@ -66,7 +67,7 @@
 .payslip-letter-close { display: grid; place-items: center; width: 40px; height: 40px; min-height: 0; padding: 0; border: 1px solid #e3d9cf; border-radius: 50%; background: #fff; color: var(--text); font-size: 1.3rem; cursor: pointer; }
 .payslip-letter-field { display: grid; gap: 4px; }
 .payslip-letter-field > span { color: var(--muted); font-size: 0.72rem; font-weight: 850; letter-spacing: 0.06em; text-transform: uppercase; }
-.payslip-letter-field :is(input, textarea) { box-sizing: border-box; width: 100%; padding: 9px 12px; border: 1px solid rgba(44, 38, 33, 0.3); border-radius: 12px; background: #fff; color: var(--text); font: inherit; font-size: 0.95rem; }
+.payslip-letter-field :is(input, textarea) { box-sizing: border-box; width: 100%; padding: 9px 12px; border: 1px solid var(--border-control); border-radius: 12px; background: var(--surface); color: var(--text); font: inherit; font-size: 0.95rem; }
 .payslip-letter-field textarea { resize: vertical; }
 .payslip-letter-paper { padding: 16px 16px 18px; border: 1px solid #e3d9cf; border-radius: 6px; background: #fff; box-shadow: 0 8px 20px -14px rgba(0, 0, 0, 0.5); color: #2c2621; font-size: 0.78rem; line-height: 1.45; }
 .payslip-letter-paper p { margin: 0 0 8px; overflow-wrap: anywhere; }
@@ -82,7 +83,7 @@
 .payslip-letter-paper :is(td, thead th:not(:first-child)) { padding-left: 8px; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .payslip-letter-error { margin: 0; color: #a5283a; font-size: 0.85rem; font-weight: 700; }
 .payslip-letter-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.payslip-letter-actions button { min-height: 46px; padding: 8px 10px; border: 1.5px solid rgba(44, 38, 33, 0.4); border-radius: 14px; background: #fff; color: var(--text); font: inherit; font-size: 0.9rem; font-weight: 800; cursor: pointer; }
+.payslip-letter-actions button { min-height: 46px; padding: 8px 10px; border: 1px solid var(--border-control); border-radius: 14px; background: var(--surface); color: var(--text); font: inherit; font-size: 0.9rem; font-weight: 800; cursor: pointer; }
 .payslip-letter-actions .primary { border-color: #8a3d22; background: #8a3d22; color: #fff; }
 .payslip-letter-actions button:disabled { opacity: 0.55; cursor: default; }
 
@@ -108,14 +109,14 @@
 .payslip-gap-applied::before { content: "✓"; }
 
 /* Un écart inexpliqué : le courrier passe devant, l'acceptation se fait discrète. */
-.payslip-gap-options.letter-first .payslip-gap-option.letter { border-color: #8a3d22; background: #fdf7f3; }
-.payslip-gap-options.letter-first .payslip-gap-option.accept { border-color: rgba(44, 38, 33, 0.4); background: #fff; }
+.payslip-gap-options.letter-first .payslip-gap-option.letter { border-color: #c99a82; background: #fdf7f3; }
+.payslip-gap-options.letter-first .payslip-gap-option.accept { border-color: var(--border-control); background: var(--surface); }
 
 /* Le courrier réécrit : l'objet et le texte, en grand. */
 .payslip-letter-editor { display: grid; gap: 10px; }
 .payslip-letter-editor textarea { min-height: 18rem; font-size: 0.9rem; line-height: 1.45; }
 .payslip-letter-hint { margin-top: -4px; color: var(--muted); font-size: 0.74rem; line-height: 1.35; }
 .payslip-letter-edit-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.payslip-letter-edit-actions button { min-height: 40px; padding: 6px 14px; border: 1.5px solid rgba(44, 38, 33, 0.35); border-radius: 999px; background: #fff; color: var(--text); font: inherit; font-size: 0.86rem; font-weight: 800; cursor: pointer; }
+.payslip-letter-edit-actions button { min-height: 40px; padding: 6px 14px; border: 1px solid var(--border-control); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; font-size: 0.86rem; font-weight: 800; cursor: pointer; }
 .payslip-letter-edit-actions .primary { border-color: #8a3d22; background: #8a3d22; color: #fff; }
 .payslip-letter-paper caption { padding: 10px 0 2px; color: #2c2621; font-weight: 800; text-align: left; }

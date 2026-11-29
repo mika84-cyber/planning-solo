@@ -1,5 +1,6 @@
 import { ChoicePicker } from "./ChoicePicker";
 import { LeaveInfoCard } from "./LeaveInfoCard";
+import { computeLeaveProactiveReminders, type LeaveProactiveReminder } from "./leaveReminders";
 import type { BalanceType, LeavePeriod } from "./appModel";
 import {
   COUNTED_ONLY_TYPES,
@@ -65,6 +66,13 @@ type LeaveBalancesSectionProps = {
   onYearChange: (year: number) => void;
   onSelectBalance: (type: BalanceType | CountedOnlyType) => void;
   onOpenManualAdjustments: () => void;
+  reminders?: readonly LeaveProactiveReminder[];
+  todayKey?: string;
+  annualCarry?: {
+    fromPrevious: { year: number; used: number; remaining: number; deadline: string } | null;
+  };
+  offSeasonDays?: number;
+  onRequestAnnualLeave?: () => void;
 };
 
 export function LeaveBalancesSection({
@@ -76,7 +84,23 @@ export function LeaveBalancesSection({
   onYearChange,
   onSelectBalance,
   onOpenManualAdjustments,
+  reminders,
+  todayKey,
+  annualCarry,
+  offSeasonDays = 0,
+  onRequestAnnualLeave,
 }: LeaveBalancesSectionProps) {
+  const effectiveReminders =
+    reminders ??
+    (todayKey && annualCarry
+      ? computeLeaveProactiveReminders({
+          year,
+          todayKey,
+          annualCarry,
+          offSeasonDays,
+          annualRemaining: balances.find((item) => item.type === "annual")?.remaining ?? 0,
+        })
+      : []);
   const otherCountedTypes: readonly CountedOnlyType[] = [
     ...COUNTED_ONLY_TYPES.filter((type) => type !== "sick" && type !== "strike" && type !== "work_accident"),
     "strike",
@@ -127,6 +151,32 @@ export function LeaveBalancesSection({
       </div>
       <div className="request-archive-content direct-balances-content">
         <LeaveInfoCard />
+        {effectiveReminders.length > 0 ? (
+          <section className="leave-reminders" aria-label="Rappels d’échéances de congés">
+            {effectiveReminders.map((item) => (
+              <div key={item.id} className={`leave-reminder tone-${item.tone}`}>
+                <div className="leave-reminder-copy">
+                  <strong>{item.title}</strong>
+                  <small>{item.detail}</small>
+                  {item.progress ? (
+                    <span className="leave-reminder-bar" aria-hidden="true">
+                      <i style={{ width: `${Math.min(100, Math.round((item.progress.value / item.progress.max) * 100))}%` }} />
+                    </span>
+                  ) : null}
+                </div>
+                {item.actionLabel && onRequestAnnualLeave ? (
+                  <button
+                    type="button"
+                    className="leave-reminder-action"
+                    onClick={onRequestAnnualLeave}
+                  >
+                    {item.actionLabel}
+                  </button>
+                ) : null}
+              </div>
+            ))}
+          </section>
+        ) : null}
         <div className="leave-balance-grid">
           <h4 className="leave-balance-subhead">
             <span>Soldes à poser</span>

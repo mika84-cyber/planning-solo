@@ -141,45 +141,11 @@
   .group-choice-grid button { min-height: 96px; }
 }
 
-/* Tête dorée de taille modérée, loin du liseré, sans toucher titre ni boutons ;
-   left vise le centre de la tête, top pose son bas près du liseré inférieur. */
-.top-header.top-header-forms {
-  --section-accent: #a66c2f;
-  --art-h: 220px;
-  --art-x: 50%;
-  --art-gap: 10px;
-  position: relative;
-  min-height: 205px;
-  overflow: hidden;
-}
-.top-header.top-header-forms .top-header-title {
-  width: max-content;
-}
-.top-header.top-header-forms > * {
-  position: relative;
-  z-index: 1;
-}
+.top-header.top-header-forms { --section-accent: #a66c2f; }
 .useful-forms-folder-header .section-back-arrow,
 .work-accident-header .section-back-arrow {
   left: 22px;
   background: var(--surface);
-}
-
-@media (max-width: 720px) {
-  .top-header.top-header-forms {
-    --art-h: 200px;
-    min-height: 215px;
-  }
-  .top-header.top-header-forms .top-header-title,
-  .top-header.top-header-forms .account-menu {
-    position: relative;
-    z-index: 2;
-  }
-}
-
-/* Téléphone : une tête plus petite, glissée à gauche sous le titre (mesuré au pixel). */
-@media (max-width: 520px) {
-  .top-header.top-header-forms { --art-h: 140px; --art-gap: 6px; --art-x: calc(54.5% - clamp(0px, (100vw - 412px) * 0.5, 60px)); }
 }
 @media (prefers-reduced-motion: reduce) {
   .pay-app-screen,

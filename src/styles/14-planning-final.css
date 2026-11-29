@@ -478,7 +478,7 @@ fieldset.leave-choices {
 
 /* La commande de mise à jour reste discrète et occupe le même coin sur tous
    les bandeaux, du Fold fermé à l’ordinateur. */
-.app-shell>header{align-items:flex-start}.app-shell>header>.top-header-title,.app-shell>header>.header-command-area{align-self:flex-start}.app-shell>header .header-control-cluster{align-items:flex-start}[class~="top-header-forms"]::before{max-width:calc(100% - 96px)}[class~="top-header-contacts"]::before{max-width:calc(100% - 88px)}
+.app-shell>header{align-items:flex-start}.app-shell>header>.top-header-title,.app-shell>header>.header-command-area{align-self:flex-start}.app-shell>header .header-control-cluster{align-items:flex-start}
 
 .header-title-line {
   display: block;

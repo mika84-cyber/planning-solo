@@ -1,5 +1,6 @@
-import { Fragment, Suspense, lazy, useState } from "react";
+import { Fragment, useState } from "react";
 import { PayMonthNav } from "./PayMonthNav";
+import { SundayDetailsList } from "./SundayDetailsList";
 import { HOLIDAY_PAY_OPTIONS, euros } from "./appModel";
 import { minutesLabel } from "./overtime";
 import {
@@ -13,9 +14,6 @@ import {
   sundayCountLabel,
   type HolidayPay,
 } from "./planningLogic";
-
-// Le détail des dimanches ne se charge qu'à son ouverture.
-const SundayDetailsList = lazy(() => import("./SundayDetailsList").then((module) => ({ default: module.SundayDetailsList })));
 
 type HolidayAllowanceItem = {
   key: string;
@@ -376,9 +374,7 @@ export function PayAllowancesSection({
             </em>
           </button>
           {sundayListOpen ? (
-            <Suspense fallback={null}>
-              <SundayDetailsList allowances={allowances} onClose={() => setSundayListOpen(false)} />
-            </Suspense>
+            <SundayDetailsList allowances={allowances} onClose={() => setSundayListOpen(false)} />
           ) : null}
           </div>
         </section>

@@ -207,20 +207,6 @@
   flex-wrap: wrap;
 }
 
-.balance-detail-checkbox {
-  display: grid;
-  place-items: center;
-  flex: 0 0 2.75rem;
-  align-self: stretch;
-  cursor: pointer;
-}
-
-.balance-detail-checkbox input {
-  width: 1.2rem;
-  height: 1.2rem;
-  accent-color: #c43d43;
-}
-
 @media (max-width: 720px) {
   .calendar-delete-panel {
     align-items: stretch;

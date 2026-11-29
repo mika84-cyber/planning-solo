@@ -62,7 +62,15 @@ Cette carte sert à trouver le bon fichier sans relire toute l'application.
   aux reprises manuelles ; les dix briques se suivent dans une seule grille
   (« Soldes à poser » en anneaux circulaires SVG, puis « Autres absences » en
   mini-tuiles uniformes), sans volet « Autres congés ». Chaque bouton annonce
-  son décompte dans son `aria-label`.
+  son décompte dans son `aria-label`. Affiche aussi au-dessus de la grille les
+  rappels proactifs calculés par `src/leaveReminders.ts` (report des CA avant le
+  30 avril avec compte à rebours et action « Poser des CA », puis suivi des
+  paliers de fractionnement à partir de 2027).
+- `src/planningIcs.ts` : export agenda RFC 5545 (`.ics`, Apple Calendrier /
+  Google Agenda / Outlook) des jours travaillés, échanges, congés, notes,
+  heures supplémentaires et mécénats de l’année choisie, chargé à la demande via
+  `deferredScreens.ts` depuis la fenêtre `PdfDownloadPage.tsx` (« Mon agenda
+  téléphone »).
 - `src/CetSection.tsx` : configuration, simulation, opérations et historique du
   compte épargne-temps, dans sa fenêtre de la page Congés.
 - `src/CetFormDialog.tsx` : saisie guidée des formulaires officiels d’ouverture,

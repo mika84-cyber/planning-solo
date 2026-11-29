@@ -27,11 +27,17 @@ export const DocumentAnnouncementNotice = lazy(() =>
 // fois leur rubrique ouverte : ils se chargent hors du démarrage, dans le
 // morceau commun des écrans différés, préparé au repos.
 const deferredScreens = () => import("./deferredScreens");
+export const AnnualPdfActions = lazy(() =>
+  deferredScreens().then(({ AnnualPdfActions: Component }) => ({ default: Component })),
+);
 export const LeaveBalancesSection = lazy(() =>
   deferredScreens().then(({ LeaveBalancesSection: Component }) => ({ default: Component })),
 );
 export const LeaveManagementPage = lazy(() =>
   deferredScreens().then(({ LeaveManagementPage: Component }) => ({ default: Component })),
+);
+export const LongAbsenceNotice = lazy(() =>
+  deferredScreens().then(({ LongAbsenceNotice: Component }) => ({ default: Component })),
 );
 export const PayAllowancesSection = lazy(() =>
   deferredScreens().then(({ PayAllowancesSection: Component }) => ({ default: Component })),

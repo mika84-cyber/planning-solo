@@ -22,7 +22,6 @@ const SCREEN_MODULES: ReadonlyArray<() => Promise<unknown>> = [
   () => import("./BalanceDetailDialog"),
   () => import("./PayPage"),
   () => import("./PayEstimateDetails"),
-  () => import("./SundayDetailsList"),
   () => import("./PayslipCheckSection"),
   () => import("./UsefulFormsSection"),
   () => import("./UsefulContactsSection"),

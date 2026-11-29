@@ -1,9 +1,5 @@
 /* Formulaires officiels et congés CET. La case CET du planning est dans
    06-planning-calendar.css. */
-.leave-choices .cet-day {
-  border-color: var(--border-card) !important;
-  background: var(--surface-high) !important;
-}
 .cet-form-backdrop { z-index: 1450; }
 .cet-form-modal {
   width: min(760px, calc(100vw - 28px));

@@ -6,13 +6,16 @@
  *  compressés ensemble, ils pèsent nettement moins que neuf petits fichiers,
  *  et ils sont de toute façon préparés dès que l'application est au repos
  *  (warmUpScreens). Les composants s'importent par `lazy()` depuis ici. */
+export { AnnualPdfActions } from "./AnnualPdfActions";
 export { DataManagementDialog } from "./DataManagementDialog";
 export { LeaveBalancesSection } from "./LeaveBalancesSection";
 export { ManualAdjustmentsDialog, RangeLeaveDialog } from "./LeaveDialogs";
 export { LeaveManagementPage } from "./LeaveManagementPage";
+export { LongAbsenceNotice } from "./LongAbsenceNotice";
 export { PayAllowancesSection } from "./PayAllowancesSection";
 export { PaySectionScreen } from "./PaySectionScreen";
 export { PdfDownloadPage } from "./PdfDownloadPage";
+export { createAnnualPlanningIcs } from "./planningIcs";
 export {
   MecenatDialog,
   OvertimeDialog,

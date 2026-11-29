@@ -363,6 +363,11 @@ export default function Home() {
     entries,
     (key) => Boolean(exceptionalClosureFor(key)),
     notify,
+    {
+      overtimeEntries,
+      mecenatEntries,
+      workSchedule: formProfile?.workSchedule,
+    },
   );
   const ignoreNextDayClick = useRef(false);
   const openedNotificationDate = useRef("");

@@ -3,7 +3,7 @@ import { ChoicePicker } from "./ChoicePicker";
 import { GROUP_OPTIONS, YEAR_OPTIONS, workedHolidaysYearRange } from "./planningLogic";
 import "./pdfDownloadPage.css";
 
-type PdfScope = "selected" | "all" | "my-leaves" | "worked-holidays";
+type PdfScope = "selected" | "all" | "my-leaves" | "worked-holidays" | "ics";
 type PdfDocEntry = readonly [PdfScope, string, string, string, string];
 
 /** Couleurs des groupes, les mêmes que dans le choix du groupe. */
@@ -20,6 +20,7 @@ const DOC_ICONS: Record<PdfScope, ReactNode> = {
   ),
   "my-leaves": <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2.5v2.5m0 14v2.5M2.5 12H5m14 0h2.5M5.3 5.3l1.8 1.8m9.8 9.8 1.8 1.8m0-13.4-1.8 1.8m-9.8 9.8-1.8 1.8" /></svg>,
   "worked-holidays": <svg viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9L12 3.5Z" /></svg>,
+  ics: <svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3" /><path d="M4 10h16M9 3v4m6-4v4M9 15l2 2 4-4" /></svg>,
 };
 
 /** Les années d'un PDF : l'année en cours et les deux suivantes en
@@ -65,6 +66,7 @@ export function PdfDownloadPage({
   const personalDocs: readonly PdfDocEntry[] = [
     ["my-leaves", "Mon planning avec mes congés", `Groupe ${group} · vos congés et absences de l’année`, "1 p.", "#a4532f"],
     ["selected", pdfGroup === group ? "Mon planning sans congés" : `Planning du groupe ${pdfGroup}, sans congés`, `Groupe ${pdfGroup} · le cycle de travail seul`, "1 p.", GROUP_TONES[pdfGroup]],
+    ["ics", "Mon agenda téléphone", `Groupe ${group} · travail, congés, heures et notes · Apple / Google`, ".ics", "#1f6f7b"],
   ];
   const teamDocs: readonly PdfDocEntry[] = [
     ["all", "Planning des 3 groupes", `Groupes 1, 2 et 3 · une page par groupe · ${year}${showSchoolVacations ? " · vacances" : ""}`, "3 p.", "#4a5a78"],

@@ -1278,7 +1278,8 @@
   cursor: pointer;
 }
 
-.payslip-drop:hover { border-color: var(--muted); background: var(--muted); }
+.payslip-drop:hover { border-color: #7f432b; background: #7f432b; }
+.payslip-drop:focus-within { outline: 3px solid #bcb0a0; outline-offset: 2px; }
 
 .payslip-drop input {
   position: absolute;
@@ -1321,10 +1322,10 @@
   align-items: center;
   gap: 8px;
   margin-top: 9px;
-  border: 1px solid #e2c99f;
+  border: 1px solid #e6d3b3;
   border-radius: 12px;
-  padding: 10px;
-  background: #fff9ef;
+  padding: 10px 12px;
+  background: #fdf9f0;
 }
 
 .payslip-period-fallback strong,
@@ -1332,7 +1333,7 @@
   display: block;
 }
 
-.payslip-period-fallback small { margin-top: 2px; color: var(--muted); font-size: 10px; }
+.payslip-period-fallback small { margin-top: 2px; color: var(--muted); font-size: 11.5px; }
 
 .payslip-guide-step {
   display: grid;
@@ -1385,9 +1386,9 @@
   background: var(--surface-high);
 }
 
-.payslip-result-summary.ok { border-color: var(--border-card); background: #fff; }
+.payslip-result-summary.ok { border-color: var(--border-card); background: var(--surface); }
 
-.payslip-result-summary.warning { border-color: #df9c9c; background: #fff4f4; }
+.payslip-result-summary.warning { border-color: #ebc2c6; background: #fcf5f5; }
 
 .payslip-result-icon {
   display: grid;
@@ -1403,13 +1404,13 @@
 
 .payslip-result-summary.ok .payslip-result-icon { background: #26815d; }
 
-.payslip-result-summary.warning .payslip-result-icon { background: #c64d4d; }
+.payslip-result-summary.warning .payslip-result-icon { background: #b23a48; }
 
 .payslip-result-summary>div { display: grid; gap: 4px; }
 
 .payslip-result-summary>div strong { font-size: 16px; }
 
-.payslip-result-summary>div small { color: var(--muted); font-size: 10px; }
+.payslip-result-summary>div small { color: var(--muted); font-size: 11.5px; }
 
 
 /* Ce qui a été lu, dit sans alarme : une ligne absente est normale sur une

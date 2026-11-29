@@ -156,6 +156,7 @@ export function computeLeaveStats({
   };
   return {
     annualCarry,
+    offSeasonDays,
     balances: (["annual", "rtt", "fraction"] as const).map((type) => {
       const manualUsed = manual[`${type}Used` as "annualUsed" | "rttUsed" | "fractionUsed"];
       const sortedDetails = details[type].sort((a, b) => a.date.localeCompare(b.date));

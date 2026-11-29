@@ -2353,7 +2353,7 @@ test("menu, contact administrateur, paie et PDF restent accessibles", async ({ p
   await expect(pdfScreen.locator(".pdf-step-number")).toHaveCount(0);
   await expect(pdfScreen.locator(".pdf-quick-setting")).toHaveCount(3);
   await expect(pdfScreen.locator(".pdf-doc-group h3")).toHaveText(["Mon planning", "Tous les groupes"]);
-  await expect(pdfScreen.locator(".pdf-doc")).toHaveCount(4);
+  await expect(pdfScreen.locator(".pdf-doc")).toHaveCount(5);
   const vacationSwitch = pdfScreen.getByRole("switch", { name: "Vacances scolaires sur le PDF" });
   await expect(vacationSwitch).toHaveAttribute("aria-checked", "false");
   await vacationSwitch.click();
@@ -2366,9 +2366,13 @@ test("menu, contact administrateur, paie et PDF restent accessibles", async ({ p
   await expect(pdfScreen.locator(".pdf-doc strong")).toHaveText([
     "Mon planning avec mes congés",
     "Mon planning sans congés",
+    "Mon agenda téléphone",
     "Planning des 3 groupes",
     "Fériés travaillés par groupe",
   ]);
+  const icsDownload = page.waitForEvent("download");
+  await pdfScreen.getByRole("button", { name: /^Mon agenda téléphone/ }).click();
+  expect((await icsDownload).suggestedFilename()).toMatch(/^planning-\d{4}-groupe-2\.ics$/);
   await expect(pdfScreen.getByRole("button", { name: /^Mon planning sans congés/ })).toContainText("Groupe 2 · le cycle de travail seul");
   // Le groupe se choisit d'un toucher parmi trois pastilles. Il ne sert qu'au
   // PDF : votre planning avec congés reste celui du groupe 2.

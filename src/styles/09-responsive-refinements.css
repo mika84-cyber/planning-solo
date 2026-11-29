@@ -361,10 +361,6 @@
   backdrop-filter: blur(9px);
 }
 
-.balance-detail-modal .balance-detail-checkbox input {
-  accent-color: var(--muted);
-}
-
 @media (max-width: 720px) {
 
   .calendar-delete-actions .delete-notes-button,
@@ -381,10 +377,6 @@
     bottom: calc(-20px + env(safe-area-inset-bottom));
     margin-inline: -17px;
     padding-inline: 17px;
-  }
-
-  .balance-detail-checkbox {
-    flex-basis: 2.3rem;
   }
 }
 
@@ -488,14 +480,6 @@
   gap: 6px;
 }
 .balance-detail-list .balance-detail-open { min-width: 0; }
-.balance-detail-list .balance-detail-cancel {
-  justify-content: center;
-  border-color: #efc5ca;
-  background: #fff6f7;
-  color: #ad3043;
-  font-size: 10px;
-  font-weight: 850;
-}
 
 @media (max-width: 720px) {
   .manual-adjustments-modal { max-height: calc(100dvh - 24px); overflow-y: auto; }
