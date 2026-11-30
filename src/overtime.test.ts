@@ -20,6 +20,7 @@ import {
   overtimeFromDuration,
   overtimePayPeriod,
   paidOvertimeOnPayslip,
+  recoveryBalanceCovers,
   recoveryRequestMinutes,
   splitOvertimeRange,
   splitOvertimeRangeByCalendar,
@@ -521,6 +522,37 @@ describe("solde de récupération", () => {
       { entryId: "older-gain", earnedMinutes: 120, usedMinutes: 120, remainingMinutes: 0 },
       { entryId: "newer-gain", earnedMinutes: 120, usedMinutes: 30, remainingMinutes: 90 },
     ]);
+  });
+
+  it("expire les fériés en récupération après le 30 avril suivant mais pas les heures sup", () => {
+    const holiday2026 = holidayRecoveryEntries([{ date: "2026-11-11", minutes: 495 }])[0];
+    const overtime2026 = entry("ot-2026", 120, "recovery");
+    // Avant le 30 avril 2027 : férié + heures sup disponibles.
+    expect(monthlyRecoveryBalance([holiday2026, overtime2026], [], undefined, "2027-04-30")).toEqual({
+      earned: 615, used: 0, remaining: 615,
+    });
+    // Passé le 30 avril 2027 : le férié non pris expire, seules les heures sup restent.
+    expect(monthlyRecoveryBalance([holiday2026, overtime2026], [], undefined, "2027-05-01")).toEqual({
+      earned: 120, used: 0, remaining: 120,
+    });
+    // Une pose datée au 15 mai 2027 ne peut pas consommer le férié 2026, même demandée en mars.
+    expect(
+      recoveryBalanceCovers(
+        [holiday2026],
+        [{ id: "u-may", date: "2027-05-15", minutes: 495, updatedAt: "x" }],
+        undefined,
+        "2027-03-10",
+      ),
+    ).toBe(false);
+    // Une pose datée au 10 avril 2027 le consomme valablement et reste acquise après le 30 avril.
+    expect(
+      recoveryBalanceCovers(
+        [holiday2026],
+        [{ id: "u-apr", date: "2027-04-10", minutes: 495, updatedAt: "x" }],
+        undefined,
+        "2027-05-01",
+      ),
+    ).toBe(true);
   });
 });
 

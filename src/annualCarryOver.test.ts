@@ -100,6 +100,18 @@ describe("report des congés annuels jusqu'au 30 avril", () => {
     });
     expect(allDeposited.annualCarry.fromPrevious?.remaining).toBe(0);
     expect(allDeposited.annualCarry.fromPrevious?.fractionRemaining).toBe(0);
+
+    // Dès décembre 2026, les jours versés au CET sortent immédiatement du solde 2026 (sans gonfler les CA pris).
+    const statsDec2026 = computeLeaveStats({
+      year: 2026,
+      today: new Date(2026, 11, 15),
+      periods: [],
+      group: 2,
+      manualAdjustments: manual("2026", 22),
+      cetAccount,
+    });
+    expect(statsDec2026.balances.find((b) => b.type === "annual")).toMatchObject({ used: 22, remaining: 2 });
+    expect(statsDec2026.balances.find((b) => b.type === "rtt")).toMatchObject({ used: 0, remaining: 13 });
   });
 
   it("reporte aussi les fractionnements de 2026 jusqu'au 30 avril 2027 sans entamer 2027", () => {

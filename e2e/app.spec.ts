@@ -1612,11 +1612,9 @@ test("une demi-journée reste le prochain jour travaillé et y est précisée", 
   await prepareDemo(page);
 
   const closureLabel = getDayInfo(nextWork, 2).kind === "training" ? "Formation · " : "";
-  // La date, puis le détail sur sa propre ligne, sans tiret.
-  await expect(page.locator(".today-next-work strong")).toHaveText(
-    `${nextWorkDayLabel(nextWork)}${closureLabel}1/2 journée matin`,
-  );
-  await expect(page.locator(".today-next-work strong .today-value-detail")).toHaveText(`${closureLabel}1/2 journée matin`);
+  // La date en bas à droite et le détail à gauche.
+  await expect(page.locator(".today-next-work strong")).toHaveText(nextWorkDayLabel(nextWork));
+  await expect(page.locator(".today-next-work .today-block-note")).toHaveText(`${closureLabel}1/2 journée matin`);
 });
 
 test("Aujourd’hui conserve le groupe pendant la demi-journée travaillée", async ({ page }) => {
@@ -4085,7 +4083,7 @@ test("l’accueil affiche le poste choisi aujourd’hui et au prochain jour trav
     await expect(page.getByRole("dialog")).toHaveCount(0);
   }
   await expect(page.locator(".today-status strong")).toHaveText("Accueil");
-  await expect(page.locator(".today-next-work .today-value-detail")).toHaveText("Billetterie");
+  await expect(page.locator(".today-next-work .today-block-note")).toContainText("Billetterie");
 });
 
 test("le tampon de fermeture conserve la date lisible sur ordinateur et téléphone", async ({ page }) => {

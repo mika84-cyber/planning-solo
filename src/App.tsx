@@ -504,10 +504,12 @@ export default function Home() {
     recoveryUses, overtimeEntries, mecenatEntries, overtimeDraft, values: payProfileValues,
   });
   const {
-    sickLeaves, allowances, recoveryBalance, paidOvertimeForPayPeriod, overtimePayPreview,
+    sickLeaves, allowances, recoveryBalance, recoveryCovers, paidOvertimeForPayPeriod, overtimePayPreview,
   } = monthPayEstimate;
-  const recoverySelectionInsufficient = requestKind === "recovery" &&
-    requestRecoveryMinutes(selectedList, workQuota) > recoveryBalance.remaining;
+  const recoverySelectionInsufficient = requestKind === "recovery" && (
+    requestRecoveryMinutes(selectedList, workQuota) > recoveryBalance.remaining ||
+    !recoveryCovers(selectedList.map((i) => ({ date: i.date, minutes: requestRecoveryMinutes([i], workQuota) })))
+  );
   const recoverySelectionIncomplete = requestKind === "recovery" && selectedList.some((item) =>
     item.type.startsWith("recovery_") && requestRecoveryMinutes([item], workQuota) <= 0
   );

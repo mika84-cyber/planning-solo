@@ -196,8 +196,8 @@
 .today-block:hover .today-block-go { opacity: 1; }
 .today-block-label { grid-area: label; min-width: 0; color: var(--block-ink); line-height: 1.25; }
 .today-block-note { grid-area: note; overflow: hidden; min-width: 0; color: var(--muted); font-size: 12px; font-weight: 650; line-height: 1.28; text-overflow: ellipsis; white-space: nowrap; }
-.today-block-note.today-carry-hint { color: #b86b24; font-weight: 800; }
-.today-block-note.today-carry-hint.is-urgent { color: #b23a48; }
+.today-block-note.today-carry-hint { color: #8a430c; font-weight: 800; }
+.today-block-note.today-carry-hint.is-urgent { color: #962535; }
 .today-reminder > .today-block-note { color: var(--text); font-size: 12.5px; font-weight: 700; }
 .today-next-extra > .today-block-note { color: var(--muted); font-size: 12px; font-weight: 650; }
 .today-next-note .today-note-text { display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; }
@@ -216,11 +216,11 @@
   width: auto;
   min-width: 0;
   max-width: 100%;
-  min-height: 28px;
+  min-height: 36px;
   margin-top: 2px;
   border: 1px solid var(--split-pill-bd);
   border-radius: 999px;
-  padding: 0 8px 0 10px;
+  padding: 0 9px 0 11px;
   background: var(--split-pill-bg);
   color: var(--split-fg);
   font-size: 0.7rem;
@@ -238,7 +238,7 @@
   width: auto;
   min-width: 0;
   max-width: 100%;
-  min-height: 30px;
+  min-height: 36px;
   padding: 5px 10px;
   color: #fff;
   font-size: 0.72rem;
@@ -249,6 +249,13 @@
 .app-shell .today-overview-heading .group-heading-action[aria-expanded="true"] svg { transform: rotate(180deg); }
 @media (max-width: 720px) {
   .app-shell .today-overview-heading .soft-detail-button.group-heading-action { gap: 3px; padding: 0 7px 0 8px; font-size: 0.65rem; }
+}
+@media (max-width: 400px) {
+  :root body .app-shell.app-shell .today-overview.today-overview { grid-template-columns: 112px minmax(0, 1fr); }
+  :root body .app-shell.app-shell .today-overview.today-overview > .today-overview-heading.today-status { padding: 14px 6px 12px; }
+  .today-metric, .today-reminder { padding: 9px; column-gap: 5px; }
+  .today-reminder > .today-block-note, .today-reminder > strong { font-size: 11.5px; }
+  .app-shell .today-overview-heading .soft-detail-button.group-heading-action { gap: 2px; padding: 0 7px; font-size: 0.6rem; }
 }
 .choice-picker-menu-portal.group-heading-picker { gap: 4px; min-width: 126px; padding: 6px; }
 .choice-picker-menu-portal.group-heading-picker button { min-height: 34px; padding: 4px 10px; }

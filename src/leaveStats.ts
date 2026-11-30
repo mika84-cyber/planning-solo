@@ -113,9 +113,10 @@ export function computeLeaveStats({
       details[category as BalanceType].push({ date: key, units, period });
     }
   }
-  // Congés annuels et fractionnement : les restes d'une année (hors CET) se
+  // Congés annuels, RTT et fractionnement : les jours versés au CET sont
+  // retirés dès l'année du versement ; les restes de CA et fractionnement se
   // prennent jusqu'au 30 avril suivant, avant ceux de l'année en cours.
-  const cetDeposited = (target: number, source: "annual" | "fraction") =>
+  const cetDeposited = (target: number, source: BalanceType) =>
     (cetAccount?.enabled ? cetAccount.operations : []).reduce(
       (sum, op) => sum + (op.kind === "deposit" && op.source === source && op.date.startsWith(`${target}-`) ? op.days : 0),
       0,
@@ -186,6 +187,7 @@ export function computeLeaveStats({
     offSeasonDays,
     balances: (["annual", "rtt", "fraction"] as const).map((type) => {
       const manualUsed = manual[`${type}Used` as "annualUsed" | "rttUsed" | "fractionUsed"];
+      const cetUsed = cetDeposited(year, type);
       const sortedDetails = details[type].sort((a, b) => a.date.localeCompare(b.date));
       return {
         type,
@@ -194,7 +196,7 @@ export function computeLeaveStats({
         used: used[type],
         taken: manualUsed + sortedDetails.filter((detail) => detail.date <= todayKey).reduce((sum, detail) => sum + detail.units, 0),
         upcoming: sortedDetails.filter((detail) => detail.date > todayKey).reduce((sum, detail) => sum + detail.units, 0),
-        remaining: allowances[type] - used[type],
+        remaining: allowances[type] - used[type] - cetUsed,
         details: sortedDetails,
       };
     }),

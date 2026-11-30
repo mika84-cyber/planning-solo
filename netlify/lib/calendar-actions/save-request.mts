@@ -130,12 +130,27 @@ export async function handleSaveRequest(
     }));
     const existingUsage = quotaUsageByYear(existingPeriods);
     const requestedUsage = quotaUsageByYear(requestedPeriods);
-    // Congés annuels : les restes d'une année se prennent jusqu'au 30 avril
+    // Congés annuels et fractionnement : les jours versés au CET sont retirés
+    // dès leur année ; les restes d'une année se prennent jusqu'au 30 avril
     // suivant. Chaque jour est décompté sur l'année dont il consomme le solde,
     // comme dans l'application ; la demande est refusée dès qu'elle dépasse
     // ce qui reste à cette année-là.
+    const cetOps = profile?.cet_account?.enabled && Array.isArray(profile.cet_account.operations)
+      ? profile.cet_account.operations
+      : [];
+    const cetDeposited = (year: number, source: QuotaLeaveType) =>
+      cetOps.reduce(
+        (sum, op) =>
+          sum + (op.kind === "deposit" && op.source === source && typeof op.date === "string" && op.date.startsWith(`${year}-`) ? Number(op.days) || 0 : 0),
+        0,
+      );
     const annualAvailable = (year: number) =>
-      LEAVE_ALLOWANCES.annual - (profile?.manual_adjustments?.[String(year)]?.annual_used || 0);
+      Math.max(
+        0,
+        LEAVE_ALLOWANCES.annual -
+          (profile?.manual_adjustments?.[String(year)]?.annual_used || 0) -
+          cetDeposited(year, "annual"),
+      );
     const existingAnnual = annualCharges(existingPeriods, annualAvailable);
     const combinedAnnual = annualCharges([...existingPeriods, ...requestedPeriods], annualAvailable);
     for (const [year, total] of combinedAnnual.charged) {
@@ -145,20 +160,32 @@ export async function handleSaveRequest(
     }
     // Les CA posés hors mai–octobre ouvrent le fractionnement de l'année
     // dont ils consomment le solde (jusqu'au 30 avril suivant compris).
-    const offSeasonAnnual = (year: string) => combinedAnnual.charges
-      .filter((charge) => String(charge.year) === year && isOffSeasonDate(charge.date))
+    const offSeasonAnnual = (year: number) => combinedAnnual.charges
+      .filter((charge) => charge.year === year && isOffSeasonDate(charge.date))
       .reduce((sum, charge) => sum + charge.units, 0);
+    const fractionAvailable = (year: number) =>
+      Math.max(
+        0,
+        fractionAllowance(year, offSeasonAnnual(year)) -
+          (profile?.manual_adjustments?.[String(year)]?.fraction_used || 0) -
+          cetDeposited(year, "fraction"),
+      );
+    const existingFraction = annualCharges(existingPeriods, fractionAvailable, "fraction");
+    const combinedFraction = annualCharges([...existingPeriods, ...requestedPeriods], fractionAvailable, "fraction");
+    for (const [year, total] of combinedFraction.charged) {
+      const before = existingFraction.charged.get(year) || 0;
+      if (total > before && total > fractionAvailable(year))
+        return json({ error: shortageMessage("fraction", fractionAvailable(year) - before) }, 409);
+    }
     for (const [year, categories] of Object.entries(requestedUsage)) {
-      for (const type of ["rtt", "fraction"] as const) {
-        if (categories[type] <= 0) continue;
-        const manual = profile?.manual_adjustments?.[year];
-        const manualUsed = type === "rtt" ? manual?.rtt_used || 0 : manual?.fraction_used || 0;
-        const allowance = type === "fraction"
-          ? fractionAllowance(Number(year), offSeasonAnnual(year))
-          : LEAVE_ALLOWANCES[type];
-        const remaining = allowance - manualUsed - (existingUsage[year]?.[type] || 0);
-        if (categories[type] > remaining) return json({ error: shortageMessage(type, remaining) }, 409);
-      }
+      if (categories.rtt <= 0) continue;
+      const manualUsed = profile?.manual_adjustments?.[year]?.rtt_used || 0;
+      const remaining =
+        LEAVE_ALLOWANCES.rtt -
+        manualUsed -
+        cetDeposited(Number(year), "rtt") -
+        (existingUsage[year]?.rtt || 0);
+      if (categories.rtt > remaining) return json({ error: shortageMessage("rtt", remaining) }, 409);
     }
   }
   if (normalized.requestKind === "recovery") {
@@ -184,14 +211,11 @@ export async function handleSaveRequest(
     if (recoveryTargets.some(({ value }) => value.minutes < 1))
       return json({ error: "La durée d’une récupération est invalide" }, 400);
     const targetIds = new Set(recoveryTargets.map(({ value }) => value.id));
-    const usedOutsideRequest = balance.recoveryUses
-      .filter((item) => !targetIds.has(item.id))
-      .reduce((total, item) => total + item.minutes, 0);
-    const requested = recoveryTargets.reduce(
-      (total, { value }) => total + value.minutes,
-      0,
-    );
-    if (usedOutsideRequest + requested > balance.earned)
+    const combinedUses = [
+      ...balance.recoveryUses.filter((item) => !targetIds.has(item.id)),
+      ...recoveryTargets.map(({ value }) => value),
+    ];
+    if (!balance.covers(combinedUses))
       return json(
         {
           error:

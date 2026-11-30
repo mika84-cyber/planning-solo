@@ -20,11 +20,6 @@ export async function handleSaveRecoveryUse(
     readRecoveryBalance(context),
     readAtomic<RecoveryUse>(store, scopedKey(`recovery-use/${id}`)),
   ]);
-  const previousUse = previousVersion.value;
-  const alreadyUsed = balance.recoveryUses.reduce((total, item) => total + item.minutes, 0);
-  const usedAfterSave = alreadyUsed - (previousUse?.minutes || 0) + minutes;
-  if (usedAfterSave > balance.earned)
-    return json({ error: "Le solde de récupération est insuffisant" }, 409);
   const entry: RecoveryUse = {
     id,
     date,
@@ -34,6 +29,9 @@ export async function handleSaveRecoveryUse(
     kind: body.kind === "training" ? "training" : "",
     updated_at: new Date().toISOString(),
   };
+  const nextUses = [...balance.recoveryUses.filter((item) => item.id !== id), entry];
+  if (!balance.covers(nextUses))
+    return json({ error: "Le solde de récupération est insuffisant" }, 409);
   const savedEtag = await writeAtomic(store, scopedKey(`recovery-use/${id}`), entry, previousVersion.etag);
   if (!savedEtag) return json({ error: "Cette récupération a été modifiée sur un autre appareil" }, 409);
   return json({ ok: true, recovery_use: entry, writeEtag: savedEtag });

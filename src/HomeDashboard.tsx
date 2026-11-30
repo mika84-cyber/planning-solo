@@ -203,10 +203,10 @@ export function HomeDashboard({
   const chevron = (
     <svg className="today-block-go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
   );
-  const shortTodayDate = `${now.toLocaleDateString("fr-FR", { weekday: "short" }).replace(/\.$/, "").replace(/^./, (c) => c.toUpperCase())} ${now.getDate()} ${now.toLocaleDateString("fr-FR", { month: "short" })}`;
-  const halfStatusMatch = /^(1\/2 journée)\s+(matin|après-midi)$/.exec(today.status);
-  const statusHeadline = halfStatusMatch ? halfStatusMatch[1] : today.status;
-  const statusMoment = halfStatusMatch ? halfStatusMatch[2] : "";
+  const shortTodayDate = `${now.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" }).replace(/^(\S+?)\.? /, (_, w: string) => `${w[0].toUpperCase()}${w.slice(1)} `)}`;
+  const halfMatch = /^(1\/2 journée) (matin|après-midi)$/.exec(today.status);
+  const statusHeadline = halfMatch ? halfMatch[1] : today.status;
+  const statusMoment = halfMatch?.[2] ?? "";
 
   return (
     <>
@@ -318,11 +318,7 @@ export function HomeDashboard({
           </div>
           <ChoicePicker<number>
             value={hasConfiguredGroup ? group : ""}
-            options={[
-              { value: 1, label: "Groupe 1" },
-              { value: 2, label: "Groupe 2" },
-              { value: 3, label: "Groupe 3" },
-            ]}
+            options={[1, 2, 3].map((v) => ({ value: v, label: `Groupe ${v}` }))}
             onChange={onChooseGroup}
             ariaLabel={
               hasConfiguredGroup

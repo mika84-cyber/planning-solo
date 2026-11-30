@@ -280,43 +280,79 @@ export function nextPayPeriod(date: string) {
   return { year: year + (month === 11 ? 1 : 0), month: nextMonth };
 }
 
+function allocateRecoveryPool(
+  overtime: OvertimeEntry[],
+  recoveryUses: RecoveryUse[],
+  isSundayOrHoliday?: (date: string) => boolean,
+  asOfDate?: string,
+) {
+  const cmp = (a: { date: string; id: string }, b: { date: string; id: string }) =>
+    a.date.localeCompare(b.date) || a.id.localeCompare(b.id);
+  const pool = overtime
+    .filter((e) => e.disposition === "recovery")
+    .sort(cmp)
+    .map((e) => {
+      const earned = overtimeRecoveryCreditMinutes(e, isSundayOrHoliday);
+      return {
+        id: e.id,
+        date: e.date,
+        dl: e.id.startsWith("holiday-recovery-") ? `${+e.date.slice(0, 4) + 1}-04-30` : "",
+        earned,
+        used: 0,
+        rem: earned,
+      };
+    });
+  let unallocated = 0;
+  for (const u of [...recoveryUses].sort(cmp)) {
+    let need = u.minutes;
+    for (const p of pool
+      .filter((x) => x.rem > 0 && (!x.dl || !u.date || u.date <= x.dl))
+      .sort((a, b) => (a.dl || "9").localeCompare(b.dl || "9") || cmp(a, b))) {
+      const t = Math.min(p.rem, need);
+      p.used += t;
+      p.rem -= t;
+      if (!(need -= t)) break;
+    }
+    unallocated += need;
+  }
+  let earned = 0;
+  let remaining = -unallocated;
+  const states = pool.map((p) => {
+    const rem = asOfDate && p.dl && asOfDate > p.dl ? 0 : p.rem;
+    earned += p.earned - (p.rem - rem);
+    remaining += rem;
+    return { entryId: p.id, earnedMinutes: p.earned, usedMinutes: p.used, remainingMinutes: rem };
+  });
+  return { states, earned, used: recoveryUses.reduce((t, u) => t + u.minutes, 0), remaining, unallocated };
+}
+
 export function monthlyRecoveryBalance(
   overtime: OvertimeEntry[],
   recoveryUses: RecoveryUse[],
   isSundayOrHoliday?: (date: string) => boolean,
+  asOfDate?: string,
 ) {
-  const earned = overtime
-    .filter((entry) => entry.disposition === "recovery")
-    .reduce((total, entry) => total + overtimeRecoveryCreditMinutes(entry, isSundayOrHoliday), 0);
-  const used = recoveryUses.reduce((total, entry) => total + entry.minutes, 0);
-  return { earned, used, remaining: earned - used };
+  const { earned, used, remaining } = allocateRecoveryPool(overtime, recoveryUses, isSundayOrHoliday, asOfDate);
+  return { earned, used, remaining };
 }
 
-/** Affecte les récupérations utilisées aux gains les plus anciens (FIFO),
- * uniquement pour afficher un état compréhensible dans l'historique. */
+export function recoveryBalanceCovers(
+  overtime: OvertimeEntry[],
+  recoveryUses: RecoveryUse[],
+  isSundayOrHoliday?: (date: string) => boolean,
+  asOfDate?: string,
+) {
+  const { remaining, unallocated } = allocateRecoveryPool(overtime, recoveryUses, isSundayOrHoliday, asOfDate);
+  return unallocated === 0 && remaining >= 0;
+}
+
 export function allocateRecoveryUses(
   overtime: OvertimeEntry[],
   recoveryUses: RecoveryUse[],
   isSundayOrHoliday?: (date: string) => boolean,
+  asOfDate?: string,
 ) {
-  let minutesToAllocate = recoveryUses.reduce(
-    (total, entry) => total + entry.minutes,
-    0,
-  );
-  return overtime
-    .filter((entry) => entry.disposition === "recovery")
-    .sort((a, b) => `${a.date}-${a.id}`.localeCompare(`${b.date}-${b.id}`))
-    .map((entry) => {
-      const earnedMinutes = overtimeRecoveryCreditMinutes(entry, isSundayOrHoliday);
-      const usedMinutes = Math.min(earnedMinutes, minutesToAllocate);
-      minutesToAllocate -= usedMinutes;
-      return {
-        entryId: entry.id,
-        earnedMinutes,
-        usedMinutes,
-        remainingMinutes: earnedMinutes - usedMinutes,
-      };
-    });
+  return allocateRecoveryPool(overtime, recoveryUses, isSundayOrHoliday, asOfDate).states;
 }
 
 export type PaidOvertimeLine = {

@@ -35,9 +35,32 @@ type LeaveBalancesInput = {
   balanceDetailType: BalanceType | CountedOnlyType | null;
 };
 
-/** Soldes restants d'une année (CA, RTT, fractionnement). Le solde repart au
- *  1er janvier ; du 1er janvier au 30 avril, le reste des CA de l'année
- *  précédente (hors CET) s'ajoute aux CA. */
+function carriedForWindow(
+  stats: ReturnType<typeof computeLeaveStats>,
+  year: number,
+  todayKey: string,
+) {
+  const prev = stats.annualCarry.fromPrevious;
+  const open = Boolean(prev && todayKey >= `${year}-01-01` && todayKey <= prev.deadline);
+  return {
+    open,
+    annual: open && prev ? prev.remaining : 0,
+    fraction: open && prev ? prev.fractionRemaining : 0,
+    prev,
+  };
+}
+
+function carriedByType(
+  stats: ReturnType<typeof computeLeaveStats>,
+  annual: number,
+  fraction: number,
+) {
+  return Object.fromEntries(stats.balances.map((b) => [
+    b.type,
+    b.remaining + (b.type === "annual" ? annual : b.type === "fraction" ? fraction : 0),
+  ])) as LeaveRemainingByYear[string];
+}
+
 export function remainingLeaveForYear(
   year: number,
   today: Date,
@@ -47,15 +70,8 @@ export function remainingLeaveForYear(
   cetAccount?: CetAccount,
 ) {
   const stats = computeLeaveStats({ year, today, periods, group, manualAdjustments, cetAccount });
-  const todayKey = dateKey(today);
-  const carry = stats.annualCarry.fromPrevious;
-  const open = Boolean(carry && todayKey >= `${year}-01-01` && todayKey <= carry.deadline);
-  const carriedAnnual = open && carry ? carry.remaining : 0;
-  const carriedFraction = open && carry ? carry.fractionRemaining : 0;
-  return Object.fromEntries(stats.balances.map((balance) => [
-    balance.type,
-    balance.remaining + (balance.type === "annual" ? carriedAnnual : balance.type === "fraction" ? carriedFraction : 0),
-  ])) as LeaveRemainingByYear[string];
+  const c = carriedForWindow(stats, year, dateKey(today));
+  return carriedByType(stats, c.annual, c.fraction);
 }
 
 /** Jours de congé CET posés dans le planning, toutes années confondues
@@ -114,12 +130,8 @@ export function useLeaveBalances({
   // Du 1er janvier au 30 avril, les CA et fractionnements restants de l'année
   // précédente (hors CET) s'ajoutent ; avant, ils restent sur leur année.
   const todayKey = dateKey(now);
-  const prevCarry = leaveStats.annualCarry.fromPrevious;
-  const carryWindowOpen = Boolean(
-    prevCarry && todayKey >= `${absenceYear}-01-01` && todayKey <= prevCarry.deadline,
-  );
-  const carriedAnnualRemaining = carryWindowOpen && prevCarry ? prevCarry.remaining : 0;
-  const carriedFractionRemaining = carryWindowOpen && prevCarry ? prevCarry.fractionRemaining : 0;
+  const { open: carryWindowOpen, annual: carriedAnnualRemaining, fraction: carriedFractionRemaining, prev: prevCarry } =
+    carriedForWindow(leaveStats, absenceYear, todayKey);
   const carriedLeaveRemaining = carriedAnnualRemaining + carriedFractionRemaining;
   const carryUrgent = Boolean(
     carryWindowOpen &&
@@ -127,29 +139,14 @@ export function useLeaveBalances({
       prevCarry &&
       Math.round((fromKey(prevCarry.deadline).getTime() - fromKey(todayKey).getTime()) / 86_400_000) <= 15,
   );
-  const totalLeaveRemaining = leaveStats.balances.reduce(
-    (total, balance) => total + balance.remaining,
-    carriedLeaveRemaining,
+  const totalLeaveRemaining = leaveStats.balances.reduce((total, b) => total + b.remaining, carriedLeaveRemaining);
+  const byType = (type: BalanceType) => leaveStats.balances.find((b) => b.type === type)?.remaining || 0;
+  const cetLeaveBalances = { annual: byType("annual"), rtt: byType("rtt"), fraction: byType("fraction") };
+  const leaveRemainingByType: Partial<Record<BalanceType, number>> = carriedByType(
+    leaveStats,
+    carriedAnnualRemaining,
+    carriedFractionRemaining,
   );
-  const cetLeaveBalances = {
-    annual:
-      leaveStats.balances.find((balance) => balance.type === "annual")?.remaining || 0,
-    rtt:
-      leaveStats.balances.find((balance) => balance.type === "rtt")?.remaining || 0,
-    fraction:
-      leaveStats.balances.find((balance) => balance.type === "fraction")?.remaining || 0,
-  };
-  const leaveRemainingByType = Object.fromEntries(
-    leaveStats.balances.map((balance) => [
-      balance.type,
-      balance.remaining +
-        (balance.type === "annual"
-          ? carriedAnnualRemaining
-          : balance.type === "fraction"
-            ? carriedFractionRemaining
-            : 0),
-    ]),
-  ) as Partial<Record<BalanceType, number>>;
   // Le solde repart au 1er janvier : chaque date compte sur le solde de son
   // année, même posée à l'avance (une date de 2027 choisie en 2026).
   const selectedYears = [...new Set(selectedList.map((item) => item.date.slice(0, 4)))].sort().join(",");

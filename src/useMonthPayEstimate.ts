@@ -7,6 +7,7 @@ import {
   allocateRecoveryUses,
   holidayRecoveryEntries,
   monthlyRecoveryBalance,
+  recoveryBalanceCovers,
   type OvertimeEntry,
   type RecoveryUse,
 } from "./overtime";
@@ -173,28 +174,24 @@ export function useMonthPayEstimate({
     () => [...overtimeEntries, ...holidayRecoveryEarnings],
     [overtimeEntries, holidayRecoveryEarnings],
   );
-  const recoveryBalance = useMemo(
-    () => monthlyRecoveryBalance(recoveryEarnings, recoveryUses, (key) => {
-      const date = fromKey(key);
-      return date.getDay() === 0 || Boolean(getDayInfo(date, group).holiday);
-    }),
-    [recoveryEarnings, recoveryUses, group],
-  );
-  const recoveryEarningStates = useMemo(
-    () =>
-      new Map(
-        allocateRecoveryUses(recoveryEarnings, recoveryUses, (key) => {
-          const date = fromKey(key);
-          return date.getDay() === 0 || Boolean(getDayInfo(date, group).holiday);
-        }).map((item) => [
-          item.entryId,
-          item,
-        ]),
-      ),
-    [recoveryEarnings, recoveryUses, group],
-  );
-
-  // Le paiement des heures supplémentaires vit dans son propre hook, avec
+  const todayKey = dateKey(now);
+  const { recoveryBalance, recoveryEarningStates, recoveryCovers } = useMemo(() => {
+    const isOff = (key: string) => {
+      const d = fromKey(key);
+      return d.getDay() === 0 || Boolean(getDayInfo(d, group).holiday);
+    };
+    return {
+      recoveryBalance: monthlyRecoveryBalance(recoveryEarnings, recoveryUses, isOff, todayKey),
+      recoveryEarningStates: new Map(allocateRecoveryUses(recoveryEarnings, recoveryUses, isOff, todayKey).map((i) => [i.entryId, i])),
+      recoveryCovers: (extra: Array<{ date: string; minutes: number }>) =>
+        recoveryBalanceCovers(
+          recoveryEarnings,
+          [...recoveryUses, ...extra.map((u, i) => ({ id: `d${i}`, date: u.date, minutes: u.minutes, updatedAt: todayKey }))],
+          isOff,
+          todayKey,
+        ),
+    };
+  }, [recoveryEarnings, recoveryUses, group, todayKey]);
   // ses dépendances déclarées (voir src/useOvertimePay.ts).
   const { paidOvertimeForPayPeriod, overtimeEarlyCandidates, overtimeForPayMonth, overtimePayPreview } = useOvertimePay({
     overtimeEntries, payProfiles, formProfile, workQuota, group, payView, overtimeDraft,
@@ -355,6 +352,7 @@ export function useMonthPayEstimate({
     unresolvedHolidayRecoveryCount,
     recoveryEarnings,
     recoveryBalance,
+    recoveryCovers,
     recoveryEarningStates,
     paidOvertimeForPayPeriod,
     overtimeEarlyCandidates,

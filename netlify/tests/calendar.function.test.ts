@@ -880,14 +880,15 @@ describe("API principale du calendrier", () => {
       return days;
     };
     const [target] = workDays("2027-03-01", 1);
-    // 2026 soldé : les CA de janvier 2027 ne partent pas sur son reste.
-    const spent2026 = { "2026": { annual_used: 29, rtt_used: 0, fraction_used: 0, sunday_leave_jan_jun: 0, sunday_leave_jul_sep: 0, sunday_leave_oct_nov: 0, sunday_leave_dec: 0 } };
-    const askFraction = (requestId: string) => calendarHandler(request({
+    // 2026 soldé (CA et fractionnement) : seule la règle 2027 s'applique.
+    const spent2026 = { "2026": { annual_used: 29, rtt_used: 0, fraction_used: 2, sunday_leave_jan_jun: 0, sunday_leave_jul_sep: 0, sunday_leave_oct_nov: 0, sunday_leave_dec: 0 } };
+    data.set("user/user-a/form-profile", { full_name: "", group: "2", signature: "", manual_adjustments: spent2026 });
+    const askFraction = (requestId: string, date = target) => calendarHandler(request({
       action: "save-request",
       requestId,
       requestKind: "leave",
       group: 2,
-      periods: [{ from: target, to: target, type: "fraction" }],
+      periods: [{ from: date, to: date, type: "fraction" }],
       timed: [],
     }));
     const refused = await askFraction("request-fraction-none");
@@ -900,9 +901,51 @@ describe("API principale du calendrier", () => {
       });
     }
     // Agent d'accueil : 4 jours suffisent pour un jour de fractionnement.
-    data.set("user/user-a/form-profile", { full_name: "", group: "2", signature: "", manual_adjustments: spent2026 });
     expect((await askFraction("request-fraction-accueil")).status).toBe(200);
     expect(data.get("user/user-a/period/request-fraction-accueil-1")).toMatchObject({ leave_type: "fraction" });
+  });
+
+  it("reporte les fractionnements de 2026 jusqu’au 30 avril 2027, déduit le CET dès 2026 et expire les fériés en mai", async () => {
+    mockedGetUser.mockResolvedValue({ id: "user-a", email: "a@example.test" } as never);
+    const firstWorkDay = (from: string) => {
+      for (let date = fromKey(from); ; date = addDays(date, 1)) {
+        const info = getDayInfo(date, 2);
+        if (!info.holiday && info.kind !== "off") return dateKey(date);
+      }
+    };
+    const [mar, apr, may] = [firstWorkDay("2027-03-01"), firstWorkDay("2027-04-05"), firstWorkDay("2027-05-03")];
+    // 2026 garde 1 jour de fractionnement (1 déjà utilisé), 0 CA hors saison en 2027 -> accepté en mars 2027, refusé au-delà ou en mai.
+    data.set("user/user-a/form-profile", {
+      full_name: "", group: "2", signature: "",
+      manual_adjustments: {
+        "2026": { annual_used: 24, rtt_used: 0, fraction_used: 1, sunday_leave_jan_jun: 0, sunday_leave_jul_sep: 0, sunday_leave_oct_nov: 0, sunday_leave_dec: 0 },
+      },
+      cet_account: {
+        enabled: true,
+        operations: [{ id: "cet-2026", date: "2026-12-01", kind: "deposit", source: "annual", days: 5 }],
+      },
+    });
+    const ask = (requestId: string, date: string, type: "fraction" | "annual") => calendarHandler(request({
+      action: "save-request", requestId, requestKind: "leave", group: 2,
+      periods: [{ from: date, to: date, type }], timed: [],
+    }));
+    // CET déduit dès décembre 2026 : 24 + 5 CET = 29 CA épuisés.
+    expect((await ask("req-cet-dec", firstWorkDay("2026-12-10"), "annual")).status).toBe(409);
+    // Fractionnement reporté de 2026 : 1 jour accepté en mars 2027, le 2e refusé, et mai refusé.
+    expect((await ask("req-frac-mar", mar, "fraction")).status).toBe(200);
+    expect((await ask("req-frac-apr", apr, "fraction")).status).toBe(409);
+    expect((await ask("req-frac-may", may, "fraction")).status).toBe(409);
+
+    // Férié 2026 en récupération : utilisable jusqu'au 30 avril 2027, refusé en mai 2027.
+    data.set("user/user-a/entry/2026-11-11", {
+      date: "2026-11-11", holiday_pay: "recovery", holiday_recovery_minutes: 495, updated_at: "2026-11-11T00:00:00Z",
+    });
+    const askRec = (requestId: string, date: string) => calendarHandler(request({
+      action: "save-request", requestId, requestKind: "recovery", group: 2,
+      periods: [], timed: [{ date, type: "recovery_hours", start: "09:15", end: "17:30" }],
+    }));
+    expect((await askRec("req-hol-may", may)).status).toBe(409);
+    expect((await askRec("req-hol-apr", apr)).status).toBe(200);
   });
 
   it("prend les CA de janvier à avril sur le reste de l’année précédente", async () => {

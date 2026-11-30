@@ -22,8 +22,7 @@ export async function handleDeleteOvertime(
   try {
     // Le crédit retiré est celui que le solde comptait, majoration comprise.
     const balance = await readRecoveryBalance(context);
-    const used = balance.recoveryUses.reduce((total, item) => total + item.minutes, 0);
-    if (balance.earned - balance.creditOf(target) < used)
+    if (!balance.covers(balance.recoveryUses, target.id))
       return json(
         {
           error:
