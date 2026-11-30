@@ -110,24 +110,20 @@ describe("LeaveBalancesSection", () => {
           {
             id: "carry-over",
             tone: "urgent",
-            title: "2 jours reportés de 2026 à poser avant le 30 avril",
-            detail: "Il reste 10 jours avant l’échéance.",
-            actionLabel: "Poser des CA",
-          },
-          {
-            id: "fraction",
-            tone: "info",
-            title: "Fractionnement : plus que 1 j pour +1 jour",
-            detail: "3 / 4 j de CA posés hors mai–octobre en 2027.",
-            progress: { value: 3, max: 4 },
-            actionLabel: "Poser des CA",
+            badge: "30",
+            badgeUnit: "avr",
+            kicker: "Report 2026",
+            title: "2 CA, 1 fractionnement",
+            detail: "À poser avant le 30 avril",
+            actionLabel: "Poser",
           },
         ]}
       />,
     );
     expect(html).toContain("leave-reminders");
-    expect(html).toContain("2 jours reportés de 2026 à poser avant le 30 avril");
-    expect(html).toContain("width:75%");
-    expect(html).toContain("Poser des CA");
+    expect(html).toContain("Report 2026");
+    expect(html).toContain("2 CA, 1 fractionnement");
+    expect(html).toContain("leave-reminder-badge");
+    expect(html).toContain('aria-label="Poser des CA"');
   });
 });

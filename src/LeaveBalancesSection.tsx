@@ -69,7 +69,7 @@ type LeaveBalancesSectionProps = {
   reminders?: readonly LeaveProactiveReminder[];
   todayKey?: string;
   annualCarry?: {
-    fromPrevious: { year: number; used: number; remaining: number; deadline: string } | null;
+    fromPrevious: { year: number; used: number; remaining: number; fractionRemaining?: number; deadline: string } | null;
   };
   offSeasonDays?: number;
   onRequestAnnualLeave?: () => void;
@@ -87,7 +87,6 @@ export function LeaveBalancesSection({
   reminders,
   todayKey,
   annualCarry,
-  offSeasonDays = 0,
   onRequestAnnualLeave,
 }: LeaveBalancesSectionProps) {
   const effectiveReminders =
@@ -97,8 +96,6 @@ export function LeaveBalancesSection({
           year,
           todayKey,
           annualCarry,
-          offSeasonDays,
-          annualRemaining: balances.find((item) => item.type === "annual")?.remaining ?? 0,
         })
       : []);
   const otherCountedTypes: readonly CountedOnlyType[] = [
@@ -155,19 +152,20 @@ export function LeaveBalancesSection({
           <section className="leave-reminders" aria-label="Rappels d’échéances de congés">
             {effectiveReminders.map((item) => (
               <div key={item.id} className={`leave-reminder tone-${item.tone}`}>
+                <span className="leave-reminder-badge" aria-hidden="true">
+                  <b>{item.badge}</b>
+                  <i>{item.badgeUnit ?? "j"}</i>
+                </span>
                 <div className="leave-reminder-copy">
+                  {item.kicker ? <span className="leave-reminder-kicker">{item.kicker}</span> : null}
                   <strong>{item.title}</strong>
                   <small>{item.detail}</small>
-                  {item.progress ? (
-                    <span className="leave-reminder-bar" aria-hidden="true">
-                      <i style={{ width: `${Math.min(100, Math.round((item.progress.value / item.progress.max) * 100))}%` }} />
-                    </span>
-                  ) : null}
                 </div>
                 {item.actionLabel && onRequestAnnualLeave ? (
                   <button
                     type="button"
                     className="leave-reminder-action"
+                    aria-label="Poser des CA"
                     onClick={onRequestAnnualLeave}
                   >
                     {item.actionLabel}

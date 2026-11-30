@@ -514,10 +514,11 @@ export default function Home() {
 
   const leaveBalances = useLeaveBalances({
     absenceYear, now, periods, group, manualAdjustments: formProfile?.manualAdjustments,
+    cetAccount: formProfile?.cetAccount,
     selectedList, requestKind, balanceDetailType,
   });
   const {
-    totalLeaveRemaining,
+    totalLeaveRemaining, carriedLeaveRemaining, carryUrgent,
     leaveRemainingByType, leaveRemainingByYear, leaveSelectionOverBalance,
     cetPlannedLeaveDays,
   } = leaveBalances;
@@ -1016,7 +1017,7 @@ export default function Home() {
           formProfile={formProfile}
           entries={entries}
           ownNoteAuthorLabel={ownNoteAuthorLabel}
-          overview={{ ...workedDaysOverview, totalLeaveRemaining, leaveYear: absenceYear, upcoming, hasAnyNote, noteSearchResults }}
+          overview={{ ...workedDaysOverview, totalLeaveRemaining, carriedLeaveRemaining, carryUrgent, leaveYear: absenceYear, upcoming, hasAnyNote, noteSearchResults }}
           setup={{ missingCalculationProfile, missingHolidayChoices, missingPayValues }}
           onSetupChange={setSetupOpen}
           shell={appShellUi}

@@ -6,6 +6,7 @@ import type {
   RequestKind,
   SelectedDay,
 } from "./appModel";
+import type { CetAccount } from "./cet";
 import { computeLeaveStats } from "./leaveStats";
 import { EMPTY_MANUAL_ADJUSTMENTS } from "./payAllowances";
 import {
@@ -26,6 +27,7 @@ type LeaveBalancesInput = {
   periods: LeavePeriod[];
   group: number;
   manualAdjustments: Record<string, ManualYearAdjustments> | undefined;
+  cetAccount?: CetAccount;
   /** Les dates choisies dans la demande en cours, par ordre chronologique. */
   selectedList: SelectedDay[];
   requestKind: RequestKind | null;
@@ -35,21 +37,24 @@ type LeaveBalancesInput = {
 
 /** Soldes restants d'une année (CA, RTT, fractionnement). Le solde repart au
  *  1er janvier ; du 1er janvier au 30 avril, le reste des CA de l'année
- *  précédente s'ajoute aux CA. */
+ *  précédente (hors CET) s'ajoute aux CA. */
 export function remainingLeaveForYear(
   year: number,
   today: Date,
   periods: Parameters<typeof computeLeaveStats>[0]["periods"],
   group: number,
   manualAdjustments: Parameters<typeof computeLeaveStats>[0]["manualAdjustments"],
+  cetAccount?: CetAccount,
 ) {
-  const stats = computeLeaveStats({ year, today, periods, group, manualAdjustments });
+  const stats = computeLeaveStats({ year, today, periods, group, manualAdjustments, cetAccount });
   const todayKey = dateKey(today);
   const carry = stats.annualCarry.fromPrevious;
-  const carried = carry && todayKey >= `${year}-01-01` && todayKey <= carry.deadline ? carry.remaining : 0;
+  const open = Boolean(carry && todayKey >= `${year}-01-01` && todayKey <= carry.deadline);
+  const carriedAnnual = open && carry ? carry.remaining : 0;
+  const carriedFraction = open && carry ? carry.fractionRemaining : 0;
   return Object.fromEntries(stats.balances.map((balance) => [
     balance.type,
-    balance.remaining + (balance.type === "annual" ? carried : 0),
+    balance.remaining + (balance.type === "annual" ? carriedAnnual : balance.type === "fraction" ? carriedFraction : 0),
   ])) as LeaveRemainingByYear[string];
 }
 
@@ -78,6 +83,7 @@ export function useLeaveBalances({
   periods,
   group,
   manualAdjustments,
+  cetAccount,
   selectedList,
   requestKind,
   balanceDetailType,
@@ -90,8 +96,9 @@ export function useLeaveBalances({
         periods,
         group,
         manualAdjustments,
+        cetAccount,
       }),
-    [periods, absenceYear, group, manualAdjustments, now],
+    [periods, absenceYear, group, manualAdjustments, cetAccount, now],
   );
 
   const activeManualAdjustments =
@@ -104,19 +111,25 @@ export function useLeaveBalances({
     activeManualAdjustments.sundayLeaveDec;
 
   // Totaux des seuls congés à quota : la maladie n'y entre pas.
-  // Du 1er janvier au 30 avril, le reste des CA de l'année précédente
-  // s'ajoute ; avant, il est encore compté dans sa propre année.
+  // Du 1er janvier au 30 avril, les CA et fractionnements restants de l'année
+  // précédente (hors CET) s'ajoutent ; avant, ils restent sur leur année.
+  const todayKey = dateKey(now);
+  const prevCarry = leaveStats.annualCarry.fromPrevious;
   const carryWindowOpen = Boolean(
-    leaveStats.annualCarry.fromPrevious &&
-      dateKey(now) >= `${absenceYear}-01-01` &&
-      dateKey(now) <= leaveStats.annualCarry.fromPrevious.deadline,
+    prevCarry && todayKey >= `${absenceYear}-01-01` && todayKey <= prevCarry.deadline,
   );
-  const carriedAnnualRemaining = carryWindowOpen && leaveStats.annualCarry.fromPrevious
-    ? leaveStats.annualCarry.fromPrevious.remaining
-    : 0;
+  const carriedAnnualRemaining = carryWindowOpen && prevCarry ? prevCarry.remaining : 0;
+  const carriedFractionRemaining = carryWindowOpen && prevCarry ? prevCarry.fractionRemaining : 0;
+  const carriedLeaveRemaining = carriedAnnualRemaining + carriedFractionRemaining;
+  const carryUrgent = Boolean(
+    carryWindowOpen &&
+      carriedLeaveRemaining > 0 &&
+      prevCarry &&
+      Math.round((fromKey(prevCarry.deadline).getTime() - fromKey(todayKey).getTime()) / 86_400_000) <= 15,
+  );
   const totalLeaveRemaining = leaveStats.balances.reduce(
     (total, balance) => total + balance.remaining,
-    carriedAnnualRemaining,
+    carriedLeaveRemaining,
   );
   const cetLeaveBalances = {
     annual:
@@ -129,7 +142,12 @@ export function useLeaveBalances({
   const leaveRemainingByType = Object.fromEntries(
     leaveStats.balances.map((balance) => [
       balance.type,
-      balance.remaining + (balance.type === "annual" ? carriedAnnualRemaining : 0),
+      balance.remaining +
+        (balance.type === "annual"
+          ? carriedAnnualRemaining
+          : balance.type === "fraction"
+            ? carriedFractionRemaining
+            : 0),
     ]),
   ) as Partial<Record<BalanceType, number>>;
   // Le solde repart au 1er janvier : chaque date compte sur le solde de son
@@ -138,9 +156,9 @@ export function useLeaveBalances({
   const leaveRemainingByYear = useMemo(
     () => Object.fromEntries(selectedYears.split(",").filter(Boolean).map((yearKey) => [
       yearKey,
-      remainingLeaveForYear(Number(yearKey), now, periods, group, manualAdjustments),
+      remainingLeaveForYear(Number(yearKey), now, periods, group, manualAdjustments, cetAccount),
     ])) as LeaveRemainingByYear,
-    [selectedYears, now, periods, group, manualAdjustments],
+    [selectedYears, now, periods, group, manualAdjustments, cetAccount],
   );
   const leaveSelectionOverBalance = requestKind === "leave" && Boolean(
     exceededLeaveBalance(selectedList, group, leaveRemainingByType, leaveRemainingByYear),
@@ -210,6 +228,8 @@ export function useLeaveBalances({
     manualSundayLeaveTotal,
     carryWindowOpen,
     carriedAnnualRemaining,
+    carriedLeaveRemaining,
+    carryUrgent,
     totalLeaveRemaining,
     cetLeaveBalances,
     leaveRemainingByType,

@@ -47,6 +47,13 @@ describe("HomeDashboard", () => {
     expect(next).toContain('aria-label="Congés restants en 2027 : 33 jours. Afficher le détail des soldes."');
     expect(next).toContain("<strong>33 jours</strong>");
     expect(next).toContain('<small class="today-block-note">en 2027</small>');
+
+    const carry = renderToStaticMarkup(
+      <HomeDashboard {...baseProps} totalLeaveRemaining={49} carriedLeaveRemaining={5} carryUrgent />,
+    );
+    expect(carry).toContain("dont 5 avant le 30 avr.");
+    expect(carry).toContain("today-carry-hint is-urgent");
+    expect(carry).toContain("dont 5 avant le 30 avril");
   });
 
   // Ancien contrôle textuel d'uiRefinement.test.mjs, devenu test de rendu.
@@ -64,7 +71,7 @@ describe("HomeDashboard", () => {
     const labels = (html: string) => [...html.matchAll(/class="today-block-label">([^<]*)</g)].map((match) => match[1]);
     const today = { ...baseProps.today, nextWorkedHoliday: { date: new Date(2026, 10, 11), name: "Armistice" } };
     const html = renderToStaticMarkup(<HomeDashboard {...baseProps} today={today} />);
-    expect(labels(html)).toEqual(["Prochain travail", "Congés restants", "Prochain férié travaillé", "Prochain mécénat"]);
+    expect(labels(html)).toEqual(["Prochain travail", "Congés restants", "Prochain mécénat", "Prochain férié travaillé"]);
     // Le statut du jour est intégré dans l'en-tête teinté (sans doublon « Aujourd’hui »).
     expect(html).toContain('<div class="today-overview-heading today-status tone-work">');
     expect(html).toContain('<span class="today-block-label">Prochain férié travaillé</span><strong class="is-date">');

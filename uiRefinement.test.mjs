@@ -212,14 +212,15 @@ describe("finitions d’interface", () => {
     // dans src/HomeDashboard.test.tsx.
     expect(css.anywhere(".today-overview-grid")).toBe(false);
     expect(refinements.mentions(".today-overview-grid")).toBe(false);
-    // Proposition C : statut intégré dans l'en-tête teinté, deux cartes repères
-    // côte à côte, puis rappels pleine largeur dessous.
-    expect(overview.declares("grid-template-areas", '"icon label value go" "icon note value go"')).toBe(true);
-    expect(overview.anyRuleDeclares(".today-blocks", { "grid-template-columns": "repeat(2, minmax(0, 1fr))" })).toBe(true);
-    expect(overview.anyRuleDeclares(".today-reminder", { "grid-column": "1 / -1" })).toBe(true);
-    // La journée garde le même format que les autres lignes : sa couleur
-    // n'est que sur l'icône et le libellé, sans fond coloré ni pastille.
-    expect(overview.anyRuleDeclares(".today-status:is(.tone-leave, .tone-recovery)", { "--block-ink": "#9a2c40" })).toBe(true);
+    // Panneau scindé gauche / droite : colonne gauche teintée à la couleur du
+    // jour, colonne droite empilant les repères séparés par de fins filets.
+    expect(overview.declares("grid-template-areas", '"label value go" "note note go"')).toBe(true);
+    expect(overview.anyRuleDeclares(".today-blocks", { display: "flex", "flex-direction": "column" })).toBe(true);
+    expect(overview.anyRuleDeclares(".today-block + .today-block", { "border-top": "1px solid #ede5db" })).toBe(true);
+    expect(overview.anyRuleDeclares(".today-status:is(.tone-leave, .tone-leave-sick)", { "--block-ink": "#9a2c40" })).toBe(true);
+    expect(overview.anyRuleDeclares(".today-status.tone-leave-annual", { "--block-ink": "#215f8f" })).toBe(true);
+    expect(overview.anyRuleDeclares(".today-status.tone-leave-rtt", { "--block-ink": "#2a6e65" })).toBe(true);
+    expect(overview.anyRuleDeclares(".today-status.tone-leave-fraction", { "--block-ink": "#6b4694" })).toBe(true);
     expect(overview.anyRuleDeclares(".today-status", { "--block-ink": "#1d6b45", "--block-soft": "#e3f3e9" })).toBe(true);
     expect(overview.mentions(".today-status .today-block-label")).toBe(false);
     expect(overview.mentions(".today-status > strong")).toBe(false);

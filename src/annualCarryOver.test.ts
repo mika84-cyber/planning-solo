@@ -3,6 +3,7 @@ import { annualCharges } from "./annualCarryOver";
 import { computeLeaveStats } from "./leaveStats";
 import { EMPTY_MANUAL_ADJUSTMENTS } from "./payAllowances";
 import { addDays, dateKey, fromKey, getDayInfo } from "./planningLogic";
+import { remainingLeaveForYear } from "./useLeaveBalances";
 
 function workDays(from: string, count: number) {
   const days: string[] = [];
@@ -46,12 +47,86 @@ describe("report des congés annuels jusqu'au 30 avril", () => {
 
     const stats2027 = computeLeaveStats({ year: 2027, today: new Date(2026, 8, 27), periods: periods as never, group: 2, manualAdjustments: manual("2026", 27) });
     expect(stats2027.balances.find((balance) => balance.type === "annual")).toMatchObject({ used: 1, remaining: 28 });
-    expect(stats2027.annualCarry.fromPrevious).toEqual({ year: 2026, used: 2, remaining: 0, deadline: "2027-04-30" });
+    expect(stats2027.annualCarry.fromPrevious).toMatchObject({ year: 2026, used: 2, remaining: 0, deadline: "2027-04-30" });
   });
 
   it("laisse les RTT sur leur année", () => {
     const [january] = workDays("2027-01-11", 1);
     const stats = computeLeaveStats({ year: 2026, today: new Date(2026, 8, 27), periods: [{ id: "rtt", from: january, to: january, leaveType: "rtt", group: 2 }] as never, group: 2, manualAdjustments: undefined });
     expect(stats.balances.find((balance) => balance.type === "rtt")?.used).toBe(0);
+  });
+
+  it("exclut les CA versés sur le CET des jours reportés jusqu'au 30 avril", () => {
+    // 22 CA pris en 2026 -> 7 restants, dont 5 versés sur le CET : seuls 2 se reportent jusqu'au 30 avril 2027.
+    const cetAccount = {
+      enabled: true,
+      workRule: "six_days" as const,
+      initialBalance: 0,
+      operations: [
+        { id: "d1", date: "2026-12-01", kind: "deposit" as const, source: "annual" as const, days: 5 },
+        { id: "d2", date: "2026-12-01", kind: "deposit" as const, source: "rtt" as const, days: 2 },
+      ],
+    };
+    const stats2027 = computeLeaveStats({
+      year: 2027,
+      today: new Date(2027, 1, 15),
+      periods: [],
+      group: 2,
+      manualAdjustments: manual("2026", 22),
+      cetAccount,
+    });
+    expect(stats2027.annualCarry.fromPrevious).toEqual({
+      year: 2026,
+      used: 0,
+      remaining: 2,
+      fractionRemaining: 2,
+      deadline: "2027-04-30",
+    });
+
+    // Si tous les CA (7) et les fractionnements (2) restants sont mis sur le CET, plus rien ne reste.
+    const allDeposited = computeLeaveStats({
+      year: 2027,
+      today: new Date(2027, 1, 15),
+      periods: [],
+      group: 2,
+      manualAdjustments: manual("2026", 22),
+      cetAccount: {
+        ...cetAccount,
+        operations: [
+          { id: "d3", date: "2026-12-01", kind: "deposit" as const, source: "annual" as const, days: 7 },
+          { id: "d4", date: "2026-12-01", kind: "deposit" as const, source: "fraction" as const, days: 2 },
+        ],
+      },
+    });
+    expect(allDeposited.annualCarry.fromPrevious?.remaining).toBe(0);
+    expect(allDeposited.annualCarry.fromPrevious?.fractionRemaining).toBe(0);
+  });
+
+  it("reporte aussi les fractionnements de 2026 jusqu'au 30 avril 2027 sans entamer 2027", () => {
+    const [feb] = workDays("2027-02-08", 1);
+    const periods = [{ id: "f1", from: feb, to: feb, leaveType: "fraction" as const, group: 2 }];
+    const stats2026 = computeLeaveStats({
+      year: 2026,
+      today: new Date(2027, 1, 1),
+      periods: periods as never,
+      group: 2,
+      manualAdjustments: undefined,
+    });
+    expect(stats2026.balances.find((b) => b.type === "fraction")).toMatchObject({ used: 1, remaining: 1 });
+
+    const stats2027 = computeLeaveStats({
+      year: 2027,
+      today: new Date(2027, 1, 1),
+      periods: periods as never,
+      group: 2,
+      manualAdjustments: undefined,
+    });
+    // Le jour de février 2027 part sur 2026 : Fract. 2027 reste à 0 pris, et il reste 1 fractionnement reporté.
+    expect(stats2027.balances.find((b) => b.type === "fraction")).toMatchObject({ used: 0, remaining: 0 });
+    expect(stats2027.annualCarry.fromPrevious?.fractionRemaining).toBe(1);
+
+    // Le solde posable en février 2027 inclut ce jour de fractionnement reporté.
+    const available = remainingLeaveForYear(2027, new Date(2027, 1, 1), periods as never, 2, undefined);
+    expect(available.fraction).toBe(1);
   });
 });

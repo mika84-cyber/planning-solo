@@ -1,6 +1,7 @@
 import { EMPTY_MANUAL_ADJUSTMENTS } from "./payAllowances";
 import { annualCharges, CARRY_DEADLINE, FIRST_CARRY_YEAR } from "./annualCarryOver";
 import { fractionAllowance, isOffSeasonDate } from "./fractionRules";
+import type { CetAccount } from "./cet";
 import type { BalanceType, LeavePeriod, ManualYearAdjustments } from "./appModel";
 import {
   COUNTED_ONLY_TYPES,
@@ -19,6 +20,7 @@ export type LeaveStatsInput = {
   periods: LeavePeriod[];
   group: number;
   manualAdjustments: Record<string, ManualYearAdjustments> | undefined;
+  cetAccount?: Pick<CetAccount, "enabled" | "operations">;
 };
 
 /** Soldes de congés d'une année et suivis sans droit à consommer.
@@ -33,6 +35,7 @@ export function computeLeaveStats({
   periods,
   group,
   manualAdjustments,
+  cetAccount,
 }: LeaveStatsInput) {
   const todayKey = dateKey(today);
   const first = `${year}-01-01`;
@@ -85,8 +88,8 @@ export function computeLeaveStats({
     const countedType = COUNTED_ONLY_TYPES.includes(category as CountedOnlyType)
       ? (category as CountedOnlyType)
       : null;
-    // Les CA suivent le report jusqu'au 30 avril : décomptés plus bas.
-    if (category === "annual") continue;
+    // Les CA et les fractionnements suivent le report jusqu'au 30 avril : décomptés plus bas.
+    if (category === "annual" || category === "fraction") continue;
     const units = period.leaveType === "half" ? 0.5 : 1;
     const from = period.from < first ? first : period.from;
     const to = period.to > last ? last : period.to;
@@ -110,32 +113,56 @@ export function computeLeaveStats({
       details[category as BalanceType].push({ date: key, units, period });
     }
   }
-  // Congés annuels : les restes d'une année se prennent jusqu'au 30 avril
-  // suivant, avant ceux de l'année en cours. Chaque jour est décompté sur
-  // l'année dont il consomme le solde.
+  // Congés annuels et fractionnement : les restes d'une année (hors CET) se
+  // prennent jusqu'au 30 avril suivant, avant ceux de l'année en cours.
+  const cetDeposited = (target: number, source: "annual" | "fraction") =>
+    (cetAccount?.enabled ? cetAccount.operations : []).reduce(
+      (sum, op) => sum + (op.kind === "deposit" && op.source === source && op.date.startsWith(`${target}-`) ? op.days : 0),
+      0,
+    );
   const annualAvailable = (target: number) =>
-    LEAVE_ALLOWANCES.annual -
-    (manualAdjustments?.[String(target)] ?? EMPTY_MANUAL_ADJUSTMENTS).annualUsed;
-  const { charges, charged } = annualCharges(
-    periods.map((period) => ({ ...period, group: period.group || group })),
-    annualAvailable,
-  );
+    Math.max(
+      0,
+      LEAVE_ALLOWANCES.annual -
+        (manualAdjustments?.[String(target)] ?? EMPTY_MANUAL_ADJUSTMENTS).annualUsed -
+        cetDeposited(target, "annual"),
+    );
+  const groupedPeriods = periods.map((period) => ({ ...period, group: period.group || group }));
+  const { charges, charged } = annualCharges(groupedPeriods, annualAvailable);
   for (const charge of charges) {
     if (charge.year !== year) continue;
     used.annual += charge.units;
     details.annual.push({ date: charge.date, units: charge.units, period: charge.period });
   }
+  const offSeasonOf = (target: number) =>
+    charges.reduce((sum, c) => sum + (c.year === target && isOffSeasonDate(c.date) ? c.units : 0), 0);
+  const fractionAvailable = (target: number) =>
+    Math.max(
+      0,
+      fractionAllowance(target, offSeasonOf(target)) -
+        (manualAdjustments?.[String(target)] ?? EMPTY_MANUAL_ADJUSTMENTS).fractionUsed -
+        cetDeposited(target, "fraction"),
+    );
+  const { charges: fractionCharges, charged: fractionCharged } = annualCharges(groupedPeriods, fractionAvailable, "fraction");
+  for (const charge of fractionCharges) {
+    if (charge.year !== year) continue;
+    used.fraction += charge.units;
+    details.fraction.push({ date: charge.date, units: charge.units, period: charge.period });
+  }
   const unitsOf = (target: number, dateYear: number) =>
-    charges
-      .filter((charge) => charge.year === target && charge.date.startsWith(`${dateYear}-`))
-      .reduce((sum, charge) => sum + charge.units, 0);
+    charges.reduce((sum, c) => sum + (c.year === target && c.date.startsWith(`${dateYear}-`) ? c.units : 0), 0);
+  const prevYear = year - 1;
+  const prevFractionRemaining = prevYear >= FIRST_CARRY_YEAR
+    ? Math.max(0, fractionAvailable(prevYear) - (fractionCharged.get(prevYear) || 0))
+    : 0;
   const annualCarry = {
-    /** Reste des CA de l'année précédente, à prendre avant le 30 avril. */
-    fromPrevious: year - 1 >= FIRST_CARRY_YEAR
+    /** Reste des CA (et fractionnement) de l'année précédente, à prendre avant le 30 avril. */
+    fromPrevious: prevYear >= FIRST_CARRY_YEAR
       ? {
-          year: year - 1,
-          used: unitsOf(year - 1, year),
-          remaining: Math.max(0, annualAvailable(year - 1) - (charged.get(year - 1) || 0)),
+          year: prevYear,
+          used: unitsOf(prevYear, year),
+          remaining: Math.max(0, annualAvailable(prevYear) - (charged.get(prevYear) || 0)),
+          fractionRemaining: prevFractionRemaining,
           deadline: `${year}-${CARRY_DEADLINE}`,
         }
       : null,

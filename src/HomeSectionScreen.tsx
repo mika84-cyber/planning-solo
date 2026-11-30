@@ -35,6 +35,7 @@ type Props = {
   overview: Pick<ReturnType<typeof useWorkedDaysOverview>, "todayOverview" | "nextExtraWork">
     & Pick<ReturnType<typeof useNoteLists>, "upcoming" | "hasAnyNote" | "noteSearchResults">
     & Pick<ReturnType<typeof useLeaveBalances>, "totalLeaveRemaining">
+    & Partial<Pick<ReturnType<typeof useLeaveBalances>, "carriedLeaveRemaining" | "carryUrgent">>
     & { /** L'année des soldes, celle choisie dans le calendrier. */ leaveYear: number };
   /** Ce qui reste à renseigner dans les premières étapes. */
   setup: {
@@ -78,6 +79,8 @@ export function HomeSectionScreen({
           hasConfiguredGroup={Boolean(formProfile?.group)}
           today={overview.todayOverview}
           totalLeaveRemaining={overview.totalLeaveRemaining}
+          carriedLeaveRemaining={overview.carriedLeaveRemaining}
+          carryUrgent={overview.carryUrgent}
           leaveYear={overview.leaveYear}
           nextExtraWork={overview.nextExtraWork}
           setupDismissKey={`planning:setup-dismissed-v1:${demoMode ? "demo" : userEmail.trim().toLowerCase()}`}

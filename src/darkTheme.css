@@ -405,30 +405,37 @@ html[data-theme="dark"] .pdf-doc-download { background: color-mix(in srgb, var(-
 html[data-theme="dark"] .pdf-doc:hover:not(:disabled) .pdf-doc-download { background: color-mix(in srgb, var(--doc-tone) 32%, #1c1917); }
 
 /* Accueil & pose de congé en sombre : groupe en pilule sobre, pastille note et CET/Jour exceptionnel éclaircis. */
-/* En un coup d'œil (Mix D+E, bas neutre) en mode sombre : en-tête dégradé doux
-   à la couleur du jour, capsules et rappels neutres, couleur sur les titres/icônes. */
-html[data-theme="dark"] body .app-shell.app-shell .today-overview > .today-overview-heading.today-status { --block-ink: #8ad8ac; --leaf-bd: rgba(114, 212, 158, 0.34); --leaf-top: rgba(74, 179, 122, 0.24); border-bottom-color: rgba(114, 212, 158, 0.22); background: linear-gradient(135deg, #1f3328 0%, #1d2822 65%, #221f1c 100%); }
-html[data-theme="dark"] body .app-shell.app-shell .today-overview > .today-overview-heading.today-status.tone-off { --block-ink: #dcd0c3; --leaf-bd: rgba(255, 244, 232, 0.2); --leaf-top: rgba(255, 244, 232, 0.08); border-bottom-color: rgba(255, 244, 232, 0.14); background: linear-gradient(135deg, #2d2823 0%, #24201c 65%, #1f1c19 100%); }
-html[data-theme="dark"] body .app-shell.app-shell .today-overview > .today-overview-heading.today-status.tone-training { --block-ink: #edd079; --leaf-bd: rgba(237, 208, 121, 0.34); --leaf-top: rgba(214, 176, 68, 0.24); border-bottom-color: rgba(237, 208, 121, 0.22); background: linear-gradient(135deg, #39311e 0%, #2b251b 62%, #23201c 100%); }
-html[data-theme="dark"] body .app-shell.app-shell .today-overview > .today-overview-heading.today-status:is(.tone-leave, .tone-recovery) { --block-ink: #f3a1b5; --leaf-bd: rgba(243, 161, 181, 0.34); --leaf-top: rgba(224, 108, 134, 0.24); border-bottom-color: rgba(243, 161, 181, 0.22); background: linear-gradient(135deg, #3c222b 0%, #2b1e23 62%, #231e1c 100%); }
-html[data-theme="dark"] body .app-shell.app-shell .today-overview > .today-overview-heading.today-status.tone-exchange { --block-ink: #8cdbe6; --leaf-bd: rgba(140, 219, 230, 0.34); --leaf-top: rgba(88, 184, 198, 0.24); border-bottom-color: rgba(140, 219, 230, 0.22); background: linear-gradient(135deg, #1d3439 0%, #1c292c 62%, #22201e 100%); }
+/* En un coup d'œil (Panneau scindé) en mode sombre : colonne gauche teintée
+   feutrée et colonne droite sombre séparée par de fins filets. */
+html[data-theme="dark"] body .app-shell.app-shell .today-overview.today-overview > .today-overview-heading.today-status { --split-bg: linear-gradient(160deg, #1d5340 0%, #153c2f 100%); --split-fg: #f3fbf7; border-right: 1px solid rgba(255, 244, 232, 0.12); background: var(--split-bg); }
+html[data-theme="dark"] body .app-shell.app-shell .today-overview.today-overview > .today-overview-heading.today-status.tone-off { --split-bg: linear-gradient(160deg, #37312b 0%, #2a2520 100%); --split-fg: #f5efe8; }
+html[data-theme="dark"] body .app-shell.app-shell .today-overview.today-overview > .today-overview-heading.today-status.tone-training { --split-bg: linear-gradient(160deg, #624b15 0%, #48360e 100%); --split-fg: #fdf9ee; }
+html[data-theme="dark"] body .app-shell.app-shell .today-overview.today-overview > .today-overview-heading.today-status.tone-exchange { --split-bg: linear-gradient(160deg, #1a525c 0%, #133c44 100%); --split-fg: #eefafc; }
+html[data-theme="dark"] body .app-shell.app-shell .today-overview.today-overview > .today-overview-heading.today-status.tone-leave-annual { --split-bg: linear-gradient(160deg, #1e5078 0%, #153a58 100%); --split-fg: #eef6fd; }
+html[data-theme="dark"] body .app-shell.app-shell .today-overview.today-overview > .today-overview-heading.today-status.tone-leave-rtt { --split-bg: linear-gradient(160deg, #245c55 0%, #19433e 100%); --split-fg: #eef9f7; }
+html[data-theme="dark"] body .app-shell.app-shell .today-overview.today-overview > .today-overview-heading.today-status.tone-leave-fraction { --split-bg: linear-gradient(160deg, #593a7d 0%, #422a5e 100%); --split-fg: #f6f0fc; }
+html[data-theme="dark"] body .app-shell.app-shell .today-overview.today-overview > .today-overview-heading.today-status.tone-recovery { --split-bg: linear-gradient(160deg, #853d2f 0%, #662d22 100%); --split-fg: #fff4f2; }
+html[data-theme="dark"] body .app-shell.app-shell .today-overview.today-overview > .today-overview-heading.today-status:is(.tone-leave, .tone-leave-sick) { --split-bg: linear-gradient(160deg, #722738 0%, #541c29 100%); --split-fg: #fff4f6; }
+html[data-theme="dark"] body .app-shell.app-shell .today-overview.today-overview > .today-overview-heading.today-status.tone-leave-childcare { --split-bg: linear-gradient(160deg, #324a75 0%, #233657 100%); --split-fg: #f0f5fc; }
+html[data-theme="dark"] body .app-shell.app-shell .today-overview.today-overview > .today-overview-heading.today-status.tone-leave-exceptional { --split-bg: linear-gradient(160deg, #3e456e 0%, #2d3354 100%); --split-fg: #f2f3fb; }
+html[data-theme="dark"] body .app-shell.app-shell .today-overview.today-overview > .today-overview-heading.today-status.tone-leave-strike { --split-bg: linear-gradient(160deg, #872323 0%, #661919 100%); --split-fg: #fff2f2; }
+html[data-theme="dark"] body .app-shell.app-shell .today-overview.today-overview > .today-overview-heading.today-status.tone-leave-other { --split-bg: linear-gradient(160deg, #6e5413 0%, #523e0d 100%); --split-fg: #fdf9ee; }
 html[data-theme="dark"] .app-shell .today-overview-heading h2.today-heading-date { color: #f4eee6; }
-html[data-theme="dark"] .today-leaf { background: #231f1b; }
 html[data-theme="dark"] .today-next-work { --block-ink: #95c5f7; }
 html[data-theme="dark"] .today-leave-balance { --block-ink: #eca987; }
-html[data-theme="dark"] .today-next-holiday { --block-ink: #d7a8e8; --block-soft: rgba(190, 128, 212, 0.2); }
-html[data-theme="dark"] .today-next-extra { --block-ink: #8cd4c3; --block-soft: rgba(82, 184, 158, 0.2); }
-html[data-theme="dark"] .today-next-note { --block-ink: #f29eb2; --block-soft: rgba(232, 114, 140, 0.2); }
-html[data-theme="dark"] :is(.today-metric, .today-reminder) { border-color: #332c26; background: #231e1b; }
-html[data-theme="dark"] :is(.today-metric:hover:not(:disabled), .today-reminder:hover) { border-color: color-mix(in srgb, var(--block-ink) 38%, #332c26); }
-html[data-theme="dark"] .today-overview-heading .soft-detail-button.group-heading-action { border-color: var(--leaf-bd); background: rgba(31, 28, 25, 0.56); color: #f4eee6; }
+html[data-theme="dark"] .today-next-holiday { --block-ink: #d7a8e8; }
+html[data-theme="dark"] .today-next-extra { --block-ink: #8cd4c3; }
+html[data-theme="dark"] .today-next-note { --block-ink: #f29eb2; }
+html[data-theme="dark"] .today-block + .today-block { border-top-color: rgba(255, 244, 232, 0.1); }
+html[data-theme="dark"] .today-block:hover:not(:disabled) { background: rgba(255, 244, 232, 0.04); }
+html[data-theme="dark"] .today-overview-heading .soft-detail-button.group-heading-action { border-color: rgba(255, 244, 232, 0.24); background: rgba(255, 255, 255, 0.1); color: #f4eee6; }
 html[data-theme="dark"] .today-next-note .today-note-more { background: #322b25; color: #c9bdb0; }
+html[data-theme="dark"] .today-block-note.today-carry-hint { color: #e5a35d; }
+html[data-theme="dark"] .today-block-note.today-carry-hint.is-urgent { color: #ee93a0; }
 html[data-theme="dark"] .request-choice .request-choice-row.leave-choice-cet { --leave-choice-accent: #6c9cf0; }
 html[data-theme="dark"] .request-choice .request-choice-row.leave-choice-exceptional { --leave-choice-accent: #d89b4a; }
 html[data-theme="dark"] #request-panel .lrw-cal .month-card-picker .choice-picker-trigger { border-color: rgba(255, 244, 232, 0.22); background: #2d2722; color: #f8f3ec; }
-html[data-theme="dark"] .leave-reminder { border-color: #332c26 #332c26 #332c26 var(--rem-accent); background: #231e1b; --rem-accent: #95c5f7; }
-html[data-theme="dark"] .leave-reminder.tone-warn { --rem-accent: #e5a35d; }
+html[data-theme="dark"] .leave-reminder { --rem-accent: #e5a35d; border-color: color-mix(in srgb, var(--rem-accent) 28%, #332c26); background: linear-gradient(135deg, color-mix(in srgb, var(--rem-accent) 13%, #231e1b), #231e1b 72%); }
 html[data-theme="dark"] .leave-reminder.tone-urgent { --rem-accent: #ee93a0; }
-html[data-theme="dark"] .leave-reminder.tone-ok { --rem-accent: #8ad8ac; }
-html[data-theme="dark"] .leave-reminder-bar { background: #342d27; }
-html[data-theme="dark"] .app-shell .leave-reminder-action { border-color: color-mix(in srgb, var(--rem-accent) 36%, #332c26); background: #1c1815; }
+html[data-theme="dark"] .leave-reminder-badge { background: color-mix(in srgb, var(--rem-accent) 18%, #1d1916); }
+html[data-theme="dark"] .app-shell .leave-reminder-action { border-color: color-mix(in srgb, var(--rem-accent) 34%, #332c26); background: color-mix(in srgb, var(--rem-accent) 14%, #1d1916); color: var(--rem-accent); }

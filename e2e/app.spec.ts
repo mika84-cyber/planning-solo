@@ -437,9 +437,8 @@ test("le coup d’œil donne le prochain férié travaillé, même l’année su
 test("les cartes intérieures restent légères avec des bordures visibles et une ombre douce", async ({ page }, testInfo) => {
   await prepareDemo(page);
   const card = page.locator(".today-blocks");
-  // « En un coup d'œil » (Proposition C) : statut du jour teinté dans l'en-tête,
-  // deux cartes repères côte à côte dessous, puis rappels pleine largeur séparés
-  // par un filet.
+  // « En un coup d'œil » (Panneau scindé) : colonne gauche teintée à la couleur
+  // du jour, colonne droite empilant les repères séparés par un filet fin.
   await expect(card).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   const [statusBox, nextWorkBox, leaveBox] = await Promise.all([
     page.locator(".today-status").boundingBox(),
@@ -447,11 +446,9 @@ test("les cartes intérieures restent légères avec des bordures visibles et un
     page.locator(".today-leave-balance").boundingBox(),
   ]);
   expect(statusBox && nextWorkBox && leaveBox).toBeTruthy();
-  expect(nextWorkBox!.y).toBeGreaterThanOrEqual(statusBox!.y + statusBox!.height - 1);
-  expect(Math.abs(nextWorkBox!.y - leaveBox!.y)).toBeLessThanOrEqual(2);
-  expect(leaveBox!.x).toBeGreaterThan(nextWorkBox!.x + nextWorkBox!.width - 1);
+  expect(nextWorkBox!.x).toBeGreaterThanOrEqual(statusBox!.x + statusBox!.width - 1);
+  expect(leaveBox!.y).toBeGreaterThanOrEqual(nextWorkBox!.y + nextWorkBox!.height - 1);
   expect(Math.abs(nextWorkBox!.width - leaveBox!.width)).toBeLessThanOrEqual(2);
-  await expect(page.locator(".today-next-work")).toHaveCSS("border-top-width", "1px");
   await expect(page.locator(".today-leave-balance")).toHaveCSS("border-top-width", "1px");
   await card.scrollIntoViewIfNeeded();
   await page.screenshot({ path: `previews/light-cards-${testInfo.project.name}.png` });
@@ -1617,9 +1614,9 @@ test("une demi-journée reste le prochain jour travaillé et y est précisée", 
   const closureLabel = getDayInfo(nextWork, 2).kind === "training" ? "Formation · " : "";
   // La date, puis le détail sur sa propre ligne, sans tiret.
   await expect(page.locator(".today-next-work strong")).toHaveText(
-    `${nextWorkDayLabel(nextWork)}${closureLabel}1/2 journée posée le matin`,
+    `${nextWorkDayLabel(nextWork)}${closureLabel}1/2 journée matin`,
   );
-  await expect(page.locator(".today-next-work strong .today-value-detail")).toHaveText(`${closureLabel}1/2 journée posée le matin`);
+  await expect(page.locator(".today-next-work strong .today-value-detail")).toHaveText(`${closureLabel}1/2 journée matin`);
 });
 
 test("Aujourd’hui conserve le groupe pendant la demi-journée travaillée", async ({ page }) => {
@@ -1640,7 +1637,7 @@ test("Aujourd’hui conserve le groupe pendant la demi-journée travaillée", as
     }));
   }, dateKey(workDay));
   await prepareDemo(page);
-  await expect(page.locator(".today-status strong")).toContainText("1/2 journée posée l’après-midi");
+  await expect(page.locator(".today-status strong")).toContainText("1/2 journée après-midi");
   await expect(page.locator(".today-status small")).toHaveText(`Avec le groupe ${colleagueGroup}`);
 });
 
@@ -5145,12 +5142,10 @@ test("l’en-tête et les années sont confortables", async ({ page }, testInfo)
   expect(headerBox!.width / viewportWidth).toBeGreaterThan(
     viewportWidth >= 1200 ? 0.93 : 0.85,
   );
-  // Le bouton de groupe s'aligne sur le haut du contenu de l'en-tête teinté,
-  // c'est-à-dire sous sa marge intérieure.
-  const headingPaddingTop = await page.locator(".today-overview-heading").evaluate((node) => Number.parseFloat(getComputedStyle(node).paddingTop));
-  expect(Math.abs(groupActionBox!.y - (todayHeadingBox!.y + headingPaddingTop))).toBeLessThan(
-    viewportWidth <= 720 ? 12 : 1,
-  );
+  // Le bouton de groupe reste ancré dans la colonne gauche teintée.
+  expect(groupActionBox!.x).toBeGreaterThanOrEqual(todayHeadingBox!.x - 1);
+  expect(groupActionBox!.x + groupActionBox!.width).toBeLessThanOrEqual(todayHeadingBox!.x + todayHeadingBox!.width + 1);
+  expect(groupActionBox!.y + groupActionBox!.height).toBeLessThanOrEqual(todayHeadingBox!.y + todayHeadingBox!.height + 1);
   await expect(groupAction).toContainText(/Choisir mon groupe|Je suis groupe [123]/);
   // « Travail restant » a laissé la place au prochain mécénat ou heures sup.
   await expect(page.locator(".today-remaining-work")).toHaveCount(0);
@@ -5168,11 +5163,10 @@ test("l’en-tête et les années sont confortables", async ({ page }, testInfo)
   expect(statusBox).not.toBeNull();
   expect(nextWorkBox).not.toBeNull();
   expect(leaveBox).not.toBeNull();
-  // Proposition C : statut intégré dans l'en-tête, puis Prochain travail et
-  // Congés restants côte à côte à largeur égale sur tous les écrans.
-  expect(nextWorkBox!.y).toBeGreaterThanOrEqual(statusBox!.y + statusBox!.height - 1);
-  expect(Math.abs(nextWorkBox!.y - leaveBox!.y)).toBeLessThanOrEqual(2);
-  expect(leaveBox!.x).toBeGreaterThan(nextWorkBox!.x + nextWorkBox!.width - 1);
+  // Panneau scindé : colonne gauche pour le statut du jour, colonne droite empilant
+  // Prochain travail, Congés restants, mécénat/heures sup, férié travaillé et note.
+  expect(nextWorkBox!.x).toBeGreaterThanOrEqual(statusBox!.x + statusBox!.width - 1);
+  expect(leaveBox!.y).toBeGreaterThanOrEqual(nextWorkBox!.y + nextWorkBox!.height - 1);
   expect(Math.abs(nextWorkBox!.width - leaveBox!.width)).toBeLessThanOrEqual(2);
   if (viewportWidth <= 720) {
     await expect(page.locator(".today-overview")).toHaveCSS("border-left-width", accentSpine(page));
@@ -5495,9 +5489,9 @@ test("le Z Fold ouvert garde un grand en-tête et le balayage tactile", async ({
   ]);
     // Le mois et l’année forment un seul titre, le mois juste avant l’année.
     expect(foldMonthBox!.x + foldMonthBox!.width).toBeLessThanOrEqual(foldYearBox!.x + 1);
-    // Déplié, le Fold garde le statut en tête puis les 2 cartes repères côte à côte.
-    expect(foldNextWorkBox!.y).toBeGreaterThanOrEqual(foldStatusBox!.y + foldStatusBox!.height - 1);
-    expect(Math.abs(foldNextWorkBox!.y - foldLeaveBox!.y)).toBeLessThanOrEqual(2);
+    // Déplié, le Fold garde le panneau scindé : statut à gauche, repères empilés à droite.
+    expect(foldNextWorkBox!.x).toBeGreaterThanOrEqual(foldStatusBox!.x + foldStatusBox!.width - 1);
+    expect(foldLeaveBox!.y).toBeGreaterThanOrEqual(foldNextWorkBox!.y + foldNextWorkBox!.height - 1);
     expect(Math.abs(foldNextWorkBox!.width - foldLeaveBox!.width)).toBeLessThanOrEqual(2);
   }).toPass({ timeout: 10_000 });
   await swipeMainSection(page, 760, 120);

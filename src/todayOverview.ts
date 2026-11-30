@@ -16,8 +16,15 @@ import {
   selectionRemovesAttendance,
 } from "./planningLogic";
 
-/** Ce que la carte d'accueil ajoute à « 1/2 journée » selon le solde. */
-const HALF_BALANCE_SHORT = { annual: "", rtt: " de RTT", fraction: " de fractionnement", exceptional: " de jour exceptionnel", other: " Divers" } as const;
+/** Ton visuel de la colonne « Aujourd’hui » selon le type d'absence (assorti au calendrier). */
+function leaveToneFor(period: LeavePeriod) {
+  const kind = period.leaveType === "half" ? halfBalanceOf(period) : period.leaveType || "annual";
+  if (kind === "recovery") return "recovery";
+  if (kind === "annual" || kind === "rtt" || kind === "fraction" || kind === "sick" || kind === "childcare" || kind === "exceptional" || kind === "strike" || kind === "other") {
+    return `leave-${kind}`;
+  }
+  return "leave";
+}
 
 /** Accueil ou Billetterie quand un poste est choisi ; rien en salles. */
 function workPostLabel(entries: Entries, key: string) {
@@ -101,16 +108,16 @@ export function computeTodayOverview({
   } else if (period && info.kind !== "off") {
     status =
       period.leaveType === "half"
-        ? `1/2 journée${HALF_BALANCE_SHORT[halfBalanceOf(period)]} posée ${period.halfMoment === "afternoon" ? "l’après-midi" : "le matin"}`
+        ? (period.halfMoment === "afternoon" ? "1/2 journée après-midi" : "1/2 journée matin")
       : period.leaveType === "other"
         ? "Divers"
         : period.leaveType === "strike"
           ? "Grève"
         : leaveTypeLabel(period.leaveType || "annual");
-    tone = period.leaveType === "recovery" ? "recovery" : "leave";
+    tone = leaveToneFor(period);
   } else if (entry?.leave) {
     status = "Divers";
-    tone = "leave";
+    tone = "leave-other";
   } else if (info.holiday) {
     status = `${scheduledStatus} · ${info.holiday}`;
   }
@@ -165,7 +172,7 @@ export function computeTodayOverview({
       )
     : null;
   const nextWorkHalfLeaveLabel = nextWorkHalfLeave
-    ? `1/2 journée posée ${nextWorkHalfLeave.halfMoment === "afternoon" ? "l’après-midi" : "le matin"}`
+    ? (nextWorkHalfLeave.halfMoment === "afternoon" ? "1/2 journée après-midi" : "1/2 journée matin")
     : "";
   const nextWorkPostLabel = nextWork && !nextWorkExceptionalClosure
     ? workPostLabel(entries, dateKey(nextWork))
@@ -204,7 +211,9 @@ export function computeTodayOverview({
     tone,
     todayGroupLabel:
       exchangeWorkLabel ||
-      (info.kind === "work" &&
+      (isTodayOther
+        ? "Divers"
+        : info.kind === "work" &&
       !todayExceptionalClosure &&
       !todayExchange &&
       (!period || period.leaveType === "half") &&

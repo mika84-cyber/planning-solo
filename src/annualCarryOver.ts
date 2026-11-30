@@ -9,7 +9,7 @@
  *  l'application : avant, les restes sont inconnus.
  *
  *  Partagé par l'application et le serveur. */
-import { addDays, dateKey, fromKey, getDayInfo, isStoredHalfBalance } from "./planningLogic";
+import { addDays, dateKey, fromKey, getDayInfo, halfBalanceOf, isStoredHalfBalance } from "./planningLogic";
 
 export const FIRST_CARRY_YEAR = 2026;
 /** Dernier jour (mois-jour) où les CA de l'année précédente se prennent. */
@@ -31,19 +31,22 @@ export type AnnualCharge<P extends CarryPeriod = CarryPeriod> = {
   period: P;
 };
 
-function chargesAnnual(period: CarryPeriod) {
+function chargesCategory(period: CarryPeriod, category: "annual" | "fraction") {
+  if (category === "fraction") return period.leaveType === "fraction" || (period.leaveType === "half" && halfBalanceOf(period) === "fraction");
   if (period.leaveType === "annual") return true;
   return period.leaveType === "half" && !isStoredHalfBalance(period.halfBalance);
 }
 
-/** Rattache chaque jour de CA à son année de solde. `available(year)` donne
- *  les CA d'une année encore libres avant tout jour daté (droits moins les
- *  jours saisis sans date). */
-export function annualCharges<P extends CarryPeriod>(periods: readonly P[], available: (year: number) => number) {
+/** Rattache chaque jour de CA (ou de fractionnement) à son année de solde. */
+export function annualCharges<P extends CarryPeriod>(
+  periods: readonly P[],
+  available: (year: number) => number,
+  category: "annual" | "fraction" = "annual",
+) {
   const days: Array<{ date: string; units: number; period: P }> = [];
   const seen = new Set<string>();
   for (const period of periods) {
-    if (!chargesAnnual(period) || !period.from || !period.to) continue;
+    if (!chargesCategory(period, category) || !period.from || !period.to) continue;
     const units = period.leaveType === "half" ? 0.5 : 1;
     for (let date = fromKey(period.from); dateKey(date) <= period.to; date = addDays(date, 1)) {
       const key = dateKey(date);

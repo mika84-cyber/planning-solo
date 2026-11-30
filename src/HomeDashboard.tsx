@@ -75,6 +75,9 @@ type HomeDashboardProps = {
   hasConfiguredGroup: boolean;
   today: TodayDashboardData;
   totalLeaveRemaining: number;
+  /** Jours reportés de l'année précédente encore à poser avant le 30 avril. */
+  carriedLeaveRemaining?: number;
+  carryUrgent?: boolean;
   /** L'année de ces congés restants, celle choisie dans le calendrier. */
   leaveYear?: number;
   /** Le prochain mécénat ou les prochaines heures sup, à partir d'aujourd'hui. */
@@ -100,6 +103,8 @@ export function HomeDashboard({
   hasConfiguredGroup,
   today,
   totalLeaveRemaining,
+  carriedLeaveRemaining = 0,
+  carryUrgent = false,
   leaveYear = now.getFullYear(),
   nextExtraWork,
   setupItems,
@@ -308,9 +313,8 @@ export function HomeDashboard({
             {groupActionLabel}
           </button>
         </div>
-        {/* Deux cartes repères côte à côte (Prochain travail + Congés restants),
-            puis les rappels contextuels (férié, heures sup/mécénat, note) en
-            lignes compactes pleine largeur juste dessous. */}
+        {/* Colonne droite : Prochain travail, Congés restants, mécénat/heures sup,
+            puis Prochain férié travaillé juste au-dessus de Prochaine note. */}
         <div className="today-blocks">
           <button
             className="today-block today-metric today-next-work"
@@ -330,31 +334,19 @@ export function HomeDashboard({
             className="today-block today-metric today-leave-balance"
             type="button"
             onClick={onOpenLeave}
-            aria-label={`Congés restants${otherLeaveYear ? ` en ${leaveYear}` : ""} : ${totalLeaveRemaining.toLocaleString("fr-FR")} jours. Afficher le détail des soldes.`}
+            aria-label={`Congés restants${otherLeaveYear ? ` en ${leaveYear}` : ""} : ${totalLeaveRemaining.toLocaleString("fr-FR")} jours${!otherLeaveYear && carriedLeaveRemaining > 0 ? `, dont ${carriedLeaveRemaining.toLocaleString("fr-FR")} avant le 30 avril` : ""}. Afficher le détail des soldes.`}
           >
             <span className="today-block-label">Congés restants</span>
             {chevron}
             <strong>{totalLeaveRemaining.toLocaleString("fr-FR")} jour{Math.abs(totalLeaveRemaining) > 1 ? "s" : ""}</strong>
-            <small className="today-block-note">{otherLeaveYear ? `en ${leaveYear}` : "à poser"}</small>
+            <small className={`today-block-note${!otherLeaveYear && carriedLeaveRemaining > 0 ? ` today-carry-hint${carryUrgent ? " is-urgent" : ""}` : ""}`}>
+              {otherLeaveYear
+                ? `en ${leaveYear}`
+                : carriedLeaveRemaining > 0
+                  ? `dont ${carriedLeaveRemaining.toLocaleString("fr-FR")} avant le 30 avr.`
+                  : "à poser"}
+            </small>
           </button>
-          {today.nextWorkedHoliday ? (
-            <button
-              className="today-block today-reminder today-next-holiday"
-              type="button"
-              onClick={() => today.nextWorkedHoliday && onOpenNextWork(today.nextWorkedHoliday.date)}
-            >
-              <span className="today-block-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24">
-                  {/* Une étoile : le jour férié sort de l'ordinaire. */}
-                  <path d="m12 4 2.3 4.9 5.2.6-3.9 3.6 1.1 5.2L12 15.7l-4.7 2.6 1.1-5.2-3.9-3.6 5.2-.6Z" />
-                </svg>
-              </span>
-              <span className="today-block-label">Prochain férié travaillé</span>
-              <strong className="is-date">{holidayDateLabel(today.nextWorkedHoliday.date, now)}</strong>
-              <small className="today-block-note">{today.nextWorkedHoliday.name}</small>
-              {chevron}
-            </button>
-          ) : null}
           {nextExtraWork ? (
           <button
             className="today-block today-reminder today-next-extra"
@@ -362,18 +354,23 @@ export function HomeDashboard({
             onClick={onOpenLeave}
             aria-label={`${nextExtraWork.kind === "overtime" ? "Prochaine heure sup" : "Prochain mécénat"} : ${extraWorkDate(nextExtraWork.date, now)}, ${extraWorkHours(nextExtraWork)}. Afficher les heures et mécénats.`}
           >
-            <span className="today-block-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24">
-                {/* Une horloge et un plus : du temps en plus du planning. */}
-                <circle cx="11" cy="12" r="7.5" />
-                <path d="M11 8v4l2.5 1.5M18.5 3.5v5m-2.5-2.5h5" />
-              </svg>
-            </span>
             <span className="today-block-label">{nextExtraWork.kind === "overtime" ? "Prochaine heure sup" : "Prochain mécénat"}</span>
             <strong className="is-date">{extraWorkDate(nextExtraWork.date, now)}</strong>
             <small className="today-block-note">{extraWorkHours(nextExtraWork)}</small>
             {chevron}
           </button>
+          ) : null}
+          {today.nextWorkedHoliday ? (
+            <button
+              className="today-block today-reminder today-next-holiday"
+              type="button"
+              onClick={() => today.nextWorkedHoliday && onOpenNextWork(today.nextWorkedHoliday.date)}
+            >
+              <span className="today-block-label">Prochain férié travaillé</span>
+              <strong className="is-date">{holidayDateLabel(today.nextWorkedHoliday.date, now)}</strong>
+              <small className="today-block-note">{today.nextWorkedHoliday.name}</small>
+              {chevron}
+            </button>
           ) : null}
           {nextNote ? (
             <button
@@ -382,13 +379,6 @@ export function HomeDashboard({
               onClick={() => onOpenNextWork(new Date(`${nextNote.date}T12:00:00`))}
               aria-label={`${nextNoteMore ? "Prochaines notes" : "Prochaine note"} : ${extraWorkDate(nextNote.date, now)}, ${nextNoteLines.join(", ") || nextNoteFirst}. Afficher ce jour.`}
             >
-              <span className="today-block-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24">
-                  {/* Une feuille au coin corné : la note du planning. */}
-                  <path d="M6 3.5h8.5L19 8v12.5H6Z" />
-                  <path d="M14.5 3.5V8H19M9 12.5h6.5M9 16h4.5" />
-                </svg>
-              </span>
               <span className="today-block-label">Prochaine note</span>
               <strong className="is-date">{extraWorkDate(nextNote.date, now)}</strong>
               <small className="today-block-note today-note-text">

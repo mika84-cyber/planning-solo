@@ -161,7 +161,7 @@ export function PlanningDialogLayer({
             return {
               year,
               otherYear: year !== now.getFullYear(),
-              leave: remainingLeaveForYear(year, now, periods, group, formProfile?.manualAdjustments),
+              leave: remainingLeaveForYear(year, now, periods, group, formProfile?.manualAdjustments, formProfile?.cetAccount),
               recoveryMinutes: recoveryBalance.remaining,
               cetDays: formProfile?.cetAccount?.enabled
                 ? Math.max(0, cetBalance(formProfile.cetAccount) - cetPlannedLeaveDays)
@@ -195,7 +195,7 @@ export function PlanningDialogLayer({
           balancesByYear={Object.fromEntries(
             [...new Set(wishConversionDates.map((date) => Number(date.slice(0, 4))))].map((year) => [
               year,
-              remainingLeaveForYear(year, now, periods, group, formProfile?.manualAdjustments),
+              remainingLeaveForYear(year, now, periods, group, formProfile?.manualAdjustments, formProfile?.cetAccount),
             ]),
           )}
           onClose={() => setWishConversionDates(null)}
