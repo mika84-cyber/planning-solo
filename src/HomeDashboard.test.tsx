@@ -152,8 +152,9 @@ describe("HomeDashboard", () => {
   it("conserve le groupe dans Aujourd’hui quand une demi-journée reste travaillée", () => {
     const html = renderToStaticMarkup(<HomeDashboard
       {...baseProps}
-      today={{ ...baseProps.today, status: "1/2 journée posée l’après-midi", todayGroupLabel: "Avec le groupe 3" }}
+      today={{ ...baseProps.today, status: "1/2 journée après-midi", todayGroupLabel: "Avec le groupe 3" }}
     />);
+    expect(html).toContain('1/2 journée<span class="today-status-moment">après-midi</span>');
     expect(html).toContain("Avec le groupe 3");
   });
 

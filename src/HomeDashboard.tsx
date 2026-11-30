@@ -203,8 +203,10 @@ export function HomeDashboard({
   const chevron = (
     <svg className="today-block-go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
   );
-  const leafMonth = now.toLocaleDateString("fr-FR", { month: "short" }).replace(".", "").toUpperCase();
-  const leafWeekday = now.toLocaleDateString("fr-FR", { weekday: "short" }).replace(".", "").toUpperCase();
+  const shortTodayDate = `${now.toLocaleDateString("fr-FR", { weekday: "short" }).replace(/\.$/, "").replace(/^./, (c) => c.toUpperCase())} ${now.getDate()} ${now.toLocaleDateString("fr-FR", { month: "short" })}`;
+  const halfStatusMatch = /^(1\/2 journée)\s+(matin|après-midi)$/.exec(today.status);
+  const statusHeadline = halfStatusMatch ? halfStatusMatch[1] : today.status;
+  const statusMoment = halfStatusMatch ? halfStatusMatch[2] : "";
 
   return (
     <>
@@ -296,20 +298,23 @@ export function HomeDashboard({
 
       <section className="today-overview" aria-labelledby="today-title">
         <div className={`today-overview-heading today-status tone-${today.tone}`}>
-          <span className="today-leaf" aria-hidden="true">
-            <em>{leafMonth}</em>
-            <b>{now.getDate()}</b>
-            <i>{leafWeekday}</i>
-          </span>
-          <div className="today-status-copy">
+          <span className="today-watermark" aria-hidden="true">{now.getDate()}</span>
+          <div className="today-date-head">
             <h2 id="today-title" className="today-heading-date">
               Aujourd’hui
               <span className="home-setup-hidden"> — {longDate(now)}</span>
             </h2>
+            <span className="today-date-short" aria-hidden="true">{shortTodayDate}</span>
+          </div>
+          <div className="today-status-copy">
             <div className="today-status-line">
-              <strong className={today.status.length > 14 ? "is-long" : undefined}>{today.status}</strong>
+              <strong className={statusHeadline.length > 10 ? "is-long" : undefined}>
+                {statusHeadline}
+                {statusMoment ? <span className="today-status-moment">{statusMoment}</span> : null}
+              </strong>
               {today.todayGroupLabel ? <small>{today.todayGroupLabel}</small> : null}
             </div>
+            <span className="today-status-rule" aria-hidden="true" />
           </div>
           <ChoicePicker<number>
             value={hasConfiguredGroup ? group : ""}
