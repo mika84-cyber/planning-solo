@@ -228,11 +228,11 @@ Cette carte sert à trouver le bon fichier sans relire toute l'application.
   Un champ de recherche qui contient du texte n'a plus de loupe : la croix du
   navigateur prend sa place. `BalanceDetailDialog` dit « Jours passés / à
   venir » pour un suivi (maladie, grève…), « Congés » pour un solde.
-- La pose de congé passe par une fenêtre dédiée (`src/LeaveRequestWindow.tsx`,
-  chargée à la demande depuis `PlanningWorkspace`, `leaveRequestWindow.css`)
-  qui réunit le choix du type/durée, le calendrier harmonisé, le résumé et la
-  validation ; la grève et l'annulation sélective du mois s'appuient sur
-  `RequestSelectionPanel`. `MecenatSignupList.tsx` intègre aussi un mini-calendrier.
+- La pose de congé, de grève ou d’annulation passe par la fenêtre dédiée
+  (`src/LeaveRequestWindow.tsx`, chargée à la demande depuis
+  `PlanningWorkspace`, `leaveRequestWindow.css`) qui réunit le choix du
+  type/durée, le calendrier harmonisé, le résumé et la validation.
+  `MecenatSignupList.tsx` intègre aussi un mini-calendrier.
 - La fenêtre du mécénat est étiquetée « Heures et mécénats », plus « Ma
   paie » : elle s'ouvre depuis Congés. Deux boutons de déclaration posés dans
   Ma paie › Primes et jours fériés le 12 novembre 2026 ont été retirés le même
@@ -803,8 +803,7 @@ Cette carte sert à trouver le bon fichier sans relire toute l'application.
   `src/useRequestTypeSelection.ts` (type choisi au départ d’une demande ;
   les congés annuels en journée entière, le matin ou l’après-midi, aux heures
   saisies sous la durée — `leaveMoment`, `leaveHours`, `selectLeaveMoment`,
-  `selectLeaveHours`, `durationLeaveDay`, sélecteur « Durée du congé » de
-  `RequestSelectionPanel` ; RTT et fractionnement ne se posent qu’en journée
+  `selectLeaveHours`, `durationLeaveDay` ; RTT et fractionnement ne se posent qu’en journée
   entière, et une demi-journée est toujours prise sur les congés annuels :
   plus de choix « Prise sur » dans les fenêtres). La durée se choisit aussi
   d’un toucher sous la ligne CA de « Que voulez-vous poser ? »
@@ -815,12 +814,8 @@ Cette carte sert à trouver le bon fichier sans relire toute l'application.
   proposées aux habituelles ; `onChoose(kind, type, moment, hours)` →
   `beginRequest(…, moment, hours)`, qui pose la date de départ). La durée
   vaut pour les dates touchées ensuite — une journée entière et une
-  demi-journée se posent dans la même demande — et le même sélecteur
-  (`LeaveDurationControl`) se retrouve au-dessus du planning pendant la
-  demande (`planning-request-duration`), sous le congé des dates qu’on va
-  toucher (`LeaveTypeTabs` : CA, RTT, fractionnement, et le type choisi s’il
-  est autre, avec le nombre de dates de chacun ; le même composant sert aux
-  « Choix courants » du panneau). Le type ne vaut que pour les dates touchées
+  demi-journée se posent dans la même demande — et le choix de durée se
+  retrouve dans `LeaveRequestWindow` au-dessus du calendrier de pose. Le type ne vaut que pour les dates touchées
   ensuite : la date de départ ne le suit que tant qu’elle est seule
   (`seedAlone`) ; matin et après-midi gardent chacun
   leurs heures (`LeaveHoursByMoment`, `leaveHoursFor`), et les heures

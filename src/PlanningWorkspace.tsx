@@ -4,6 +4,7 @@ import { CalendarCleanupPanel, CalendarCleanupTrigger } from "./CalendarCleanup"
 import { PlanningCommandCenter } from "./PlanningCommandCenter";
 import { MonthCalendar } from "./PlanningView";
 import { MonthNavigation } from "./MonthNavigation";
+import { SchoolVacationMonthSummary } from "./SchoolVacationUi";
 import { dateKey, fromKey, getDayInfo, localDate, type SchoolVacation } from "./planningLogic";
 import type { useAnnualPdfExport } from "./useAnnualPdfExport";
 import type { useAppShellUiState } from "./useAppShellUiState";
@@ -32,9 +33,6 @@ const RecoveryDatePickingPanel = lazy(() =>
 );
 const LeaveRequestWindow = lazy(() =>
   deferred().then(({ LeaveRequestWindow: Component }) => ({ default: Component })),
-);
-const SchoolVacationMonthSummary = lazy(() =>
-  deferred().then(({ SchoolVacationMonthSummary: Component }) => ({ default: Component })),
 );
 
 type Props = {
@@ -334,9 +332,7 @@ export function PlanningWorkspace({
       </div>
 
       {showSchoolVacations ? (
-        <Suspense fallback={null}>
-          <SchoolVacationMonthSummary zone={schoolZone} vacations={monthSchoolVacations} />
-        </Suspense>
+        <SchoolVacationMonthSummary zone={schoolZone} vacations={monthSchoolVacations} />
       ) : null}
 
       <section

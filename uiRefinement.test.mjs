@@ -26,7 +26,7 @@ const payslipCheckSection = readFileSync(new URL("./src/PayslipCheckSection.tsx"
 const appDialogLayer = readFileSync(new URL("./src/AppDialogLayer.tsx", import.meta.url), "utf8");
 const dayDetailDialog = readFileSync(new URL("./src/DayDetailDialog.tsx", import.meta.url), "utf8");
 const balanceDetailDialog = readFileSync(new URL("./src/BalanceDetailDialog.tsx", import.meta.url), "utf8");
-const requestSelectionPanel = readFileSync(new URL("./src/RequestSelectionPanel.tsx", import.meta.url), "utf8");
+const leaveRequestWindow = readFileSync(new URL("./src/LeaveRequestWindow.tsx", import.meta.url), "utf8");
 const planningRequestPanels = readFileSync(new URL("./src/PlanningRequestPanels.tsx", import.meta.url), "utf8");
 const annualPdfActions = readFileSync(new URL("./src/AnnualPdfActions.tsx", import.meta.url), "utf8");
 const payContent = readFileSync(new URL("./src/payContent.tsx", import.meta.url), "utf8");
@@ -62,7 +62,7 @@ const extractedHooks = [
 ]
   .map((name) => readFileSync(new URL(`./src/${name}.ts`, import.meta.url), "utf8"))
   .join("\n");
-const app = [appRoot, extractedHooks, appShellChrome, homeSectionScreen, leaveSectionScreen, paySectionScreen, documentsSectionScreen, planningWorkspace, planningDialogLayer, appNavigation, homeDashboard, payPage, payDashboard, payAllowancesSection, pdfDownloadPage, leaveManagementPage, planningCommandCenter, schoolVacationUi, planningDayCell, usefulResourcesHub, payslipCheckSection, appDialogLayer, dayDetailDialog, balanceDetailDialog, requestSelectionPanel, planningRequestPanels, annualPdfActions, payContent, payAllowances, leaveStats, todayOverview, upcomingNoteList, profileAdjustmentActions, grandPalaisProgramData, workTimeActions, payActions, authenticationActions, accountDataActions, planningEntryActions].join("\n");
+const app = [appRoot, extractedHooks, appShellChrome, homeSectionScreen, leaveSectionScreen, paySectionScreen, documentsSectionScreen, planningWorkspace, planningDialogLayer, appNavigation, homeDashboard, payPage, payDashboard, payAllowancesSection, pdfDownloadPage, leaveManagementPage, planningCommandCenter, schoolVacationUi, planningDayCell, usefulResourcesHub, payslipCheckSection, appDialogLayer, dayDetailDialog, balanceDetailDialog, leaveRequestWindow, planningRequestPanels, annualPdfActions, payContent, payAllowances, leaveStats, todayOverview, upcomingNoteList, profileAdjustmentActions, grandPalaisProgramData, workTimeActions, payActions, authenticationActions, accountDataActions, planningEntryActions].join("\n");
 const stylesheetEntry = readFileSync(new URL("./src/styles.css", import.meta.url), "utf8");
 // Les feuilles lues en règles et déclarations (test-lib/cssRules.mjs) : un
 // contrôle porte sur un sélecteur ou une déclaration, jamais sur le texte des
@@ -501,12 +501,9 @@ describe("finitions d’interface", () => {
     expect(planningLogic).toContain('"recovery_hours",');
     expect(planningLogic).toContain('"recovery_holiday",');
     expect(planningLogic).toContain('"recovery_training",');
-    expect(app).toContain("Enregistrer et préparer le formulaire");
-    expect(app).toContain("Enregistrer sans formulaire");
-    expect(app).toContain("Annuler la demande");
-    expect(app).toContain("Le formulaire est préparé, mais jamais envoyé automatiquement");
-    expect(app).toContain("Étape 2 sur 3 · Choisissez les dates");
-    expect(app).toContain("Autres types de congé");
+    expect(leaveRequestWindow).toContain("Avec formulaire PDF");
+    expect(leaveRequestWindow).toContain("Planning seul");
+    expect(leaveRequestWindow).toContain("Mode d’enregistrement");
     expect(app).toContain('<div className="day-action-grid">');
     expect(app).toContain('className="day-note-tile"');
     expect(app).not.toContain('role="tablist" aria-label="Contenu de la journée"');
@@ -601,7 +598,7 @@ describe("finitions d’interface", () => {
   });
 
   it("affiche un résumé des dates avant la validation", () => {
-    expect(app).toContain("<RequestValidationSummary");
+    expect(leaveRequestWindow).toContain('from "./RequestValidationSummary"');
     // Son titre et « Effet de la validation » : vérifiés par le rendu dans
     // RequestValidationSummary.test.tsx.
   });

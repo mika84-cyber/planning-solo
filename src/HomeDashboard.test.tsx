@@ -154,7 +154,7 @@ describe("HomeDashboard", () => {
       {...baseProps}
       today={{ ...baseProps.today, status: "1/2 journée après-midi", todayGroupLabel: "Avec le groupe 3" }}
     />);
-    expect(html).toContain('1/2 journée<span class="today-status-moment">après-midi</span>');
+    expect(html).toContain('1/2 journée <span class="today-status-moment">après-midi</span>');
     expect(html).toContain("Avec le groupe 3");
   });
 

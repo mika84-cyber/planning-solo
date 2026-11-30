@@ -30,7 +30,6 @@ export {
   RequestChooserDialog,
   WishConversionDialog,
 } from "./PlanningRequestPanels";
-export { SchoolVacationMonthSummary, SchoolVacationSettings } from "./SchoolVacationUi";
 export { WorkExchangeDialog } from "./WorkExchangeDialog";
 export {
   MecenatDialog,

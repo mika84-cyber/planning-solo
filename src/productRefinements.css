@@ -28,11 +28,12 @@
 :is(.home-notes-toggle > b, .note-month > summary i, .request-archive-caret, .pay-profile-summary > i, .payslip-anomaly-details summary i, .colleague-group-card > summary > i)::before { display: inline-block; width: 7px; height: 7px; margin: -4px 2px 0; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); content: ""; }
 /* Petites cibles : leur zone de toucher monte à 36 px environ, par un
    pseudo-élément invisible, sans rien changer à l'œil (11 novembre 2026). */
-:is(.home-setup-skip, .pay-field-link, .expo-card-links a, .colleague-row-open, .pay-year-table th button, .school-vacation-switch, .allowance-note > .text-button, .expo-audioguide-body > a, .colleague-board-mode button, .header-help-button) { position: relative; }
+:is(.home-setup-skip, .pay-field-link, .expo-card-links a, .colleague-row-open, .pay-year-table th button, .school-vacation-switch, .allowance-note > .text-button, .expo-audioguide-body > a, .colleague-board-mode button, .header-help-button, .contact-copy-btn) { position: relative; }
 :is(.home-setup-skip, .pay-field-link, .expo-card-links a, .colleague-row-open, .pay-year-table th button, .school-vacation-switch, .allowance-note > .text-button, .expo-audioguide-body > a, .colleague-board-mode button, .header-help-button)::after { position: absolute; inset: -9px 0; content: ""; }
 /* Déjà hautes de 28 à 30 px : 4 px de plus suffisent. Même poids que la règle
    du dessus, donc c'est l'ordre qui tranche. */
 :is(.school-vacation-switch, .allowance-note > .text-button, .expo-audioguide-body > a, .colleague-board-mode button, .header-help-button)::after { inset: -4px 0; }
+.contact-copy-btn::after { position: absolute; inset: 0 -2px; content: ""; }
 /* Du texte saisi : la croix d'effacement du navigateur prend la place de la
    loupe. Décalée à 38 px, la loupe se retrouvait sous la croix. */
 .app-shell input[type="search"]:not(:placeholder-shown){padding-right:12px;background-image:none}

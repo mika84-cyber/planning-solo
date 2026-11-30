@@ -1,10 +1,7 @@
 import type { WishMoment } from "./appModel";
-import { lazy, Suspense, type Dispatch, type SetStateAction } from "react";
+import type { Dispatch, SetStateAction } from "react";
 import { CalendarCleanupPanel } from "./CalendarCleanup";
-
-const SchoolVacationSettings = lazy(() =>
-  import("./deferredScreens").then(({ SchoolVacationSettings: Component }) => ({ default: Component })),
-);
+import { SchoolVacationSettings } from "./SchoolVacationUi";
 import { dayCountLabel } from "./appModel";
 import {
   type SchoolZone,
@@ -148,14 +145,12 @@ export function PlanningCommandCenter({
           </section>
         {/* Réglage d'affichage du planning : il vit ici faute d'une rubrique
             de réglages où le loger. */}
-        <Suspense fallback={null}>
-          <SchoolVacationSettings
-            visible={showSchoolVacations}
-            zone={schoolZone}
-            onVisibleChange={onShowSchoolVacationsChange}
-            onZoneChange={onSchoolZoneChange}
-          />
-        </Suspense>
+        <SchoolVacationSettings
+          visible={showSchoolVacations}
+          zone={schoolZone}
+          onVisibleChange={onShowSchoolVacationsChange}
+          onZoneChange={onSchoolZoneChange}
+        />
     </>
   );
   return (

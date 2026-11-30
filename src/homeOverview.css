@@ -2,7 +2,7 @@
    gauche ancre la journée sur un fond profond à sa couleur, et la colonne droite
    empile les repères clés séparés par de fins filets, sans sous-boîtes. */
 .today-status { --block-ink: #1d6b45; --block-soft: #e3f3e9; --split-bg: linear-gradient(160deg, #1e5f49 0%, #154635 100%); --split-fg: #f3fbf7; --split-pill-bg: rgba(255, 255, 255, 0.14); --split-pill-bd: rgba(255, 255, 255, 0.28); }
-.today-status.tone-off { --block-ink: #5b5044; --block-soft: #eee7de; --split-bg: linear-gradient(160deg, #627282 0%, #4e5d6d 100%); --split-fg: #f5f8fb; }
+.today-status.tone-off { --block-ink: #5b5044; --block-soft: #eee7de; --split-bg: linear-gradient(160deg, #536373 0%, #425160 100%); --split-fg: #f5f8fb; }
 .today-status.tone-training { --block-ink: #7a5e08; --block-soft: #f8efcb; --split-bg: linear-gradient(160deg, #7d5d12 0%, #5e4409 100%); --split-fg: #fdfaf2; }
 .today-status.tone-exchange { --block-ink: #1f6f7b; --block-soft: #dff4f6; --split-bg: linear-gradient(160deg, #1d606b 0%, #144750 100%); --split-fg: #f1fbfc; }
 .today-status.tone-leave-annual { --block-ink: #215f8f; --split-bg: linear-gradient(160deg, #215f8f 0%, #17466b 100%); --split-fg: #f2f8fd; }
@@ -13,7 +13,7 @@
 .today-status.tone-leave-childcare { --block-ink: #3c598c; --split-bg: linear-gradient(160deg, #3c598c 0%, #2b426b 100%); --split-fg: #f3f7fd; }
 .today-status.tone-leave-exceptional { --block-ink: #4b5485; --split-bg: linear-gradient(160deg, #4b5485 0%, #373e66 100%); --split-fg: #f4f5fc; }
 .today-status.tone-leave-strike { --block-ink: #a62b2b; --split-bg: linear-gradient(160deg, #a62b2b 0%, #7d1e1e 100%); --split-fg: #fff4f4; }
-.today-status.tone-leave-other { --block-ink: #8a6a18; --split-bg: linear-gradient(160deg, #8a6a18 0%, #694f0f 100%); --split-fg: #fdfaf0; }
+.today-status.tone-leave-other { --block-ink: #8a6a18; --split-bg: linear-gradient(160deg, #7c5e12 0%, #5e460b 100%); --split-fg: #fdfaf0; }
 
 :root body .app-shell.app-shell .today-overview.today-overview {
   display: grid;
@@ -61,7 +61,7 @@
   font-size: 94px;
   font-weight: 700;
   line-height: .88;
-  opacity: .14;
+  opacity: .08;
   transform: rotate(-22deg);
   pointer-events: none;
   user-select: none;
@@ -255,6 +255,7 @@
   :root body .app-shell.app-shell .today-overview.today-overview > .today-overview-heading.today-status { padding: 14px 6px 12px; }
   .today-metric, .today-reminder { padding: 9px; column-gap: 5px; }
   .today-reminder > .today-block-note, .today-reminder > strong { font-size: 11.5px; }
+  .today-next-holiday > .today-block-note { white-space: normal; overflow: visible; text-overflow: clip; }
   .app-shell .today-overview-heading .soft-detail-button.group-heading-action { gap: 2px; padding: 0 7px; font-size: 0.6rem; }
 }
 .choice-picker-menu-portal.group-heading-picker { gap: 4px; min-width: 126px; padding: 6px; }

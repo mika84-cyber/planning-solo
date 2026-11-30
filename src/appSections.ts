@@ -1,4 +1,5 @@
-import { lazy } from "react";
+import { createElement, lazy, type ComponentType } from "react";
+import type { PayslipCheckSectionProps } from "./PayslipCheckSection";
 
 // Les écrans secondaires préparés au repos partagent un morceau commun
 // (src/deferredScreens.ts) pour mieux se compresser ensemble sans peser sur le
@@ -44,17 +45,27 @@ export const PayEstimateDetails = lazy(() =>
   deferredScreens().then(({ PayEstimateDetails: Component }) => ({ default: Component })),
 );
 // Le contrôle du bulletin ne s'affiche que dans Ma paie : il se charge avec
-// elle, hors du démarrage, et il est prêt dès que la page s'ouvre.
-const payslipCheckModule = () => import("./PayslipCheckSection");
-export const PayPage = lazy(() => {
-  // Le contrôle du bulletin est préchargé avec la page, mais ne la retarde
-  // pas : il a sa propre attente, à l'endroit où il s'affiche.
-  void payslipCheckModule();
-  return deferredScreens().then(({ PayPage: Component }) => ({ default: Component }));
+// elle, hors du démarrage, et son champ fichier est déjà monté dès que la page
+// s'affiche (évite qu'un clic immédiat sur « Ajouter mon bulletin » le manque).
+let LoadedPayslipCheckSection: ComponentType<PayslipCheckSectionProps> | null = null;
+const payslipCheckModule = () =>
+  import("./PayslipCheckSection").then((module) => {
+    LoadedPayslipCheckSection = module.PayslipCheckSection;
+    return module;
+  });
+export const PayPage = lazy(async () => {
+  const page = deferredScreens().then(({ PayPage: Component }) => ({ default: Component }));
+  await payslipCheckModule().catch(() => {});
+  return page;
 });
-export const PayslipCheckSection = lazy(() =>
+const LazyPayslipCheckSection = lazy(() =>
   payslipCheckModule().then(({ PayslipCheckSection: Component }) => ({ default: Component })),
 );
+export function PayslipCheckSection(props: PayslipCheckSectionProps) {
+  return LoadedPayslipCheckSection
+    ? createElement(LoadedPayslipCheckSection, props)
+    : createElement(LazyPayslipCheckSection, props);
+}
 export const PdfDownloadPage = lazy(() =>
   deferredScreens().then(({ PdfDownloadPage: Component }) => ({ default: Component })),
 );

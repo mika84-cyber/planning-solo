@@ -8,6 +8,17 @@
 
 /* Accueil, paie et PDF : composition mobile plus directe. */
 @media (max-width: 720px) {
+  .today-overview {
+    margin: 10px 0 0;
+    border-radius: 18px;
+  }
+
+  .today-overview-heading > div {
+    display: grid;
+    align-content: center;
+    min-width: 0;
+  }
+
   .important-alert {
     grid-template-columns: 25px minmax(0, 1fr);
     gap: 8px;
@@ -16,6 +27,10 @@
   }
 
   .important-alert small { display: none; }
+
+  .home-notes-section {
+    margin: 10px auto 0;
+  }
 }
 
 /* Une absence de valeur reste discrète : affichée comme un montant, en très

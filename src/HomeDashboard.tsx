@@ -310,7 +310,7 @@ export function HomeDashboard({
             <div className="today-status-line">
               <strong className={statusHeadline.length > 10 ? "is-long" : undefined}>
                 {statusHeadline}
-                {statusMoment ? <span className="today-status-moment">{statusMoment}</span> : null}
+                {statusMoment ? <> <span className="today-status-moment">{statusMoment}</span></> : null}
               </strong>
               {today.todayGroupLabel ? <small>{today.todayGroupLabel}</small> : null}
             </div>
