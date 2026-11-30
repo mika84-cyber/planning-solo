@@ -55,7 +55,7 @@ type Props = {
   actions: Pick<ReturnType<typeof usePlanningInteractionActions>, "openDay" | "beginQuickNote">
     & Pick<ReturnType<typeof usePlanningEntryActions>, "deleteMultiplePlanningDates">
     & Pick<ReturnType<typeof usePartnerNoteActions>, "deleteAgnesNote">
-    & { setView: (date: Date) => void };
+    & { setView: (date: Date) => void; changeGroup: (group: number) => void };
 };
 
 /**
@@ -159,7 +159,7 @@ export function HomeSectionScreen({
               onDeleteAgnesNote={(date) => void actions.deleteAgnesNote(date)}
             />
           )}
-          onChooseGroup={() => setGroupChooserOpen(true)}
+          onChooseGroup={actions.changeGroup}
           onOpenNextWork={(date) => {
             // Le prochain jour travaillé s'ouvre directement sur sa fiche,
             // dans son mois : changer seulement de mois ne montrait rien quand

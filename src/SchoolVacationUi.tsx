@@ -1,4 +1,3 @@
-import { useState } from "react";
 import type { SchoolVacation, SchoolZone } from "./planningLogic";
 import { SCHOOL_ZONE_OPTIONS, dateKey, fromKey, schoolVacationsForZone } from "./planningLogic";
 import schoolVacationStyles from "./schoolVacations.css?inline";
@@ -24,49 +23,39 @@ export function SchoolVacationSettings({
   /** Le jour de référence de la prochaine période ; les tests le fixent. */
   today?: Date;
 }) {
-  /* Un réglage rare, sur une seule ligne : le nom et la zone à gauche (un
-     appui déroule les zones), l'interrupteur à droite ; dessous, la période
-     en cours ou la prochaine de la zone (depuis le 9 novembre 2026). */
-  const [zonesOpen, setZonesOpen] = useState(false);
-  const zoneLabel = SCHOOL_ZONE_OPTIONS.find((option) => option.value === zone)?.label ?? "";
+  /* Ligne épurée sans encadré : titre et prochaine période à gauche,
+     sélecteur direct A / B / C et interrupteur à droite. */
   const next = nextSchoolVacation(zone, today);
   return (
     <section id="school-vacation-settings" className="school-vacation-settings" aria-label="Vacances scolaires">
       <div className="school-vacation-row">
-        <button
-          className="school-vacation-zone"
-          type="button"
-          aria-expanded={zonesOpen}
-          aria-label={`Vacances scolaires, ${zoneLabel} : choisir la zone`}
-          onClick={() => setZonesOpen((open) => !open)}
-        >
+        <div className="school-vacation-copy">
           <strong>Vacances scolaires</strong>
-          <small>{zoneLabel}</small>
-        </button>
-        <button
-          className={`school-vacation-switch${visible ? " active" : ""}`}
-          type="button"
-          role="switch"
-          aria-checked={visible}
-          aria-label="Vacances scolaires affichées dans le planning"
-          onClick={() => onVisibleChange(!visible)}
-        >
-          <span aria-hidden="true"><i /></span>
-        </button>
+          {next ? (
+            <small className="school-vacation-next">
+              {next.ongoing ? "En cours" : "Prochaines"} : {vacationShortName(next.name)} · {shortDate(next.from)} – {shortDate(next.to)}
+            </small>
+          ) : null}
+        </div>
+        <div className="school-vacation-controls">
+          <SchoolZonePicker zone={zone} onPick={onZoneChange} />
+          <button
+            className={`school-vacation-switch${visible ? " active" : ""}`}
+            type="button"
+            role="switch"
+            aria-checked={visible}
+            aria-label="Vacances scolaires affichées dans le planning"
+            onClick={() => onVisibleChange(!visible)}
+          >
+            <span aria-hidden="true"><i /></span>
+          </button>
+        </div>
       </div>
-      {next ? (
-        <small className="school-vacation-next">
-          {next.ongoing ? "En cours" : "Prochaines"} : {vacationShortName(next.name)} · {shortDate(next.from)} – {shortDate(next.to)}
-        </small>
-      ) : null}
-      {zonesOpen ? (
-        <SchoolZonePicker zone={zone} onPick={(chosen) => { onZoneChange(chosen); setZonesOpen(false); }} />
-      ) : null}
     </section>
   );
 }
 
-/** Les zones déroulées sous la ligne, la zone affichée enfoncée. */
+/** Sélecteur direct A / B / C, la zone affichée mise en avant. */
 export function SchoolZonePicker({ zone, onPick }: { zone: SchoolZone; onPick: (zone: SchoolZone) => void }) {
   return (
     <div className="school-zone-picker" role="group" aria-label="Zone scolaire affichée">
@@ -75,10 +64,11 @@ export function SchoolZonePicker({ zone, onPick }: { zone: SchoolZone; onPick: (
           type="button"
           key={option.value}
           className={zone === option.value ? "active" : ""}
+          aria-label={option.label}
           aria-pressed={zone === option.value}
           onClick={() => onPick(option.value)}
         >
-          {option.label}
+          {option.value}
         </button>
       ))}
     </div>

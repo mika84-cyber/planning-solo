@@ -60,10 +60,14 @@ describe("HomeDashboard", () => {
   it("place le choix du groupe dans l’en-tête d’Aujourd’hui, sans carte à part", () => {
     const heading = (html: string) => html.slice(html.indexOf('<div class="today-overview-heading'), html.indexOf('<div class="today-blocks">'));
     const chosen = renderToStaticMarkup(<HomeDashboard {...baseProps} hasConfiguredGroup />);
-    expect(heading(chosen)).toContain('<button class="soft-detail-button group-heading-action" type="button" aria-label="Je suis groupe 2. Modifier mon groupe">Je suis groupe 2</button>');
+    expect(heading(chosen)).toContain('class="choice-picker-trigger soft-detail-button group-heading-action"');
+    expect(heading(chosen)).toContain('aria-label="Je suis groupe 2. Modifier mon groupe"');
+    expect(heading(chosen)).toContain('aria-haspopup="listbox"');
+    expect(heading(chosen)).toContain("<span>Je suis groupe 2</span>");
     expect(chosen).not.toContain("today-group-card");
     const unset = renderToStaticMarkup(<HomeDashboard {...baseProps} />);
-    expect(heading(unset)).toContain('aria-label="Choisir mon groupe">Choisir mon groupe</button>');
+    expect(heading(unset)).toContain('aria-label="Choisir mon groupe"');
+    expect(heading(unset)).toContain("<span>Choisir mon groupe</span>");
   });
 
   // Ancien contrôle textuel d'uiRefinement.test.mjs, devenu test de rendu.
@@ -126,7 +130,7 @@ describe("HomeDashboard", () => {
       {...baseProps}
       today={{ ...baseProps.today, nextWorkHalfLeaveLabel: "1/2 journée posée le matin" }}
     />);
-    expect(html).toContain('Ven 04/09<span class="today-value-detail">1/2 journée posée le matin</span>');
+    expect(html).toContain('<strong class="is-date">Ven 04/09</strong><small class="today-block-note">1/2 journée posée le matin</small>');
   });
 
   it("précise le poste du prochain jour travaillé", () => {
@@ -134,7 +138,7 @@ describe("HomeDashboard", () => {
       {...baseProps}
       today={{ ...baseProps.today, nextWorkPostLabel: "Accueil", nextWorkHalfLeaveLabel: "1/2 journée posée le matin" }}
     />);
-    expect(html).toContain('Ven 04/09<span class="today-value-detail">Accueil · 1/2 journée posée le matin</span>');
+    expect(html).toContain('<strong class="is-date">Ven 04/09</strong><small class="today-block-note">Accueil · 1/2 journée posée le matin</small>');
   });
 
   it("précise une demi-journée posée l’après-midi", () => {
@@ -142,7 +146,7 @@ describe("HomeDashboard", () => {
       {...baseProps}
       today={{ ...baseProps.today, nextWork: new Date(2026, 8, 6, 12), nextWorkHalfLeaveLabel: "1/2 journée posée l’après-midi" }}
     />);
-    expect(html).toContain('Dim 06/09<span class="today-value-detail">1/2 journée posée l’après-midi</span>');
+    expect(html).toContain('<strong class="is-date">Dim 06/09</strong><small class="today-block-note">1/2 journée posée l’après-midi</small>');
   });
 
   it("conserve le groupe dans Aujourd’hui quand une demi-journée reste travaillée", () => {

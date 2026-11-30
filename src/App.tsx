@@ -1022,7 +1022,7 @@ export default function Home() {
           onSetupChange={setSetupOpen}
           shell={appShellUi}
           pay={payUi}
-          actions={{ setView, openDay, beginQuickNote, deleteMultiplePlanningDates, deleteAgnesNote }}
+          actions={{ setView, openDay, beginQuickNote, deleteMultiplePlanningDates, deleteAgnesNote, changeGroup }}
         />
       ) : null}
 

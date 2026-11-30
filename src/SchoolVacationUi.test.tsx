@@ -3,15 +3,15 @@ import { describe, expect, it, vi } from "vitest";
 import { SchoolVacationMonthSummary, SchoolVacationSettings, SchoolZonePicker, nextSchoolVacation, vacationShortName } from "./SchoolVacationUi";
 
 describe("vacances scolaires dans le planning mensuel", () => {
-  it("déroule les trois zones, la zone affichée enfoncée", () => {
+  it("affiche les trois zones directement, la zone active mise en avant", () => {
     const html = renderToStaticMarkup(<SchoolZonePicker zone="B" onPick={vi.fn()} />);
     expect(html).toContain('<div class="school-zone-picker" role="group" aria-label="Zone scolaire affichée">');
-    expect(html).toContain('<button type="button" class="" aria-pressed="false">Zone A</button>');
-    expect(html).toContain('<button type="button" class="active" aria-pressed="true">Zone B</button>');
-    expect(html).toContain('<button type="button" class="" aria-pressed="false">Zone C</button>');
+    expect(html).toContain('<button type="button" class="" aria-label="Zone A" aria-pressed="false">A</button>');
+    expect(html).toContain('<button type="button" class="active" aria-label="Zone B" aria-pressed="true">B</button>');
+    expect(html).toContain('<button type="button" class="" aria-label="Zone C" aria-pressed="false">C</button>');
   });
 
-  it("propose une activation facultative et le choix de la zone", () => {
+  it("propose une activation facultative et le choix direct de la zone", () => {
     const html = renderToStaticMarkup(
       <SchoolVacationSettings
         visible
@@ -21,11 +21,9 @@ describe("vacances scolaires dans le planning mensuel", () => {
       />,
     );
     expect(html).toContain("Vacances scolaires");
-    // Une ligne : la zone choisie à côté du nom, les autres zones repliées.
-    expect(html).toContain("Zone C");
-    expect(html).not.toContain("Zone A");
+    expect(html).toContain('aria-label="Zone C" aria-pressed="true"');
+    expect(html).toContain('aria-label="Zone A" aria-pressed="false"');
     expect(html).toContain('aria-checked="true"');
-    expect(html).toContain('aria-label="Vacances scolaires, Zone C : choisir la zone"');
   });
 
   it("annonce sous la ligne la prochaine période de la zone, ou celle en cours", () => {

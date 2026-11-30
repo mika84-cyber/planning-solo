@@ -427,7 +427,7 @@ test("le coup d’œil donne le prochain férié travaillé, même l’année su
   await prepareDemo(page);
   const holiday = page.locator(".today-next-holiday");
   await expect(holiday).toContainText("Prochain férié travaillé");
-  await expect(holiday).toContainText("Dim 16/05/2027");
+  await expect(holiday).toContainText("le 16/05/27");
   await expect(holiday).toContainText("Dimanche de Pentecôte");
   await holiday.click();
   await expect(page.getByRole("dialog")).toContainText("16 mai 2027");
@@ -4223,11 +4223,9 @@ test("les vacances scolaires restent facultatives et respectent la zone choisie"
   await prepareDemo(page);
   const vacationSwitch = page.getByRole("switch", { name: /Vacances scolaires/ });
   await expect(vacationSwitch).toHaveAttribute("aria-checked", "true");
-  // Une seule ligne : la zone se déroule d'un appui sur « Vacances scolaires · Zone C ».
-  await page.getByRole("button", { name: /Vacances scolaires, Zone C/ }).click();
+  // Sélecteur direct A / B / C sur la ligne : la zone C est active en un appui.
   await expect(page.getByRole("button", { name: "Zone C", exact: true })).toHaveAttribute("aria-pressed", "true");
-  await page.getByRole("button", { name: "Zone C", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Zone A", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Zone A", exact: true })).toHaveAttribute("aria-pressed", "false");
   // Le réglage suit le compteur des jours travaillés dans la carte.
   const [counterBox, settingsBox] = await Promise.all([
     page.locator(".planning-command-section .worked-days").boundingBox(),
@@ -4257,10 +4255,10 @@ test("les vacances scolaires restent facultatives et respectent la zone choisie"
   // La fermeture laisse voir, à gauche, la barre violette des vacances.
   expect(closedMarkerBox!.x).toBeGreaterThan(closedDayBox!.x + 4);
   expect(await closedVacationDay.evaluate((cell) => getComputedStyle(cell, "::before").left)).toBe("0px");
-  // Changer de zone : un appui sur « Vacances scolaires · Zone C » déroule les zones.
-  await page.getByRole("button", { name: /Vacances scolaires, Zone C/ }).click();
+  // Changer de zone directement en un appui sur « A ».
   await page.getByRole("button", { name: "Zone A", exact: true }).click();
-  await expect(page.getByRole("button", { name: /Vacances scolaires, Zone A/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Zone A", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: "Zone C", exact: true })).toHaveAttribute("aria-pressed", "false");
   await vacationSwitch.click();
   await expect(page.locator(".school-vacation-month-summary")).toHaveCount(0);
   await expect(page.locator(".month-card .school-vacation-day")).toHaveCount(0);
@@ -7583,9 +7581,10 @@ test("le groupe, les notes, les sauvegardes et le retour du formulaire restent a
   await prepareDemo(page);
 
   await page.locator(".today-overview-heading .group-heading-action").click();
-  const groups = page.getByRole("dialog", { name: "Choisir mon groupe" });
-  await expect(groups.locator(".group-choice-grid > button")).toHaveCount(3);
-  await groups.locator(".group-choice-grid > button").first().click();
+  await expect(page.getByRole("dialog", { name: "Choisir mon groupe" })).toHaveCount(0);
+  const groups = page.getByRole("listbox", { name: /Modifier mon groupe|Choisir mon groupe/ });
+  await expect(groups.getByRole("option")).toHaveCount(3);
+  await groups.getByRole("option", { name: "Groupe 1" }).click();
   await expect(groups).toHaveCount(0);
   await expect(page.locator(".today-overview-heading .group-heading-action")).toHaveText("Je suis groupe 1");
 

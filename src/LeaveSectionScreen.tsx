@@ -120,8 +120,14 @@ export function LeaveSectionScreen({
                 onOpenManualAdjustments={openManualAdjustments}
                 todayKey={dateKey(now)}
                 annualCarry={leaveStats.annualCarry}
+                carriedHolidayRecoveryMinutes={holidayRecoveryEarnings.reduce(
+                  (sum, entry) =>
+                    sum + (entry.date.startsWith(`${absenceYear - 1}-`) ? (recoveryEarningStates.get(entry.id)?.remainingMinutes ?? 0) : 0),
+                  0,
+                )}
                 offSeasonDays={leaveStats.offSeasonDays}
                 onRequestAnnualLeave={() => beginRequest("leave", undefined, "annual")}
+                onRequestRecovery={() => beginRequest("recovery")}
               />
             </Suspense>
           }

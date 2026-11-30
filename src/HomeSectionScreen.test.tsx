@@ -35,7 +35,7 @@ const baseProps: ComponentProps<typeof HomeSectionScreen> = {
     setPayProfileFocusRequested: noop,
     setPayVerificationRequested: noop,
   },
-  actions: { setView: noop, openDay: noop, beginQuickNote: noop, deleteMultiplePlanningDates: noop, deleteAgnesNote: noop },
+  actions: { setView: noop, openDay: noop, beginQuickNote: noop, deleteMultiplePlanningDates: noop, deleteAgnesNote: noop, changeGroup: noop },
 };
 
 /** Le tableau d’accueil est chargé à part : le premier rendu lance son

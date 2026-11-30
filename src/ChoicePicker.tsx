@@ -19,6 +19,8 @@ export function ChoicePicker<T extends ChoiceValue>({
   ariaLabel,
   layout = "grid",
   className = "",
+  triggerClassName = "",
+  triggerLabel,
   placeholder,
   suffix,
   header,
@@ -36,6 +38,9 @@ export function ChoicePicker<T extends ChoiceValue>({
   ariaLabel: string;
   layout?: "grid" | "list";
   className?: string;
+  triggerClassName?: string;
+  /** Libellé affiché sur le bouton quand il diffère du texte court des options. */
+  triggerLabel?: string;
   /** Affiché quand la valeur courante ne correspond à aucune option : elle
    *  reste alors à choisir, sans figurer parmi les propositions. */
   placeholder?: string;
@@ -198,7 +203,7 @@ export function ChoicePicker<T extends ChoiceValue>({
       <button
         ref={triggerRef}
         type="button"
-        className={`choice-picker-trigger${selected ? "" : " empty"}`}
+        className={`choice-picker-trigger${selected ? "" : " empty"}${triggerClassName ? ` ${triggerClassName}` : ""}`}
         aria-label={ariaLabel}
         aria-expanded={open}
         aria-haspopup={panel ? "dialog" : "listbox"}
@@ -212,7 +217,7 @@ export function ChoicePicker<T extends ChoiceValue>({
           setOpen((current) => !current);
         }}
       >
-        <span>{selected?.label ?? placeholder ?? String(value)}</span>
+        <span>{triggerLabel ?? selected?.label ?? placeholder ?? String(value)}</span>
         {suffix ? <>{" "}{suffix}</> : null}
         <svg viewBox="0 0 20 20" aria-hidden="true">
           <path d="m5 7.5 5 5 5-5" />

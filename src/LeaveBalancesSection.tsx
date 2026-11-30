@@ -71,8 +71,10 @@ type LeaveBalancesSectionProps = {
   annualCarry?: {
     fromPrevious: { year: number; used: number; remaining: number; fractionRemaining?: number; deadline: string } | null;
   };
+  carriedHolidayRecoveryMinutes?: number;
   offSeasonDays?: number;
   onRequestAnnualLeave?: () => void;
+  onRequestRecovery?: () => void;
 };
 
 export function LeaveBalancesSection({
@@ -87,7 +89,9 @@ export function LeaveBalancesSection({
   reminders,
   todayKey,
   annualCarry,
+  carriedHolidayRecoveryMinutes = 0,
   onRequestAnnualLeave,
+  onRequestRecovery,
 }: LeaveBalancesSectionProps) {
   const effectiveReminders =
     reminders ??
@@ -96,6 +100,7 @@ export function LeaveBalancesSection({
           year,
           todayKey,
           annualCarry,
+          holidayRecoveryMinutes: carriedHolidayRecoveryMinutes,
         })
       : []);
   const otherCountedTypes: readonly CountedOnlyType[] = [
@@ -161,12 +166,12 @@ export function LeaveBalancesSection({
                   <strong>{item.title}</strong>
                   <small>{item.detail}</small>
                 </div>
-                {item.actionLabel && onRequestAnnualLeave ? (
+                {item.actionLabel && (item.actionKind === "recovery" ? onRequestRecovery || onRequestAnnualLeave : onRequestAnnualLeave) ? (
                   <button
                     type="button"
                     className="leave-reminder-action"
-                    aria-label="Poser des CA"
-                    onClick={onRequestAnnualLeave}
+                    aria-label={item.actionKind === "recovery" ? "Poser une récupération" : "Poser des CA"}
+                    onClick={item.actionKind === "recovery" ? (onRequestRecovery || onRequestAnnualLeave) : onRequestAnnualLeave}
                   >
                     {item.actionLabel}
                   </button>

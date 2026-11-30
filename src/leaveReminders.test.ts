@@ -7,6 +7,7 @@ describe("computeLeaveProactiveReminders", () => {
       year: 2027,
       todayKey: "2027-03-10",
       annualCarry: { fromPrevious: { year: 2026, used: 1, remaining: 3, fractionRemaining: 2, deadline: "2027-04-30" } },
+      holidayRecoveryMinutes: 495,
     });
     expect(warn).toHaveLength(1);
     expect(warn[0]).toMatchObject({
@@ -15,18 +16,23 @@ describe("computeLeaveProactiveReminders", () => {
       badge: "30",
       badgeUnit: "avr",
       kicker: "Report 2026",
-      title: "3 CA, 2 fractionnements",
+      title: "3 CA, 2 fractionnements, 8 h 15 férié",
       detail: "À poser avant le 30 avril",
       actionLabel: "Poser",
+      actionKind: "leave",
     });
 
-    const urgent = computeLeaveProactiveReminders({
+    const recoveryOnly = computeLeaveProactiveReminders({
       year: 2027,
       todayKey: "2027-04-20",
-      annualCarry: { fromPrevious: { year: 2026, used: 0, remaining: 1, fractionRemaining: 0, deadline: "2027-04-30" } },
+      annualCarry: { fromPrevious: { year: 2026, used: 0, remaining: 0, fractionRemaining: 0, deadline: "2027-04-30" } },
+      holidayRecoveryMinutes: 495,
     });
-    expect(urgent[0].tone).toBe("urgent");
-    expect(urgent[0].title).toBe("1 CA");
+    expect(recoveryOnly[0]).toMatchObject({
+      tone: "urgent",
+      title: "8 h 15 férié",
+      actionKind: "recovery",
+    });
   });
 
   it("se tait après le 30 avril, sans report ou en 2026", () => {

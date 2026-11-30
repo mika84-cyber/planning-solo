@@ -1,8 +1,8 @@
 /* Accueil, « En un coup d'œil » (Panneau scindé gauche / droite) : la colonne
    gauche ancre la journée sur un fond profond à sa couleur, et la colonne droite
    empile les repères clés séparés par de fins filets, sans sous-boîtes. */
-.today-status { --block-ink: #1d6b45; --block-soft: #e3f3e9; --split-bg: linear-gradient(160deg, #1e5f49 0%, #154635 100%); --split-fg: #f3fbf7; }
-.today-status.tone-off { --block-ink: #5b5044; --block-soft: #eee7de; --split-bg: linear-gradient(160deg, #433c36 0%, #312c27 100%); --split-fg: #f8f4ee; }
+.today-status { --block-ink: #1d6b45; --block-soft: #e3f3e9; --split-bg: linear-gradient(160deg, #1e5f49 0%, #154635 100%); --split-fg: #f3fbf7; --split-pill-bg: rgba(255, 255, 255, 0.14); --split-pill-bd: rgba(255, 255, 255, 0.28); }
+.today-status.tone-off { --block-ink: #5b5044; --block-soft: #eee7de; --split-bg: linear-gradient(160deg, #627282 0%, #4e5d6d 100%); --split-fg: #f5f8fb; }
 .today-status.tone-training { --block-ink: #7a5e08; --block-soft: #f8efcb; --split-bg: linear-gradient(160deg, #7d5d12 0%, #5e4409 100%); --split-fg: #fdfaf2; }
 .today-status.tone-exchange { --block-ink: #1f6f7b; --block-soft: #dff4f6; --split-bg: linear-gradient(160deg, #1d606b 0%, #144750 100%); --split-fg: #f1fbfc; }
 .today-status.tone-leave-annual { --block-ink: #215f8f; --split-bg: linear-gradient(160deg, #215f8f 0%, #17466b 100%); --split-fg: #f2f8fd; }
@@ -36,6 +36,7 @@
   gap: 12px;
   margin: 0;
   border: 0;
+  border-right: var(--split-bd, 0);
   border-radius: 0;
   padding: 15px 12px 13px;
   background: var(--split-bg);
@@ -158,85 +159,65 @@
 .today-next-extra { --block-ink: #25685b; --block-soft: #e2f2ee; }
 .today-next-note { --block-ink: #a83750; --block-soft: #f8e4e8; }
 
-.today-metric {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) 12px;
-  grid-template-rows: auto auto;
-  grid-template-areas: "label label go" "value note go";
-  align-content: center;
-  align-items: baseline;
-  column-gap: 6px;
-  row-gap: 2px;
-  padding: 10px 13px;
-}
-.today-metric > .today-block-go { align-self: center; }
-.today-metric > strong {
-  grid-area: value;
-  color: var(--text);
-  font-size: 14.5px;
-  font-weight: 850;
-  letter-spacing: -.01em;
-  line-height: 1.22;
-  font-variant-numeric: tabular-nums;
-}
-.today-metric > strong.is-date { font-size: 14px; }
-.today-metric > strong .today-value-detail {
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0;
-}
-.today-metric > strong .today-value-detail::before { content: " · "; }
-
+.today-metric,
 .today-reminder {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto 12px;
-  grid-template-areas: "label value go" "note note go";
+  grid-template-rows: auto auto;
+  grid-template-areas: "label label go" "note value go";
   align-content: center;
-  align-items: center;
+  align-items: baseline;
   column-gap: 8px;
   row-gap: 2px;
   padding: 10px 13px;
 }
+.today-block > .today-block-go { align-self: center; }
+.today-metric > strong,
 .today-reminder > strong {
   grid-area: value;
-  max-width: 11.5em;
+  justify-self: end;
   color: var(--text);
-  font-size: 12px;
+  font-size: 13.5px;
   font-weight: 850;
-  line-height: 1.2;
+  letter-spacing: -.01em;
+  line-height: 1.22;
   text-align: right;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
+.today-reminder > strong { font-size: 12.5px; }
 
 .app-shell .today-blocks .today-block-label { font-size: 11px; font-weight: 800; letter-spacing: 0; text-transform: none; }
 .today-block-go { grid-area: go; justify-self: end; width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; color: var(--muted); opacity: .62; transition: opacity .15s ease; }
 .today-block:hover .today-block-go { opacity: 1; }
 .today-block-label { grid-area: label; min-width: 0; color: var(--block-ink); line-height: 1.25; }
-.today-block-note { grid-area: note; min-width: 0; color: var(--muted); font-size: 12px; font-weight: 650; line-height: 1.28; }
+.today-block-note { grid-area: note; overflow: hidden; min-width: 0; color: var(--muted); font-size: 12px; font-weight: 650; line-height: 1.28; text-overflow: ellipsis; white-space: nowrap; }
 .today-block-note.today-carry-hint { color: #b86b24; font-weight: 800; }
 .today-block-note.today-carry-hint.is-urgent { color: #b23a48; }
-.today-reminder .today-block-note { color: var(--text); font-size: 13px; font-weight: 750; }
+.today-reminder > .today-block-note { color: var(--text); font-size: 12.5px; font-weight: 700; }
+.today-next-extra > .today-block-note { color: var(--muted); font-size: 12px; font-weight: 650; }
 .today-next-note .today-note-text { display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; }
 .today-note-first { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .today-note-more { flex: none; border-radius: 999px; padding: 0 6px; background: #efe5dc; color: #6a5a4d; font-size: 10.5px; font-weight: 850; line-height: 1.45; }
 
-/* Bouton de groupe discret en bas de la colonne gauche. */
+/* Menu déroulant de groupe discret en bas de la colonne gauche. */
+.today-overview-heading .group-heading-picker { max-width: 100%; }
 .app-shell .today-overview-heading .soft-detail-button.group-heading-action {
   flex: none;
   align-self: flex-start;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 5px;
   width: auto;
   min-width: 0;
   max-width: 100%;
   min-height: 28px;
   margin-top: 2px;
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  border: 1px solid var(--split-pill-bd);
   border-radius: 999px;
-  padding: 0 11px;
-  background: rgba(255, 255, 255, 0.14);
+  padding: 0 8px 0 10px;
+  background: var(--split-pill-bg);
   color: var(--split-fg);
   font-size: 0.7rem;
   font-weight: 750;
@@ -249,15 +230,24 @@
   background: rgba(255, 255, 255, 0.24);
 }
 .app-shell .today-overview-heading .primary-action.group-heading-action {
+  gap: 5px;
   width: auto;
   min-width: 0;
   max-width: 100%;
   min-height: 30px;
   padding: 5px 10px;
+  color: #fff;
   font-size: 0.72rem;
   white-space: normal;
   text-align: center;
 }
+.app-shell .today-overview-heading .group-heading-action svg { width: 11px; stroke: currentColor; opacity: .78; transition: transform .16s ease; }
+.app-shell .today-overview-heading .group-heading-action[aria-expanded="true"] svg { transform: rotate(180deg); }
+@media (max-width: 720px) {
+  .app-shell .today-overview-heading .soft-detail-button.group-heading-action { gap: 3px; padding: 0 7px 0 8px; font-size: 0.65rem; }
+}
+.choice-picker-menu-portal.group-heading-picker { gap: 4px; min-width: 126px; padding: 6px; }
+.choice-picker-menu-portal.group-heading-picker button { min-height: 34px; padding: 4px 10px; }
 
 /* « Mise en route » (13 novembre 2026) : un anneau dit les étapes réglées, une
    frise les montre toutes, la carte met en avant celle à faire, avec son

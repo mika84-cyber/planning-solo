@@ -303,10 +303,10 @@ html { scroll-padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
 .app-shell.app-shell .colleague-more-list > .colleague-share-disclosure > .colleague-share-content { margin-top: 0; border-top: 0; padding: 14px var(--chapter-pad) var(--chapter-pad); }
 .app-shell.app-shell .colleague-more-list > .colleague-groups-directory > .colleague-groups-panel { background: #fff; }
 
-/* Accueil : « Mon planning » sans bandeau grisé ; « Mes notes » garde son
-   jaune léger, quadrillé comme un bloc-notes. */
+/* Accueil : « Mon planning » sans bandeau grisé ; « Mes notes » en papeterie douce. */
 .app-shell .planning-calendar-section .calendar-bulk-delete-below { background: #fbf6ef; }
-.app-shell .home-notes-section { padding: 10px 14px; background-color: #fdfaea; background-image: linear-gradient(rgba(96, 132, 176, 0.16) 1px, transparent 1px), linear-gradient(90deg, rgba(96, 132, 176, 0.16) 1px, transparent 1px); background-size: 18px 18px; background-position: -1px -1px; }
+.app-shell .home-notes-section { padding: 11px 13px; border-color: color-mix(in srgb, #9b5a34 24%, var(--border-control)); background: linear-gradient(135deg, color-mix(in srgb, #9b5a34 7%, var(--surface)), var(--surface) 70%); }
+html[data-theme="dark"] .app-shell .home-notes-section { border-color: rgba(227, 158, 116, 0.24); background: linear-gradient(135deg, rgba(227, 158, 116, 0.11), var(--surface) 70%); }
 /* Fiche du jour : un seul bouton pour écrire une note, sur toute la largeur. */
 
 /* Contrôle du bulletin : chaque écart dit en une phrase simple, suivie de

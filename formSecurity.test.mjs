@@ -117,6 +117,6 @@ describe("formulaire de demande", () => {
       "Afficher les vacances scolaires",
     ]) expect(app).toContain(label);
     expect(app).toContain('className="native-back-button"');
-    expect(app).toContain('onChooseGroup={() => setGroupChooserOpen(true)}');
+    expect(app).toContain("onChooseGroup={actions.changeGroup}");
   });
 });

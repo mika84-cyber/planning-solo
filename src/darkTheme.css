@@ -407,19 +407,20 @@ html[data-theme="dark"] .pdf-doc:hover:not(:disabled) .pdf-doc-download { backgr
 /* Accueil & pose de congé en sombre : groupe en pilule sobre, pastille note et CET/Jour exceptionnel éclaircis. */
 /* En un coup d'œil (Panneau scindé) en mode sombre : colonne gauche teintée
    feutrée et colonne droite sombre séparée par de fins filets. */
-html[data-theme="dark"] body .app-shell.app-shell .today-overview.today-overview > .today-overview-heading.today-status { --split-bg: linear-gradient(160deg, #1d5340 0%, #153c2f 100%); --split-fg: #f3fbf7; border-right: 1px solid rgba(255, 244, 232, 0.12); background: var(--split-bg); }
-html[data-theme="dark"] body .app-shell.app-shell .today-overview.today-overview > .today-overview-heading.today-status.tone-off { --split-bg: linear-gradient(160deg, #37312b 0%, #2a2520 100%); --split-fg: #f5efe8; }
-html[data-theme="dark"] body .app-shell.app-shell .today-overview.today-overview > .today-overview-heading.today-status.tone-training { --split-bg: linear-gradient(160deg, #624b15 0%, #48360e 100%); --split-fg: #fdf9ee; }
-html[data-theme="dark"] body .app-shell.app-shell .today-overview.today-overview > .today-overview-heading.today-status.tone-exchange { --split-bg: linear-gradient(160deg, #1a525c 0%, #133c44 100%); --split-fg: #eefafc; }
-html[data-theme="dark"] body .app-shell.app-shell .today-overview.today-overview > .today-overview-heading.today-status.tone-leave-annual { --split-bg: linear-gradient(160deg, #1e5078 0%, #153a58 100%); --split-fg: #eef6fd; }
-html[data-theme="dark"] body .app-shell.app-shell .today-overview.today-overview > .today-overview-heading.today-status.tone-leave-rtt { --split-bg: linear-gradient(160deg, #245c55 0%, #19433e 100%); --split-fg: #eef9f7; }
-html[data-theme="dark"] body .app-shell.app-shell .today-overview.today-overview > .today-overview-heading.today-status.tone-leave-fraction { --split-bg: linear-gradient(160deg, #593a7d 0%, #422a5e 100%); --split-fg: #f6f0fc; }
-html[data-theme="dark"] body .app-shell.app-shell .today-overview.today-overview > .today-overview-heading.today-status.tone-recovery { --split-bg: linear-gradient(160deg, #853d2f 0%, #662d22 100%); --split-fg: #fff4f2; }
-html[data-theme="dark"] body .app-shell.app-shell .today-overview.today-overview > .today-overview-heading.today-status:is(.tone-leave, .tone-leave-sick) { --split-bg: linear-gradient(160deg, #722738 0%, #541c29 100%); --split-fg: #fff4f6; }
-html[data-theme="dark"] body .app-shell.app-shell .today-overview.today-overview > .today-overview-heading.today-status.tone-leave-childcare { --split-bg: linear-gradient(160deg, #324a75 0%, #233657 100%); --split-fg: #f0f5fc; }
-html[data-theme="dark"] body .app-shell.app-shell .today-overview.today-overview > .today-overview-heading.today-status.tone-leave-exceptional { --split-bg: linear-gradient(160deg, #3e456e 0%, #2d3354 100%); --split-fg: #f2f3fb; }
-html[data-theme="dark"] body .app-shell.app-shell .today-overview.today-overview > .today-overview-heading.today-status.tone-leave-strike { --split-bg: linear-gradient(160deg, #872323 0%, #661919 100%); --split-fg: #fff2f2; }
-html[data-theme="dark"] body .app-shell.app-shell .today-overview.today-overview > .today-overview-heading.today-status.tone-leave-other { --split-bg: linear-gradient(160deg, #6e5413 0%, #523e0d 100%); --split-fg: #fdf9ee; }
+html[data-theme="dark"] body .app-shell.app-shell .today-overview.today-overview > .today-overview-heading.today-status { border-right: 1px solid rgba(255, 244, 232, 0.12); background: var(--split-bg); }
+html[data-theme="dark"] .today-status { --split-bg: linear-gradient(160deg, #1d5340 0%, #153c2f 100%); --split-fg: #f3fbf7; }
+html[data-theme="dark"] .today-status.tone-off { --split-bg: linear-gradient(160deg, #35414e 0%, #27313b 100%); --split-fg: #f0f5fa; }
+html[data-theme="dark"] .today-status.tone-training { --split-bg: linear-gradient(160deg, #624b15 0%, #48360e 100%); --split-fg: #fdf9ee; }
+html[data-theme="dark"] .today-status.tone-exchange { --split-bg: linear-gradient(160deg, #1a525c 0%, #133c44 100%); --split-fg: #eefafc; }
+html[data-theme="dark"] .today-status.tone-leave-annual { --split-bg: linear-gradient(160deg, #1e5078 0%, #153a58 100%); --split-fg: #eef6fd; }
+html[data-theme="dark"] .today-status.tone-leave-rtt { --split-bg: linear-gradient(160deg, #245c55 0%, #19433e 100%); --split-fg: #eef9f7; }
+html[data-theme="dark"] .today-status.tone-leave-fraction { --split-bg: linear-gradient(160deg, #593a7d 0%, #422a5e 100%); --split-fg: #f6f0fc; }
+html[data-theme="dark"] .today-status.tone-recovery { --split-bg: linear-gradient(160deg, #853d2f 0%, #662d22 100%); --split-fg: #fff4f2; }
+html[data-theme="dark"] .today-status:is(.tone-leave, .tone-leave-sick) { --split-bg: linear-gradient(160deg, #722738 0%, #541c29 100%); --split-fg: #fff4f6; }
+html[data-theme="dark"] .today-status.tone-leave-childcare { --split-bg: linear-gradient(160deg, #324a75 0%, #233657 100%); --split-fg: #f0f5fc; }
+html[data-theme="dark"] .today-status.tone-leave-exceptional { --split-bg: linear-gradient(160deg, #3e456e 0%, #2d3354 100%); --split-fg: #f2f3fb; }
+html[data-theme="dark"] .today-status.tone-leave-strike { --split-bg: linear-gradient(160deg, #872323 0%, #661919 100%); --split-fg: #fff2f2; }
+html[data-theme="dark"] .today-status.tone-leave-other { --split-bg: linear-gradient(160deg, #6e5413 0%, #523e0d 100%); --split-fg: #fdf9ee; }
 html[data-theme="dark"] .app-shell .today-overview-heading h2.today-heading-date { color: #f4eee6; }
 html[data-theme="dark"] .today-next-work { --block-ink: #95c5f7; }
 html[data-theme="dark"] .today-leave-balance { --block-ink: #eca987; }

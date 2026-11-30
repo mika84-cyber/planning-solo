@@ -1,5 +1,6 @@
 import { useEffect, useState, type CSSProperties, type Dispatch, type ReactNode, type SetStateAction } from "react";
 import { noteLines, type NoteListItem } from "./appModel";
+import { ChoicePicker } from "./ChoicePicker";
 import { NotesPanelContent } from "./PlanningView";
 import "./sharedNotes.css";
 import "./homeOverview.css";
@@ -28,6 +29,15 @@ export type TodayDashboardData = {
 export function holidayDateLabel(date: Date, now: Date) {
   const label = compactWeekdayDate(date);
   return date.getFullYear() === now.getFullYear() ? label : `${label}/${date.getFullYear()}`;
+}
+
+/** « 25/12 », ou « 16/05/27 » sans nom du jour quand le férié est l'année suivante. */
+function shortHolidayDate(date: Date, now: Date) {
+  const dd = String(date.getDate()).padStart(2, "0");
+  const mm = String(date.getMonth() + 1).padStart(2, "0");
+  return date.getFullYear() === now.getFullYear()
+    ? `${dd}/${mm}`
+    : `${dd}/${mm}/${String(date.getFullYear()).slice(-2)}`;
 }
 
 /** « Aujourd’hui », « Demain » ou « Jeu 15/10 ». */
@@ -91,7 +101,7 @@ type HomeDashboardProps = {
   noteSearchResults: NoteListItem[];
   upcoming: NoteListItem[];
   renderNoteItems: (items: NoteListItem[], searching?: boolean) => ReactNode;
-  onChooseGroup: () => void;
+  onChooseGroup: (group: number) => void;
   onOpenNextWork: (date: Date) => void;
   onOpenLeave: () => void;
   onAddNote: () => void;
@@ -188,6 +198,7 @@ export function HomeDashboard({
         today.nextWorkHalfLeaveLabel || "",
       ].filter(Boolean).join(" · ")
     : "";
+  const nextWorkNote = [nextWorkDetail, today.nextWorkGroupLabel].filter(Boolean).join(" · ");
 
   const chevron = (
     <svg className="today-block-go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
@@ -300,18 +311,25 @@ export function HomeDashboard({
               {today.todayGroupLabel ? <small>{today.todayGroupLabel}</small> : null}
             </div>
           </div>
-          <button
-            className={hasConfiguredGroup ? "soft-detail-button group-heading-action" : "primary-action add-action group-heading-action"}
-            type="button"
-            onClick={onChooseGroup}
-            aria-label={
+          <ChoicePicker<number>
+            value={hasConfiguredGroup ? group : ""}
+            options={[
+              { value: 1, label: "Groupe 1" },
+              { value: 2, label: "Groupe 2" },
+              { value: 3, label: "Groupe 3" },
+            ]}
+            onChange={onChooseGroup}
+            ariaLabel={
               hasConfiguredGroup
                 ? `Je suis groupe ${group}. Modifier mon groupe`
                 : "Choisir mon groupe"
             }
-          >
-            {groupActionLabel}
-          </button>
+            triggerLabel={groupActionLabel}
+            layout="list"
+            portal
+            className="group-heading-picker"
+            triggerClassName={hasConfiguredGroup ? "soft-detail-button group-heading-action" : "primary-action add-action group-heading-action"}
+          />
         </div>
         {/* Colonne droite : Prochain travail, Congés restants, mécénat/heures sup,
             puis Prochain férié travaillé juste au-dessus de Prochaine note. */}
@@ -324,11 +342,8 @@ export function HomeDashboard({
           >
             <span className="today-block-label">Prochain travail</span>
             {today.nextWork ? chevron : null}
-            <strong className={nextWorkIsDate ? "is-date" : undefined}>
-              {nextWorkLabel}
-              {nextWorkDetail ? <span className="today-value-detail">{nextWorkDetail}</span> : null}
-            </strong>
-            {today.nextWorkGroupLabel ? <small className="today-block-note">{today.nextWorkGroupLabel}</small> : null}
+            <strong className={nextWorkIsDate ? "is-date" : undefined}>{nextWorkLabel}</strong>
+            {nextWorkNote ? <small className="today-block-note">{nextWorkNote}</small> : null}
           </button>
           <button
             className="today-block today-metric today-leave-balance"
@@ -367,7 +382,7 @@ export function HomeDashboard({
               onClick={() => today.nextWorkedHoliday && onOpenNextWork(today.nextWorkedHoliday.date)}
             >
               <span className="today-block-label">Prochain férié travaillé</span>
-              <strong className="is-date">{holidayDateLabel(today.nextWorkedHoliday.date, now)}</strong>
+              <strong className="is-date">le {shortHolidayDate(today.nextWorkedHoliday.date, now)}</strong>
               <small className="today-block-note">{today.nextWorkedHoliday.name}</small>
               {chevron}
             </button>
@@ -406,14 +421,24 @@ export function HomeDashboard({
               aria-controls="home-notes-content"
               onClick={() => setNotesOpen((open) => !open)}
             >
-              <span>
-                <span className="step-label">À ne pas oublier</span>
+              <span className="home-notes-badge" aria-hidden="true">
+                <strong>{upcoming.length}</strong>
+                <i>{upcoming.length > 1 ? "notes" : "note"}</i>
+              </span>
+              <span className="home-notes-copy">
                 <span className="home-notes-title">Mes notes</span>
+                <small className="home-notes-sub">
+                  {nextNote
+                    ? `Prochaine : ${extraWorkDate(nextNote.date, now).replace(/^(Aujourd’hui|Demain)$/, (w) => w.toLowerCase())}`
+                    : hasAnyNote
+                      ? "Aucune note à venir"
+                      : "Aucune note"}
+                </small>
               </span>
               <b aria-hidden="true">⌄</b>
             </button>
           </h2>
-          <button className="home-add-note" type="button" onClick={onAddNote}>Ajouter une note</button>
+          <button className="home-add-note" type="button" aria-label="Ajouter une note" onClick={onAddNote}>+ Ajouter</button>
         </div>
         {notesOpen ? (
           <div id="home-notes-content" className="home-notes-content">
