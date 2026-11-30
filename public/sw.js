@@ -18,8 +18,12 @@ self.addEventListener("install", (event) => {
     caches.open(CACHE).then(async (cache) => {
       await cache.addAll(SHELL);
       // Un fichier introuvable ne bloque pas l'installation : il sera mis en
-      // cache à sa première utilisation, comme avant.
-      await Promise.allSettled(PRECACHE.map((url) => cache.add(url)));
+      // cache à sa première utilisation, comme avant. On précharge par lots de
+      // 6 (limite HTTP/1.1 par origine) pour ne pas saturer le cache ni bloquer
+      // la prise de relais lors d'une mise à jour.
+      for (let i = 0; i < PRECACHE.length; i += 6) {
+        await Promise.allSettled(PRECACHE.slice(i, i + 6).map((url) => cache.add(url)));
+      }
     }),
   );
 });
@@ -38,7 +42,7 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("message", (event) => {
-  if (event.data?.type === "SKIP_WAITING") event.waitUntil(self.skipWaiting());
+  if (event.data?.type === "SKIP_WAITING") self.skipWaiting();
 });
 
 self.addEventListener("fetch", (event) => {
@@ -66,6 +70,22 @@ self.addEventListener("fetch", (event) => {
   if (event.request.mode === "navigate") {
     event.respondWith(
       fetch(event.request, { cache: "no-store" }).catch(() => caches.match("/")),
+    );
+    return;
+  }
+  // Les morceaux hachés sous /assets/ sont immuables dans le cache HTTP :
+  // éviter CacheStorage en ligne supprime la contention avec l'installation
+  // d'un nouveau service worker, tout en retombant sur le cache hors ligne ou
+  // si un ancien morceau n'est plus présent sur le serveur.
+  if (url.pathname.startsWith("/assets/")) {
+    event.respondWith(
+      fetch(event.request)
+        .then((response) =>
+          response.ok
+            ? response
+            : caches.match(event.request).then((cached) => cached || response),
+        )
+        .catch(() => caches.match(event.request)),
     );
     return;
   }

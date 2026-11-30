@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AUTO_ATTEMPT_KEY, AWAY_MS, UPDATE_TIMEOUT_MS, watchAppUpdates } from "./appUpdate";
+import { AUTO_ATTEMPT_KEY, AWAY_MS, STARTUP_SETTLE_MS, UPDATE_TIMEOUT_MS, watchAppUpdates } from "./appUpdate";
 
 type Listener = (...args: unknown[]) => void;
 
@@ -102,7 +102,7 @@ function start({
     fire(pageListeners, "visibilitychange");
   };
   const takeControl = () => fire(swListeners, "controllerchange");
-  return { registration, announced, reload, storage, state, leave, back, takeControl, fire, windowListeners, registrationListeners, pageListeners };
+  return { registration, announced, reload, storage, state, leave, back, takeControl, fire, windowListeners, registrationListeners, pageListeners, swListeners };
 }
 
 afterEach(() => {
@@ -111,8 +111,10 @@ afterEach(() => {
 });
 
 describe("mise à jour automatique de l'application installée", () => {
-  it("active et recharge automatiquement dès qu'une version attend sans saisie en cours", () => {
+  it("active et recharge automatiquement dès qu'une version attend sans saisie en cours (après stabilisation du démarrage)", () => {
     const { registration, announced, reload, takeControl } = start();
+    expect(registration.waiting?.postMessage).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(STARTUP_SETTLE_MS);
     expect(registration.waiting?.postMessage).toHaveBeenCalledWith({ type: "SKIP_WAITING" });
     expect(announced).not.toHaveBeenCalled();
     expect(reload).not.toHaveBeenCalled();
@@ -123,16 +125,19 @@ describe("mise à jour automatique de l'application installée", () => {
 
   it("ne recharge rien sans version qui attend, ni à la toute première installation", () => {
     const idle = start({ waiting: null });
+    vi.advanceTimersByTime(STARTUP_SETTLE_MS);
     expect(idle.reload).not.toHaveBeenCalled();
     expect(idle.announced).not.toHaveBeenCalled();
     vi.unstubAllGlobals();
     const first = start({ controller: false });
+    vi.advanceTimersByTime(STARTUP_SETTLE_MS);
     expect(first.registration.waiting?.postMessage).not.toHaveBeenCalled();
     expect(first.announced).not.toHaveBeenCalled();
   });
 
   it("patiente pendant une saisie et se lance automatiquement dès qu'elle se termine", () => {
     const { registration, reload, state, takeControl, fire, pageListeners } = start({ editing: true });
+    vi.advanceTimersByTime(STARTUP_SETTLE_MS);
     expect(registration.waiting?.postMessage).not.toHaveBeenCalled();
     expect(reload).not.toHaveBeenCalled();
     state.editing = false;
@@ -145,6 +150,7 @@ describe("mise à jour automatique de l'application installée", () => {
 
   it("affiche le message manuel seulement si l'activation échoue (timeout)", () => {
     const { announced, reload, leave, back } = start();
+    vi.advanceTimersByTime(STARTUP_SETTLE_MS);
     expect(announced).not.toHaveBeenCalled();
     vi.advanceTimersByTime(UPDATE_TIMEOUT_MS);
     expect(reload).not.toHaveBeenCalled();
@@ -174,8 +180,21 @@ describe("mise à jour automatique de l'application installée", () => {
     expect((announced.mock.calls[0][0] as Event).type).toBe("planning-app-update-available");
   });
 
-  it("s'applique quand une nouvelle version finit de s'installer pendant l'usage", () => {
+  it("n’affiche pas d’échec si la page porte déjà la version attendue et qu’un worker attend", () => {
+    const { registration, announced, reload, takeControl } = start({
+      localVersion: "nouveau22222",
+      priorAttempt: { target: "nouveau22222", at: new Date(2026, 10, 6, 12).getTime() - 2_000 },
+    });
+    vi.advanceTimersByTime(STARTUP_SETTLE_MS);
+    expect(announced).not.toHaveBeenCalled();
+    expect(registration.waiting?.postMessage).toHaveBeenCalledWith({ type: "SKIP_WAITING" });
+    takeControl();
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it("s'applique immédiatement quand une nouvelle version finit de s'installer pendant l'usage", () => {
     const { registration, registrationListeners, reload, takeControl, fire } = start({ waiting: null });
+    vi.advanceTimersByTime(STARTUP_SETTLE_MS);
     const worker = fakeWorker("installing");
     registration.installing = worker;
     fire(registrationListeners, "updatefound");

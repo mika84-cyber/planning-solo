@@ -54,12 +54,7 @@
   }
 }
 
-/* Accueil et planning : le groupe devient l’action contextuelle d’Aujourd’hui,
-   tandis que la pose de congé précède clairement le mois et l’année. */
-
-.today-overview-heading .group-heading-action {
-  min-width: 178px;
-}
+/* Planning : la pose de congé précède clairement le mois et l’année. */
 
 .planning-leave-panel {
   justify-content: center;
@@ -78,16 +73,6 @@
   width: 100% !important;
   min-height: 46px !important;
   text-align: center;
-}
-
-@media (max-width: 720px) {
-  .today-overview-heading .group-heading-action {
-    min-width: 0;
-    padding-right: 11px;
-    padding-left: 11px;
-    white-space: normal;
-    line-height: 1.15;
-  }
 }
 
 /* Toutes les rubriques reprennent exactement le gabarit de l'en-tête
@@ -550,13 +535,6 @@
 
 .leave-choices .closure-day i { opacity: 0.8; }
 
-.strike-request-options .request-option-group,
-.strike-request-options .type-tabs button {
-  --person-color: #f28b82;
-}
-.strike-request-options .request-option-group { gap: 12px; }
-.strike-request-options .request-help { margin-top: 5px; }
-
 /* L'ouverture officielle du CET est l'action principale ; la confirmation
    de droits déjà ouverts reste secondaire et sobre. */
 .cet-actions .cet-opening-request-action {
@@ -573,9 +551,9 @@
   }
 }
 
-.multi-type-request-help{display:grid;gap:3px;margin:14px 0 0;border:1px solid var(--border-control);border-radius:12px;padding:10px 12px;background:linear-gradient(145deg,var(--surface-high),var(--surface-high));color: var(--muted);font-size:11.5px;line-height:1.45}.multi-type-request-help strong{color: var(--muted)}.balance-detail-taken>summary{background:var(--surface);color: var(--muted)}.balance-detail-upcoming>summary{background:#fff;color:#23764e}.balance-detail-taken>summary:hover,.balance-detail-taken>summary:focus-visible{background:var(--bg)}.balance-detail-upcoming>summary:hover,.balance-detail-upcoming>summary:focus-visible{background:#fff}
+.balance-detail-taken>summary{background:var(--surface);color: var(--muted)}.balance-detail-upcoming>summary{background:#fff;color:#23764e}.balance-detail-taken>summary:hover,.balance-detail-taken>summary:focus-visible{background:var(--bg)}.balance-detail-upcoming>summary:hover,.balance-detail-upcoming>summary:focus-visible{background:#fff}
 
-@media (min-width: 721px) { .request-choice{width:min(760px,100%)}.calendar-request-panel .request-bottom{display:grid;grid-template-columns:minmax(170px,1fr) minmax(420px,1.6fr);align-items:center;column-gap:20px;row-gap:7px}.calendar-request-panel .request-actions{grid-column:2}.calendar-request-panel .request-action-clarification{grid-column:2;margin:0;text-align:center}
+@media (min-width: 721px) { .request-choice{width:min(760px,100%)}.calendar-request-panel .request-bottom{display:grid;grid-template-columns:minmax(170px,1fr) minmax(420px,1.6fr);align-items:center;column-gap:20px;row-gap:7px}.calendar-request-panel .request-actions{grid-column:2}
   [data-section="pdf"] .header-section-title h1 { font-size: clamp(1.35rem, 2.7vw, 2rem); line-height: 1.04; }
 }
 

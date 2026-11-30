@@ -6,47 +6,8 @@
   }
 }
 
-/* Accueil, paie et PDF : composition mobile plus directe. Les grands cadres
-   imbriqués sont allégés et chaque action conserve une zone tactile généreuse. */
+/* Accueil, paie et PDF : composition mobile plus directe. */
 @media (max-width: 720px) {
-  /* Accueil */
-  .today-overview {
-    gap: 10px;
-    margin: 10px 0 0;
-    border-radius: 18px;
-    padding: 11px;
-    background:
-      radial-gradient(circle at 100% 0, rgba(155, 142, 124, 0.13), transparent 38%),
-      linear-gradient(150deg, var(--surface-high), var(--surface-high));
-    box-shadow: 0 8px 22px rgba(87, 78, 66, 0.08);
-  }
-
-  .today-overview-heading {
-    align-items: stretch;
-    gap: 9px;
-    border-left: 5px solid var(--accent);
-    border-radius: 18px;
-    padding: 9px 9px 9px 11px;
-    background: var(--surface);
-  }
-
-  .today-overview-heading > div {
-    display: grid;
-    align-content: center;
-    min-width: 0;
-  }
-
-  .today-overview-heading h2 { font-size: 1.18rem; }
-  .today-overview-heading small { font-size: 11px; }
-
-  .today-overview-heading .group-heading-action {
-    min-height: 50px;
-    max-width: 46%;
-    border-radius: 12px;
-    padding: 7px 10px;
-    font-size: 11px;
-  }
-
   .important-alert {
     grid-template-columns: 25px minmax(0, 1fr);
     gap: 8px;
@@ -55,32 +16,6 @@
   }
 
   .important-alert small { display: none; }
-
-  .home-notes-section {
-    margin: 10px auto 0;
-    border-left: 5px solid #d99a3c;
-    border-radius: 18px;
-    padding: 13px;
-    background: linear-gradient(145deg, #fffaf1, #fff 68%);
-    box-shadow: 0 6px 17px rgba(70, 61, 46, 0.06);
-  }
-
-  .home-notes-section .home-content-heading { align-items: center; }
-  .home-notes-section .home-content-heading h2 { font-size: 1.15rem; }
-  .home-notes-section .home-content-heading > button {
-    min-height: 38px;
-    border-radius: 12px;
-    padding: 0 11px;
-    font-size: 11px;
-  }
-
-  .home-notes-section .request-archive-content { margin-top: 10px; }
-  .home-notes-section .upcoming-empty {
-    margin: 0;
-    border-top: 1px solid var(--border-card);
-    padding: 10px 2px 1px;
-    font-size: 10.5px;
-  }
 }
 
 /* Une absence de valeur reste discrète : affichée comme un montant, en très

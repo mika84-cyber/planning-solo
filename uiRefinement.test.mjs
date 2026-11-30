@@ -106,8 +106,8 @@ describe("finitions d’interface", () => {
   });
 
   it("diffère les pages secondaires et met le profil de paie en avant", () => {
-    expect(appSections).toContain('import("./PayPage").then');
-    expect(appSections).toContain('import("./PayEstimateDetails").then');
+    expect(appSections).toContain("deferredScreens().then(({ PayPage:");
+    expect(appSections).toContain("deferredScreens().then(({ PayEstimateDetails:");
     expect(appSections).toContain('import("./ColleaguePlanningPage").then');
     expect(appSections).not.toContain('const payPageModule = import("./PayPage")');
     expect(css.mentions(".pay-app-screen:has(.pay-dashboard)")).toBe(true);

@@ -27,11 +27,12 @@ import type { useSectionNavigation } from "./useSectionNavigation";
 import type { useShellEffects } from "./useShellEffects";
 import type { useToast } from "./useToast";
 
-const HelpSheet = lazy(() => import("./HelpSheet"));
+const deferred = () => import("./deferredScreens");
+const HelpSheet = lazy(() => deferred().then(({ HelpSheet: Component }) => ({ default: Component })));
 // Les annonces d'exposition lisent le programme du Grand Palais : chargées à
 // part, pour ne pas l'ajouter au démarrage.
 const ExpoHomeNotices = lazy(() => import("./ExpoHomeNotices"));
-const ProfileSheet = lazy(() => import("./HelpSheet").then((module) => ({ default: module.ProfileSheet })));
+const ProfileSheet = lazy(() => deferred().then(({ ProfileSheet: Component }) => ({ default: Component })));
 const AdminToolsPanel = lazy(() => import('./AdminToolsPanel').then(module => ({ default: module.AdminToolsPanel })));
 
 type Props = {

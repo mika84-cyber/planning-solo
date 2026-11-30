@@ -10,6 +10,12 @@ import { rememberScreenBeforeUpdate } from "./updateResume";
 export const AWAY_MS = 60_000;
 /** Délai maximal attendu pour le passage de relais du service worker. */
 export const UPDATE_TIMEOUT_MS = 4_000;
+/** Laisse la vague initiale de requêtes (API, polices, modules) se calmer avant
+ *  SKIP_WAITING : évite que l'ancien service worker soit réveillé pendant son
+ *  arrêt (blocage d'activation sous Chromium). */
+export const STARTUP_SETTLE_MS = 800;
+const RESOURCE_QUIET_MS = 250;
+const MAX_STARTUP_SETTLE_MS = 1_500;
 /** Clé sessionStorage anti-boucle : une seule tentative automatique par version. */
 export const AUTO_ATTEMPT_KEY = "planning:auto-update-attempt";
 
@@ -42,19 +48,43 @@ export function clearAutoUpdateAttempt() {
   try { sessionStorage.removeItem(AUTO_ATTEMPT_KEY); } catch {}
 }
 
+function startupSettleDelay(startedAt: number) {
+  const elapsed = Date.now() - startedAt;
+  if (elapsed >= MAX_STARTUP_SETTLE_MS) return 0;
+  let wait = Math.max(0, STARTUP_SETTLE_MS - elapsed);
+  if (wait === 0 && typeof performance !== "undefined" && typeof performance.getEntriesByType === "function") {
+    const entries = performance.getEntriesByType("resource") as PerformanceResourceTiming[];
+    let lastEnd = 0;
+    for (const entry of entries) {
+      if (entry.responseEnd > lastEnd) lastEnd = entry.responseEnd;
+    }
+    const quietLeft = RESOURCE_QUIET_MS - (performance.now() - lastEnd);
+    if (lastEnd > 0 && quietLeft > 0) {
+      wait = Math.min(Math.ceil(quietLeft), MAX_STARTUP_SETTLE_MS - elapsed);
+    }
+  }
+  return wait;
+}
+
 /** Suit les versions publiées une fois le service worker enregistré. */
 export function watchAppUpdates(registration: ServiceWorkerRegistration) {
+  const startedAt = Date.now();
   let applying = false;
   let failed = false;
   let notifiedFailure = false;
   let pendingTarget = "";
   let deferTimer: ReturnType<typeof setInterval> | null = null;
+  let settleTimer: ReturnType<typeof setTimeout> | null = null;
   let hiddenAt = 0;
 
   const stopDefer = () => {
     if (deferTimer !== null) {
       clearInterval(deferTimer);
       deferTimer = null;
+    }
+    if (settleTimer !== null) {
+      clearTimeout(settleTimer);
+      settleTimer = null;
     }
   };
 
@@ -75,23 +105,39 @@ export function watchAppUpdates(registration: ServiceWorkerRegistration) {
 
   const tryAutoApply = (target?: string, readyWorker?: ServiceWorker | null) => {
     if (!navigator.serviceWorker.controller || applying) return;
-    const wanted = target || pendingTarget || currentAppVersion() || "sw";
+    const local = currentAppVersion();
+    const wanted = target || pendingTarget || local || "sw";
     if (document.hidden || isUserEditing()) {
       pendingTarget = wanted;
       if (!document.hidden && deferTimer === null) deferTimer = setInterval(() => tryAutoApply(), 2_000);
       return;
     }
     const last = readAttempt();
-    if (last && last.target === wanted && Date.now() - last.at < 2 * 60_000) {
+    if (last && local && last.target === local && !target) {
+      clearAutoUpdateAttempt();
+    } else if (last && last.target === wanted && Date.now() - last.at < 2 * 60_000) {
       signalFailure();
       return;
+    }
+    const waiting = readyWorker || registration.waiting;
+    if (waiting && waiting.state !== "activated") {
+      const waitMs = startupSettleDelay(startedAt);
+      if (waitMs > 0) {
+        pendingTarget = wanted;
+        if (settleTimer === null) {
+          settleTimer = setTimeout(() => {
+            settleTimer = null;
+            tryAutoApply(undefined, waiting);
+          }, waitMs);
+        }
+        return;
+      }
     }
     applying = true;
     pendingTarget = "";
     stopDefer();
     saveAttempt(wanted);
-    const waiting = readyWorker || registration.waiting;
-    if (!waiting) {
+    if (!waiting || waiting.state === "activated") {
       reloadApp();
       return;
     }

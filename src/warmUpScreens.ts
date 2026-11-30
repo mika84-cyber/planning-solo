@@ -10,25 +10,14 @@
  *  sans attendre. */
 
 const SCREEN_MODULES: ReadonlyArray<() => Promise<unknown>> = [
-  () => import("./DayDetailDialog"),
-  () => import("./PlanningRequestPanels"),
-  () => import("./LeaveRequestWindow"),
-  () => import("./WorkExchangeDialog"),
-  () => import("./HelpSheet"),
-  // Page Congés, primes, plannings PDF, étapes d'une demande et fenêtres
-  // des heures, des congés et des données : un seul morceau.
+  // Écrans et fenêtres secondaires réunis en un seul morceau commun.
   () => import("./deferredScreens"),
-  () => import("./SchoolVacationUi"),
-  () => import("./BalanceDetailDialog"),
-  () => import("./PayPage"),
-  () => import("./PayEstimateDetails"),
   () => import("./PayslipCheckSection"),
   () => import("./UsefulFormsSection"),
   () => import("./UsefulContactsSection"),
   () => import("./WorkAccidentSection"),
   () => import("./ColleaguePlanningPage"),
   () => import("./GrandPalaisProgramSection"),
-  () => import("./CetSection"),
 ];
 
 /** Fichiers gardés par le navigateur pour un affichage immédiat. */

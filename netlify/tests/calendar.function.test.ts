@@ -946,6 +946,19 @@ describe("API principale du calendrier", () => {
     }));
     expect((await askRec("req-hol-may", may)).status).toBe(409);
     expect((await askRec("req-hol-apr", apr)).status).toBe(200);
+
+    // Un férié 2025 (antérieur à FIRST_CARRY_YEAR) déjà récupéré après le 30 avril 2026
+    // ne rend pas le solde négatif et n'empêche pas de nouvelles récupérations.
+    data.set("user/user-a/entry/2025-11-11", {
+      date: "2025-11-11", holiday_pay: "recovery", holiday_recovery_minutes: 495, updated_at: "2025-11-11T00:00:00Z",
+    });
+    data.set("user/user-a/recovery-use/rec-2026-06", {
+      id: "rec-2026-06", date: "2026-06-15", minutes: 495, start: "09:15", end: "17:30", updated_at: "2026-06-15T00:00:00Z",
+    });
+    data.set("user/user-a/overtime/ot-2026-10", {
+      id: "ot-2026-10", date: "2026-10-10", minutes: 495, day_minutes: 495, night_minutes: 0, disposition: "recovery", input_mode: "duration", updated_at: "2026-10-10T00:00:00Z",
+    });
+    expect((await askRec("req-after-2025-hol", firstWorkDay("2026-11-20"))).status).toBe(200);
   });
 
   it("prend les CA de janvier à avril sur le reste de l’année précédente", async () => {

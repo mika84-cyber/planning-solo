@@ -553,6 +553,28 @@ describe("solde de récupération", () => {
         "2027-05-01",
       ),
     ).toBe(true);
+    // Un férié antérieur à 2026 n'expire pas rétroactivement : une pose après le 30 avril 2026
+    // reste couverte et ne rend pas le solde négatif.
+    const holiday2025 = holidayRecoveryEntries([{ date: "2025-11-11", minutes: 495 }])[0];
+    expect(
+      monthlyRecoveryBalance(
+        [holiday2025, overtime2026],
+        [{ id: "u-2026-jun", date: "2026-06-15", minutes: 495, updatedAt: "x" }],
+        undefined,
+        "2026-11-30",
+      ),
+    ).toEqual({ earned: 615, used: 495, remaining: 120 });
+    expect(
+      recoveryBalanceCovers(
+        [holiday2025, overtime2026],
+        [
+          { id: "u-2026-jun", date: "2026-06-15", minutes: 495, updatedAt: "x" },
+          { id: "u-2026-nov", date: "2026-11-20", minutes: 120, updatedAt: "x" },
+        ],
+        undefined,
+        "2026-11-30",
+      ),
+    ).toBe(true);
   });
 });
 

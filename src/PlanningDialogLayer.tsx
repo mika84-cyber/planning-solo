@@ -20,21 +20,20 @@ import type { useWorkExchangeActions } from "./useWorkExchangeActions";
 import type { useWorkProfileActions } from "./useWorkProfileActions";
 import type { useWorkTimeActions } from "./useWorkTimeActions";
 
-const DayDetailDialog = lazy(() => import("./DayDetailDialog").then((module) => ({ default: module.DayDetailDialog })));
-// « Faire un échange » ne sert qu'à la demande : chargée à l'ouverture.
-const WorkExchangeDialog = lazy(() => import("./WorkExchangeDialog").then((module) => ({ default: module.WorkExchangeDialog })));
+const deferred = () => import("./deferredScreens");
+const DayDetailDialog = lazy(() => deferred().then((module) => ({ default: module.DayDetailDialog })));
+const WorkExchangeDialog = lazy(() => deferred().then((module) => ({ default: module.WorkExchangeDialog })));
 const BalanceDetailDialog = lazy(() =>
-  import("./BalanceDetailDialog").then(({ BalanceDetailDialog: Component }) => ({ default: Component })),
+  deferred().then(({ BalanceDetailDialog: Component }) => ({ default: Component })),
 );
-const planningRequestPanelsModule = () => import("./PlanningRequestPanels");
 const GroupChooserDialog = lazy(() =>
-  planningRequestPanelsModule().then(({ GroupChooserDialog: Component }) => ({ default: Component })),
+  deferred().then(({ GroupChooserDialog: Component }) => ({ default: Component })),
 );
 const WishConversionDialog = lazy(() =>
-  planningRequestPanelsModule().then(({ WishConversionDialog: Component }) => ({ default: Component })),
+  deferred().then(({ WishConversionDialog: Component }) => ({ default: Component })),
 );
 const RequestChooserDialog = lazy(() =>
-  planningRequestPanelsModule().then(({ RequestChooserDialog: Component }) => ({ default: Component })),
+  deferred().then(({ RequestChooserDialog: Component }) => ({ default: Component })),
 );
 
 type DayDetailProps = ComponentProps<typeof DayDetailDialog>;

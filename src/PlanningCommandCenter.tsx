@@ -3,7 +3,7 @@ import { lazy, Suspense, type Dispatch, type SetStateAction } from "react";
 import { CalendarCleanupPanel } from "./CalendarCleanup";
 
 const SchoolVacationSettings = lazy(() =>
-  import("./SchoolVacationUi").then(({ SchoolVacationSettings: Component }) => ({ default: Component })),
+  import("./deferredScreens").then(({ SchoolVacationSettings: Component }) => ({ default: Component })),
 );
 import { dayCountLabel } from "./appModel";
 import {

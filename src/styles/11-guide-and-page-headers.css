@@ -180,7 +180,6 @@
 }
 .request-validation-summary > p strong { color: var(--muted); font-size: 11px; }
 .request-validation-summary > p span { color: var(--muted); font-size: 11px; line-height: 1.35; }
-.request-action-clarification { display: block; margin-top: 7px; color: var(--muted); font-size: 10.5px; line-height: 1.35; }
 @media (max-width: 520px) {
   .period-direct-actions { grid-template-columns: minmax(0, 1fr); }
 }

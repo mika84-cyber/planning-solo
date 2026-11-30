@@ -1,3 +1,5 @@
+import { CARRY_DEADLINE, FIRST_CARRY_YEAR } from "./annualCarryOver";
+
 export type WorkQuota = "full" | "four_fifths" | "three_quarters" | "half";
 export type WorkSchedule = {
   start: string;
@@ -293,10 +295,11 @@ function allocateRecoveryPool(
     .sort(cmp)
     .map((e) => {
       const earned = overtimeRecoveryCreditMinutes(e, isSundayOrHoliday);
+      const y = +e.date.slice(0, 4);
       return {
         id: e.id,
         date: e.date,
-        dl: e.id.startsWith("holiday-recovery-") ? `${+e.date.slice(0, 4) + 1}-04-30` : "",
+        dl: e.id.startsWith("holiday-recovery-") && y >= FIRST_CARRY_YEAR ? `${y + 1}-${CARRY_DEADLINE}` : "",
         earned,
         used: 0,
         rem: earned,

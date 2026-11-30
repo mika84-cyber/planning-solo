@@ -23,18 +23,18 @@ import type { useWorkTimeUiState } from "./useWorkTimeUiState";
 import { WorkExchangePanel } from "./WorkExchangePanel";
 import type { SelectedDay } from "./appModel";
 
-const planningRequestPanelsModule = () => import("./PlanningRequestPanels");
+const deferred = () => import("./deferredScreens");
 const NoteSelectionPanel = lazy(() =>
-  planningRequestPanelsModule().then(({ NoteSelectionPanel: Component }) => ({ default: Component })),
+  deferred().then(({ NoteSelectionPanel: Component }) => ({ default: Component })),
 );
 const RecoveryDatePickingPanel = lazy(() =>
-  planningRequestPanelsModule().then(({ RecoveryDatePickingPanel: Component }) => ({ default: Component })),
+  deferred().then(({ RecoveryDatePickingPanel: Component }) => ({ default: Component })),
 );
 const LeaveRequestWindow = lazy(() =>
-  import("./LeaveRequestWindow").then(({ LeaveRequestWindow: Component }) => ({ default: Component })),
+  deferred().then(({ LeaveRequestWindow: Component }) => ({ default: Component })),
 );
 const SchoolVacationMonthSummary = lazy(() =>
-  import("./SchoolVacationUi").then(({ SchoolVacationMonthSummary: Component }) => ({ default: Component })),
+  deferred().then(({ SchoolVacationMonthSummary: Component }) => ({ default: Component })),
 );
 
 type Props = {
