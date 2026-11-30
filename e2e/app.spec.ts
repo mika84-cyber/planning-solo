@@ -8876,3 +8876,42 @@ test("la fenêtre de pose de congé et l’annulation sélective du mois fonctio
   await deleteDialog.getByRole("button", { name: "Annuler 2 journées" }).click();
   await expect(page.locator(".month-card .day.leave-day")).toHaveCount(1);
 });
+
+test("reprendre mes absences précédentes règle les compteurs au bouton, résume en direct et met à jour le bouton Congés", async ({ page }) => {
+  await prepareDemo(page);
+  await goToSection(page, "leave");
+  const trigger = page.locator(".manual-adjustments-trigger");
+  await expect(trigger).toContainText("Configurer");
+  await trigger.click();
+
+  const dialog = page.getByRole("dialog", { name: /^Absences déjà prises en \d{4}$/ });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Tout remettre à 0" })).toHaveCount(0);
+
+  // Boutons + sur Congés annuels (pas 0,5) et Janvier à juin (pas 1).
+  const addCa = dialog.getByRole("button", { name: "Ajouter 0,5 jour de Congés annuels" });
+  await addCa.click();
+  await addCa.click();
+  await addCa.click();
+  await dialog.getByRole("button", { name: "Ajouter 1 dimanche de janvier à juin" }).click();
+  await expect(dialog.locator(".manual-adjustments-live")).toContainText("1,5 jour de congé · 1 dimanche");
+
+  // Remise à zéro en un geste.
+  await dialog.getByRole("button", { name: "Tout remettre à 0" }).click();
+  await expect(dialog.locator(".manual-adjustments-live")).toHaveCount(0);
+
+  // Saisie puis enregistrement : le bouton sur Congés reflète les jours et dimanches repris.
+  await addCa.click();
+  await addCa.click();
+  await dialog.getByRole("button", { name: "Ajouter 1 jour de RTT" }).click();
+  await dialog.getByRole("button", { name: "Ajouter 1 dimanche de juillet à septembre" }).click();
+  await dialog.getByRole("button", { name: "Enregistrer et recalculer" }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(trigger).toContainText("2 j · 1 dimanche");
+  // Les trois anneaux (CA, RTT, Fract.) restent parfaitement alignés même quand seule une partie porte « sans date ».
+  const ringTops = await page.locator(".leave-balance-stock .leave-balance-ring").evaluateAll((nodes) =>
+    nodes.map((node) => node.getBoundingClientRect().top),
+  );
+  expect(ringTops).toHaveLength(3);
+  expect(Math.max(...ringTops) - Math.min(...ringTops)).toBeLessThanOrEqual(1);
+});

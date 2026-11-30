@@ -77,5 +77,7 @@ describe("infos congés", () => {
     expect(html).not.toContain("ASI");
     expect(html).toContain("Mariage ou PACS de l’agent");
     expect(html).toContain("Déménagement");
+    expect(html).toContain("Points clés");
+    expect(html).toContain("Demi-journées");
   });
 });

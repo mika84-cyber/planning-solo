@@ -11,6 +11,9 @@ import {
   type LeaveType,
 } from "./planningLogic";
 
+const parseDraftNumber = (raw: string) => Math.max(0, Number(raw.replace(",", ".")) || 0);
+const formatDraftNumber = (value: number) => String(Math.round(value * 2) / 2);
+
 export function ManualAdjustmentsDialog({
   open,
   year,
@@ -31,6 +34,38 @@ export function ManualAdjustmentsDialog({
   onSave: () => void;
 }) {
   if (!open) return null;
+  const totalDays =
+    parseDraftNumber(draft.annualUsed) +
+    parseDraftNumber(draft.rttUsed) +
+    parseDraftNumber(draft.fractionUsed);
+  const totalSundays =
+    parseDraftNumber(draft.sundayLeaveJanJun) +
+    parseDraftNumber(draft.sundayLeaveJulSep) +
+    parseDraftNumber(draft.sundayLeaveOctNov) +
+    parseDraftNumber(draft.sundayLeaveDec);
+  const hasValues = totalDays > 0 || totalSundays > 0;
+  const summaryParts = [
+    totalDays > 0 ? `${totalDays.toLocaleString("fr-FR")} jour${s(totalDays)} de congé` : "",
+    totalSundays > 0 ? `${totalSundays.toLocaleString("fr-FR")} dimanche${s(totalSundays)}` : "",
+  ].filter(Boolean);
+
+  const stepField = (key: keyof ManualYearAdjustments, delta: number, max: number) =>
+    setDraft((current) => {
+      const next = Math.min(max, Math.max(0, parseDraftNumber(current[key]) + delta));
+      return { ...current, [key]: formatDraftNumber(next) };
+    });
+
+  const resetAll = () =>
+    setDraft({
+      annualUsed: "0",
+      rttUsed: "0",
+      fractionUsed: "0",
+      sundayLeaveJanJun: "0",
+      sundayLeaveJulSep: "0",
+      sundayLeaveOctNov: "0",
+      sundayLeaveDec: "0",
+    });
+
   return (
     <div
       className="modal-backdrop manual-adjustments-backdrop"
@@ -43,103 +78,173 @@ export function ManualAdjustmentsDialog({
         aria-modal="true"
         aria-labelledby="manual-adjustments-title"
       >
-        <button className="modal-close" type="button" onClick={onClose} aria-label="Fermer">
-          ×
-        </button>
-        <span className="step-label">Rattrapage {year}</span>
-        <h2 id="manual-adjustments-title">Mes absences avant l’application</h2>
-        <p className="manual-adjustments-intro">
-          Indiquez uniquement ce qui n’est pas déjà enregistré dans le planning.
-          Les nouvelles demandes seront ensuite ajoutées automatiquement.
-        </p>
-
-        <section className="manual-adjustment-section">
-          <div className="manual-adjustment-heading">
-            <span aria-hidden="true">1</span>
-            <div>
-              <h3>Jours déjà pris sans date</h3>
-              <p>Ces nombres sont directement déduits de vos soldes {year}.</p>
-            </div>
-          </div>
-          <div className="manual-leave-inputs">
-            {([
-              ["annualUsed", "Congés annuels", LEAVE_ALLOWANCES.annual],
-              ["rttUsed", "RTT", LEAVE_ALLOWANCES.rtt],
-              ["fractionUsed", "Fractionnement", LEAVE_ALLOWANCES.fraction],
-            ] as const).map(([key, label, allowance]) => (
-              <label key={key}>
-                <span>{label}</span>
-                <span className="manual-number-field">
-                  <input
-                    type="number"
-                    min="0"
-                    max={allowance}
-                    step="0.5"
-                    inputMode="decimal"
-                    value={draft[key]}
-                    onChange={(event) =>
-                      setDraft((current) => ({
-                        ...current,
-                        [key]: event.target.value,
-                      }))
-                    }
-                  />
-                  <small>jour{s(Number(draft[key]) || 0)}</small>
-                </span>
-              </label>
-            ))}
-          </div>
-        </section>
-
-        <section className="manual-adjustment-section sunday-adjustment-section">
-          <div className="manual-adjustment-heading">
-            <span aria-hidden="true">2</span>
-            <div>
-              <h3>Dimanches posés en congé</h3>
-              <p>
-                Ils sont retirés des dimanches travaillés avant le calcul de chaque
-                prime.
-              </p>
-            </div>
-          </div>
-          <div className="manual-sunday-inputs">
-            {([
-              ["sundayLeaveJanJun", "Janvier à juin", "Prime de juillet"],
-              ["sundayLeaveJulSep", "Juillet à septembre", "Prime d’octobre"],
-              ["sundayLeaveOctNov", "Octobre à novembre", "Prime de décembre"],
-              ["sundayLeaveDec", "Décembre", `Prime de janvier ${year + 1}`],
-            ] as const).map(([key, period, pay]) => (
-              <label key={key}>
-                <span className="manual-sunday-period">
-                  <strong>{period}</strong>
-                  <small>→ {pay}</small>
-                </span>
-                <span className="manual-number-field">
-                  <input
-                    type="number"
-                    min="0"
-                    max="53"
-                    step="1"
-                    inputMode="numeric"
-                    value={draft[key]}
-                    onChange={(event) =>
-                      setDraft((current) => ({
-                        ...current,
-                        [key]: event.target.value,
-                      }))
-                    }
-                    aria-label={`Dimanches posés de ${period.toLowerCase()}`}
-                  />
-                  <small>dimanche{s(Number(draft[key]) || 0)}</small>
-                </span>
-              </label>
-            ))}
-          </div>
-          <p className="manual-sunday-help">
-            Les dimanches couverts par un congé daté dans l’application sont déjà
-            comptés : ne les ajoutez pas ici.
+        <header className="manual-adjustments-head">
+          <button className="modal-close" type="button" onClick={onClose} aria-label="Fermer">
+            ×
+          </button>
+          <span className="step-label">Reprise sans dates</span>
+          <h2 id="manual-adjustments-title">Absences déjà prises en {year}</h2>
+          <p className="manual-adjustments-intro">
+            Indiquez uniquement ce qui n’est pas déjà dans le planning : les nouvelles demandes s’y ajoutent ensuite automatiquement.
           </p>
-        </section>
+        </header>
+
+        <div className="manual-adjustments-body">
+          {hasValues ? (
+            <div className="manual-adjustments-live" role="status">
+              <span>
+                <strong>Repris :</strong> {summaryParts.join(" · ")}
+              </span>
+              <button type="button" className="manual-adjustments-reset" onClick={resetAll}>
+                Tout remettre à 0
+              </button>
+            </div>
+          ) : null}
+
+          <section className="manual-adjustment-section">
+            <div className="manual-adjustment-heading">
+              <span aria-hidden="true">1</span>
+              <div>
+                <h3>Jours déjà pris sans date</h3>
+                <p>Déduits directement de vos soldes {year}.</p>
+              </div>
+            </div>
+            <div className="manual-leave-inputs">
+              {([
+                ["annualUsed", "Congés annuels", "Journées ou ½ journées", TYPE_COLORS.annual, LEAVE_ALLOWANCES.annual, 0.5],
+                ["rttUsed", "RTT", "Journées entières", TYPE_COLORS.rtt, LEAVE_ALLOWANCES.rtt, 1],
+                ["fractionUsed", "Fractionnement", "Journées entières", TYPE_COLORS.fraction, LEAVE_ALLOWANCES.fraction, 1],
+              ] as const).map(([key, label, hint, color, allowance, step]) => {
+                const value = parseDraftNumber(draft[key]);
+                return (
+                  <div
+                    key={key}
+                    className={`manual-counter-row${value > 0 ? " is-active" : ""}`}
+                    style={{ "--row-accent": color } as CSSProperties}
+                  >
+                    <label className="manual-counter-label" htmlFor={`manual-${key}`}>
+                      <strong>{label}</strong>
+                      <small>{hint}</small>
+                    </label>
+                    <div className="manual-stepper">
+                      <button
+                        type="button"
+                        className="manual-step-btn"
+                        disabled={value <= 0}
+                        aria-label={`Retirer ${step.toLocaleString("fr-FR")} jour de ${label}`}
+                        onClick={() => stepField(key, -step, allowance)}
+                      >
+                        −
+                      </button>
+                      <span className="manual-number-field">
+                        <input
+                          id={`manual-${key}`}
+                          type="number"
+                          min="0"
+                          max={allowance}
+                          step="0.5"
+                          inputMode="decimal"
+                          value={draft[key]}
+                          onFocus={(event) => event.currentTarget.select()}
+                          onChange={(event) =>
+                            setDraft((current) => ({
+                              ...current,
+                              [key]: event.target.value,
+                            }))
+                          }
+                        />
+                        <small aria-hidden="true">j</small>
+                      </span>
+                      <button
+                        type="button"
+                        className="manual-step-btn"
+                        disabled={value >= allowance}
+                        aria-label={`Ajouter ${step.toLocaleString("fr-FR")} jour de ${label}`}
+                        onClick={() => stepField(key, step, allowance)}
+                      >
+                        +
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
+          <section className="manual-adjustment-section sunday-adjustment-section">
+            <div className="manual-adjustment-heading">
+              <span aria-hidden="true">2</span>
+              <div>
+                <h3>Dimanches posés en congé</h3>
+                <p>Retirés des dimanches travaillés avant le calcul de chaque prime.</p>
+              </div>
+            </div>
+            <div className="manual-sunday-inputs">
+              {([
+                ["sundayLeaveJanJun", "Janvier à juin", "Prime de juillet"],
+                ["sundayLeaveJulSep", "Juillet à septembre", "Prime d’octobre"],
+                ["sundayLeaveOctNov", "Octobre à novembre", "Prime de décembre"],
+                ["sundayLeaveDec", "Décembre", `Prime de janvier ${year + 1}`],
+              ] as const).map(([key, period, pay]) => {
+                const value = parseDraftNumber(draft[key]);
+                return (
+                  <div
+                    key={key}
+                    className={`manual-counter-row manual-sunday-row${value > 0 ? " is-active" : ""}`}
+                  >
+                    <label className="manual-sunday-period" htmlFor={`manual-${key}`}>
+                      <strong>{period}</strong>
+                      <small>→ {pay}</small>
+                    </label>
+                    <div className="manual-stepper">
+                      <button
+                        type="button"
+                        className="manual-step-btn"
+                        disabled={value <= 0}
+                        aria-label={`Retirer 1 dimanche de ${period.toLowerCase()}`}
+                        onClick={() => stepField(key, -1, 53)}
+                      >
+                        −
+                      </button>
+                      <span className="manual-number-field">
+                        <input
+                          id={`manual-${key}`}
+                          type="number"
+                          min="0"
+                          max="53"
+                          step="1"
+                          inputMode="numeric"
+                          value={draft[key]}
+                          onFocus={(event) => event.currentTarget.select()}
+                          onChange={(event) =>
+                            setDraft((current) => ({
+                              ...current,
+                              [key]: event.target.value,
+                            }))
+                          }
+                          aria-label={`Dimanches posés de ${period.toLowerCase()}`}
+                        />
+                        <small aria-hidden="true">dim.</small>
+                      </span>
+                      <button
+                        type="button"
+                        className="manual-step-btn"
+                        disabled={value >= 53}
+                        aria-label={`Ajouter 1 dimanche de ${period.toLowerCase()}`}
+                        onClick={() => stepField(key, 1, 53)}
+                      >
+                        +
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            <p className="manual-sunday-help">
+              Les dimanches couverts par un congé daté dans l’application sont déjà comptés : ne les ajoutez pas ici.
+            </p>
+          </section>
+        </div>
 
         <div className="modal-actions">
           <button className="secondary-button" type="button" onClick={onClose}>

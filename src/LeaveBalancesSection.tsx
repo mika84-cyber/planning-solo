@@ -223,8 +223,7 @@ export function LeaveBalancesSection({
                 </small>
                 {balance.manualUsed > 0 ? (
                   <small className="manual-balance-note">
-                    dont {balance.manualUsed.toLocaleString("fr-FR")} saisi
-                    {s(balance.manualUsed)} sans date
+                    dont {balance.manualUsed.toLocaleString("fr-FR")} sans date
                   </small>
                 ) : null}
               </button>
@@ -250,9 +249,14 @@ export function LeaveBalancesSection({
             <small>Ajouter un historique sans renseigner chaque date</small>
           </span>
           <span className="manual-adjustments-summary">
-            {manualSundayLeaveTotal
-              ? `${manualSundayLeaveTotal} dimanche${s(manualSundayLeaveTotal)}`
-              : "Configurer"}
+            {(() => {
+              const manualDays = balances.reduce((total, item) => total + item.manualUsed, 0);
+              const parts = [
+                manualDays > 0 ? `${manualDays.toLocaleString("fr-FR")} j` : "",
+                manualSundayLeaveTotal > 0 ? `${manualSundayLeaveTotal} dimanche${s(manualSundayLeaveTotal)}` : "",
+              ].filter(Boolean);
+              return parts.length ? parts.join(" · ") : "Configurer";
+            })()}
             <i aria-hidden="true">{"\u202f"}›</i>
           </span>
         </button>

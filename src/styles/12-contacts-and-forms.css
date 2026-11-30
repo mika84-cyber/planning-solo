@@ -157,8 +157,7 @@
 .cet-subsection,
 .cet-deposit-preview,
 .cet-history,
-.cet-operation-form,
-.sick-request-panel .request-bottom {
+.cet-operation-form {
   border-width: 2px;
   border-color: var(--border-card);
   box-shadow: 0 3px 10px rgba(58, 51, 44, 0.045);

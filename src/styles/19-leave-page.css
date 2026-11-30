@@ -166,7 +166,7 @@
 .leave-balances-direct .leave-balance-grid button.leave-balance-stock {
   grid-column: span 2;
   display: grid;
-  align-content: center;
+  align-content: start;
   justify-items: center;
   gap: 6px;
   border-radius: 16px;
@@ -285,349 +285,68 @@
 }
 
 /* ---- Règles des congés (LeaveInfoCard) ------------------------------------- */
+.leave-info-card { margin: 0 0 12px; overflow: hidden; border: 1px solid var(--border-card); border-left: 4px solid var(--accent); border-radius: 14px; background: #fbf6ef; box-shadow: none; }
+.leave-info-card > summary { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; align-items: center; gap: 11px; min-height: 60px; padding: 9px 13px; background: linear-gradient(135deg, var(--accent-soft), #fff9f2 75%); color: var(--text); cursor: pointer; list-style: none; }
+.leave-info-card > summary::-webkit-details-marker { display: none; }
+.leave-info-card > summary:hover { background: color-mix(in srgb, var(--accent-soft) 88%, var(--accent)); }
+.leave-info-icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px; background: var(--accent); color: #fff; }
+.leave-info-icon svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round; }
+.leave-info-copy { display: grid; gap: 1px; min-width: 0; }
+.leave-info-kicker { color: var(--accent); font-size: 0.65rem; font-style: normal; font-weight: 850; letter-spacing: 0.09em; text-transform: uppercase; line-height: 1.1; }
+.leave-info-copy strong { color: var(--accent-strong); font-family: var(--font-display); font-size: 1.04rem; font-weight: 700; line-height: 1.18; }
+.leave-info-copy small { overflow: hidden; color: #6b4a3c; font-size: 0.72rem; font-weight: 700; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
+.leave-info-card > summary > em { display: flex; align-items: center; gap: 5px; border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); border-radius: 999px; padding: 5px 11px; background: #fff; color: var(--accent-strong); font-size: 12px; font-style: normal; font-weight: 800; white-space: nowrap; }
+.leave-info-card > summary > em svg { width: 13px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.14s ease; }
+.leave-info-card[open] > summary > em svg { transform: rotate(180deg); }
+.leave-info-card:not([open]) .leave-info-hide, .leave-info-card[open] .leave-info-show { display: none; }
 
-/* Une ligne au-dessus des soldes, en bleu ardoise froid, distinct des tuiles
-   de soldes : il s'agit de règles et non d'un décompte. Un fin liseré noir,
-   fermée comme ouverte, détache la carte des soldes ; le bandeau du titre
-   reprend le terracotta pâle de « Formulaire vierge ». */
-.leave-info-card {
-  margin: 0 0 12px;
-  overflow: hidden;
-  border: 1px solid var(--border-card);
-  border-radius: 12px;
-  background: #fbf6ef;
-  box-shadow: none;
-}
-.leave-info-card > summary {
-  display: grid;
-  grid-template-columns: 40px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 12px;
-  min-height: 64px;
-  padding: 10px 14px;
-  background: var(--accent-soft);
-  color: var(--text);
-  cursor: pointer;
-  list-style: none;
-}
-.leave-info-card > summary::-webkit-details-marker {
-  display: none;
-}
-.leave-info-card > summary:hover {
-  background: color-mix(in srgb, var(--accent-soft) 88%, var(--accent));
-}
-.leave-info-icon {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 11px;
-  background: var(--accent);
-  color: #fff;
-}
-.leave-info-icon svg {
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.leave-info-copy {
-  display: grid;
-  gap: 1px;
-  min-width: 0;
-}
-.leave-info-kicker {
-  color: var(--accent);
-  font-size: 0.6875rem;
-  font-style: normal;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-.leave-info-copy strong {
-  color: var(--accent-strong);
-  font-family: var(--font-display);
-  font-size: 1.08rem;
-  font-weight: 600;
-}
-/* Brun sourd : distinct du titre, et lisible sur le fond pâle (contraste 6:1). */
-.leave-info-copy small {
-  color: #6b4a3c;
-  font-size: 0.74rem;
-  font-weight: 700;
-}
-.leave-info-card > summary > em {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
-  border-radius: 999px;
-  padding: 5px 11px;
-  background: #fff;
-  color: var(--accent-strong);
-  font-size: 12px;
-  font-style: normal;
-  font-weight: 800;
-  white-space: nowrap;
-}
-.leave-info-card > summary > em svg {
-  width: 13px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transition: transform 0.14s ease;
-}
-.leave-info-card[open] > summary > em svg {
-  transform: rotate(180deg);
-}
-.leave-info-card:not([open]) .leave-info-hide,
-.leave-info-card[open] .leave-info-show {
-  display: none;
-}
-
-/* Le détail (allégé le 8 novembre 2026) : fond sable, trois cartes blanches
-   sans liseré — le report en terracotta, le fractionnement en vert, les congés
-   exceptionnels en violet, un point de couleur devant chaque titre, plus de
-   pastilles. */
-.leave-info-content {
-  border-top: 1px solid var(--border-card);
-  padding: 12px 10px;
-  background: #fbf6ef;
-}
-.leave-info-content .sunday-dates-close {
-  border-color: var(--border-card);
-  color: var(--accent-strong);
-}
-.leave-info-sections {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
-  gap: 12px;
-}
-.leave-info-content section {
-  --info-accent: #b35a36;
-  --info-soft: #f7e3d8;
-  --info-ink: #8a3d22;
-  display: grid;
-  align-content: start;
-  gap: 9px;
-  border: 1px solid #e6ded3;
-  border-radius: 14px;
-  padding: 13px 12px 12px;
-  background: #fff;
-}
+.leave-info-content { border-top: 1px solid var(--border-card); padding: 12px 10px; background: #fbf6ef; }
+.leave-info-content .sunday-dates-close { border-color: var(--border-card); color: var(--accent-strong); }
+.leave-info-sections { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 11px; }
+.leave-info-content section { --info-accent: #b35a36; --info-soft: #f7e3d8; --info-ink: #8a3d22; display: grid; align-content: start; gap: 9px; border: 1px solid #e6ded3; border-top: 3px solid var(--info-accent); border-radius: 14px; padding: 12px; background: #fff; }
 .leave-info-content section.leave-info-fraction { --info-accent: #2f7a5e; --info-soft: #dff0e8; --info-ink: #1f5c45; }
 .leave-info-content section.leave-info-exceptional { --info-accent: #6a4fa3; --info-soft: #ebe5f6; --info-ink: #4d3780; }
-.leave-info-content h3 {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  border-bottom: 0;
-  padding-bottom: 0;
-  color: var(--info-ink);
-  font-family: var(--font-display);
-  font-size: 1.04rem;
-  font-weight: 600;
-}
-.leave-info-content h3::before {
-  content: "";
-  flex: none;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--info-accent);
-}
-.leave-info-content p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.82rem;
-}
-.leave-info-rows {
-  display: grid;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.leave-info-rows li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px 10px;
-  padding: 7px 0;
-}
-.leave-info-rows li + li {
-  border-top: 1px solid #efe8de;
-}
-.leave-info-rows li > span {
-  display: grid;
-  flex: 1 1 0;
-  gap: 1px;
-  min-width: 150px;
-}
-.leave-info-rows strong {
-  font-size: 0.86rem;
-  line-height: 1.25;
-}
-.leave-info-rows small {
-  color: var(--muted);
-  font-size: 0.74rem;
-  line-height: 1.3;
-}
-/* Les jours, en chiffres de la couleur de l'encadré, sans pastille. */
-.leave-info-rows b,
-.leave-info-steps b {
-  flex: none;
-  font-size: 0.88rem;
-  font-weight: 900;
-  white-space: nowrap;
-}
-.leave-info-content section .leave-info-rows b,
-.leave-info-content section .leave-info-steps b {
-  color: var(--info-ink);
-}
-.leave-info-months {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 4px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-/* Les mois qui comptent, pleins ; les autres, en creux. */
-.leave-info-months li {
-  border: 1px solid #e6ded3;
-  border-radius: 7px;
-  padding: 4px 0;
-  background: #fff;
-  color: #b3a697;
-  font-size: 0.68rem;
-  font-weight: 800;
-  text-align: center;
-}
-.leave-info-content section .leave-info-months li.counts {
-  border-color: var(--info-accent);
-  background: var(--info-accent);
-  color: #fff;
-}
-/* Les deux paliers, une ligne chacun : « 4 jours posés … +1 jour ». */
-.leave-info-steps {
-  display: grid;
-  overflow: hidden;
-  border: 1px solid #efe8de;
-  border-radius: 12px;
-}
-.leave-info-steps p {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  margin: 0;
-  padding: 8px 12px;
-  background: #fff;
-}
-.leave-info-steps p + p {
-  border-top: 1px solid #efe8de;
-}
-.leave-info-steps strong {
-  color: var(--text);
-  font-size: 0.95rem;
-}
-.leave-info-steps span {
-  flex: 1;
-  color: var(--muted);
-  font-size: 0.74rem;
-}
-.leave-info-steps b {
-  font-size: 0.95rem;
-}
-.leave-info-content .leave-info-note {
-  color: var(--muted);
-  font-size: 0.74rem;
-  line-height: 1.35;
-}
-/* Report : une échéance par bloc, la date en éphéméride à gauche. */
-.leave-info-deadline {
-  display: grid;
-  grid-template-columns: 40px minmax(0, 1fr);
-  align-items: start;
-  gap: 10px;
-}
-.leave-info-deadline + .leave-info-deadline {
-  border-top: 1px solid #efe8de;
-  padding-top: 10px;
-}
-/* L'éphéméride : le jour et le mois dans un carré pâle de la couleur de
-   l'encadré. */
-.leave-info-date {
-  display: grid;
-  justify-items: center;
-  overflow: hidden;
-  border-radius: 9px;
-  padding: 5px 0 4px;
-  background: var(--info-soft);
-  line-height: 1;
-}
-.leave-info-date b {
-  color: var(--info-ink);
-  font-family: var(--font-display);
-  font-size: 1.25rem;
-  font-weight: 600;
-}
-.leave-info-deadline .leave-info-date small {
-  width: 100%;
-  padding: 2px 0 0;
-  color: var(--info-ink);
-  font-size: 0.56rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  text-align: center;
-  text-transform: uppercase;
-}
-.leave-info-deadline > span:last-child {
-  display: grid;
-  gap: 4px;
-  min-width: 0;
-}
-.leave-info-deadline strong {
-  color: var(--text);
-  font-size: 0.9rem;
-  line-height: 1.25;
-}
-.leave-info-deadline small {
-  color: var(--muted);
-  font-size: 0.74rem;
-  line-height: 1.35;
-}
-/* Congés reportables : une phrase dans la couleur de l'encadré, qui passe à la
-   ligne sans séparateur orphelin (« Congés annuels, jours de fractionnement
-   et fériés en récupération »). */
-.leave-info-tags {
-  display: block;
-  margin: 0;
-  padding: 0;
-  color: var(--info-ink);
-  font-size: 0.78rem;
-  font-weight: 800;
-  line-height: 1.35;
-  list-style: none;
-}
-.leave-info-tags li {
-  display: inline;
-}
-.leave-info-tags li + li {
-  text-transform: lowercase;
-}
-.leave-info-tags li + li::before {
-  content: ", ";
-}
-.leave-info-tags li:last-child::before {
-  content: " et ";
-}
+.leave-info-content h3 { display: flex; align-items: center; gap: 8px; margin: 0; border-bottom: 0; padding-bottom: 0; color: var(--info-ink); font-family: var(--font-display); font-size: 1.04rem; font-weight: 700; }
+.leave-info-content h3::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--info-accent); }
+.leave-info-content p { margin: 0; color: var(--muted); font-size: 0.82rem; }
+.leave-info-rows { display: grid; margin: 0; padding: 0; list-style: none; }
+.leave-info-rows li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; padding: 7px 0; }
+.leave-info-rows li + li { border-top: 1px solid #efe8de; }
+.leave-info-rows li > span { display: grid; flex: 1 1 0; gap: 1px; min-width: 150px; }
+.leave-info-rows strong { font-size: 0.86rem; line-height: 1.25; }
+.leave-info-rows small { color: var(--muted); font-size: 0.74rem; line-height: 1.3; }
+.leave-info-rows b, .leave-info-steps b { flex: none; border-radius: 999px; padding: 2px 8px; background: var(--info-soft); font-size: 0.8rem; font-weight: 850; white-space: nowrap; }
+.leave-info-content section .leave-info-rows b, .leave-info-content section .leave-info-steps b { color: var(--info-ink); }
+.leave-info-months { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; }
+.leave-info-months li { border: 1px solid #e6ded3; border-radius: 7px; padding: 4px 0; background: #fff; color: #b3a697; font-size: 0.68rem; font-weight: 800; text-align: center; }
+.leave-info-content section .leave-info-months li.counts { border-color: var(--info-accent); background: var(--info-accent); color: #fff; }
+.leave-info-months-legend { color: var(--muted); font-size: 0.72rem; line-height: 1.3; }
+.leave-info-months-legend b { color: var(--info-ink); font-weight: 800; }
+.leave-info-steps { display: grid; overflow: hidden; border: 1px solid #efe8de; border-radius: 12px; }
+.leave-info-steps p { display: flex; align-items: center; gap: 6px; margin: 0; padding: 8px 11px; background: #fff; }
+.leave-info-steps p + p { border-top: 1px solid #efe8de; }
+.leave-info-steps strong { color: var(--text); font-size: 0.92rem; }
+.leave-info-steps span { flex: 1; color: var(--muted); font-size: 0.75rem; }
+.leave-info-content .leave-info-note { color: var(--muted); font-size: 0.74rem; line-height: 1.38; }
+.leave-info-deadline { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: start; gap: 10px; }
+.leave-info-deadline + .leave-info-deadline { border-top: 1px solid #efe8de; padding-top: 10px; }
+.leave-info-date { display: grid; justify-items: center; overflow: hidden; border: 1px solid color-mix(in srgb, var(--info-accent) 26%, transparent); border-top: 4px solid var(--info-accent); border-radius: 9px; padding: 4px 0; background: var(--info-soft); line-height: 1; }
+.leave-info-date b { color: var(--info-ink); font-family: var(--font-display); font-size: 1.2rem; font-weight: 700; }
+.leave-info-deadline .leave-info-date small { width: 100%; padding: 2px 0 0; color: var(--info-ink); font-size: 0.56rem; font-weight: 800; letter-spacing: 0.04em; text-align: center; text-transform: uppercase; }
+.leave-info-deadline > span:last-child { display: grid; gap: 4px; min-width: 0; }
+.leave-info-deadline strong { color: var(--text); font-size: 0.9rem; line-height: 1.25; }
+.leave-info-deadline small { color: var(--muted); font-size: 0.74rem; line-height: 1.35; }
+.leave-info-tags { display: block; margin: 0; padding: 0; color: var(--info-ink); font-size: 0.78rem; font-weight: 800; line-height: 1.35; list-style: none; }
+.leave-info-tags li { display: inline; }
+.leave-info-tags li + li { text-transform: lowercase; }
+.leave-info-tags li + li::before { content: ", "; }
+.leave-info-tags li:last-child::before { content: " et "; }
+.leave-info-quick { margin-top: 11px; border: 1px solid #e6ded3; border-radius: 14px; padding: 11px 12px; background: #fff; }
+.leave-info-quick h4 { margin: 0 0 8px; color: var(--muted); font-size: 0.7rem; font-weight: 850; letter-spacing: 0.08em; text-transform: uppercase; }
+.leave-info-quick ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 8px 12px; margin: 0; padding: 0; list-style: none; }
+.leave-info-quick li { display: grid; gap: 2px; font-size: 0.76rem; line-height: 1.35; }
+.leave-info-quick strong { color: var(--text); font-weight: 800; }
+.leave-info-quick span { color: var(--muted); }
 
 /* ---- Zone d'outils : heures, mécénats, CET -------------------------------- */
 
@@ -1135,8 +854,7 @@
     height: 34px;
     padding: 0;
   }
-  .leave-info-card > summary > em > span,
-  .leave-info-copy small {
+  .leave-info-card > summary > em > span {
     display: none;
   }
   .leave-info-content {

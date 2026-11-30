@@ -126,4 +126,23 @@ describe("LeaveBalancesSection", () => {
     expect(html).toContain("leave-reminder-badge");
     expect(html).toContain('aria-label="Poser des CA"');
   });
+
+  it("résume aussi les jours de congés repris sans date sur le bouton de reprise", () => {
+    const html = renderToStaticMarkup(
+      <LeaveBalancesSection
+        year={2026}
+        totalRemaining={26.5}
+        balances={[
+          { type: "annual", allowance: 29, manualUsed: 3.5, used: 3.5, taken: 3.5, upcoming: 0, remaining: 25.5, details: [] },
+          { type: "rtt", allowance: 15, manualUsed: 2, used: 2, taken: 2, upcoming: 0, remaining: 13, details: [] },
+        ]}
+        countedOnly={countedOnly}
+        manualSundayLeaveTotal={2}
+        onYearChange={vi.fn()}
+        onSelectBalance={vi.fn()}
+        onOpenManualAdjustments={vi.fn()}
+      />,
+    );
+    expect(html).toContain("5,5 j · 2 dimanches");
+  });
 });

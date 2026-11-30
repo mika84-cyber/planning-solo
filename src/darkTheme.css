@@ -253,10 +253,14 @@ html[data-theme="dark"] .pay-bulletin .pay-bulletin-bar .meal,
 html[data-theme="dark"] .pay-bulletin .pay-bulletin-legend .meal::before { background: #d9a27e; }
 /* Règles des congés. Chaque encadré garde sa couleur : pastilles, éphémérides et intitulé
    teintés de son accent, au lieu du même brun sombre partout. */
+html[data-theme="dark"] .leave-info-card > summary { background: linear-gradient(135deg, #2d221b, #231e1b 75%); }
+html[data-theme="dark"] .leave-info-copy small { color: #c7b5a6; }
+html[data-theme="dark"] .leave-info-card > summary > em { border-color: rgba(236, 169, 135, 0.32); background: #2d2520; color: #f1b698; }
 html[data-theme="dark"] .leave-info-content section {
   --info-soft: color-mix(in srgb, var(--info-accent) 34%, #1f1d1b);
   --info-ink: color-mix(in srgb, var(--info-accent) 42%, #fff);
 }
+html[data-theme="dark"] .leave-info-quick { border-color: #352e28; background: #1e1a17; }
 html[data-theme="dark"] .leave-info-content section .leave-info-date { border-color: color-mix(in srgb, var(--info-accent) 60%, #1f1d1b); background: color-mix(in srgb, var(--info-accent) 14%, #1f1d1b); }
 /* Fractionnement : la conversion automatique rendait les douze mois presque
    pareils (deux fonds sombres voisins, deux textes clairs). Les mois qui
@@ -440,3 +444,5 @@ html[data-theme="dark"] .leave-reminder { --rem-accent: #e5a35d; border-color: c
 html[data-theme="dark"] .leave-reminder.tone-urgent { --rem-accent: #ee93a0; }
 html[data-theme="dark"] .leave-reminder-badge { background: color-mix(in srgb, var(--rem-accent) 18%, #1d1916); }
 html[data-theme="dark"] .app-shell .leave-reminder-action { border-color: color-mix(in srgb, var(--rem-accent) 34%, #332c26); background: color-mix(in srgb, var(--rem-accent) 14%, #1d1916); color: var(--rem-accent); }
+html[data-theme="dark"] .modal-card.manual-adjustments-modal { --ma-head: #26201b; --ma-head-bd: #362e27; --ma-sec: #221d19; --ma-sec-bd: #352e28; --ma-sun: #262018; --ma-sun-bd: #4a3a22; --ma-row: #1c1815; --ma-sun-tx: #e5b77a; --ma-help: #e5b77a; }
+html[data-theme="dark"] .manual-sunday-row { --row-accent: #e5a35d; }
