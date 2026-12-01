@@ -90,17 +90,6 @@ export function ManualAdjustmentsDialog({
         </header>
 
         <div className="manual-adjustments-body">
-          {hasValues ? (
-            <div className="manual-adjustments-live" role="status">
-              <span>
-                <strong>Repris :</strong> {summaryParts.join(" · ")}
-              </span>
-              <button type="button" className="manual-adjustments-reset" onClick={resetAll}>
-                Tout remettre à 0
-              </button>
-            </div>
-          ) : null}
-
           <section className="manual-adjustment-section">
             <div className="manual-adjustment-heading">
               <span aria-hidden="true">1</span>
@@ -153,7 +142,6 @@ export function ManualAdjustmentsDialog({
                             }))
                           }
                         />
-                        <small aria-hidden="true">j</small>
                       </span>
                       <button
                         type="button"
@@ -224,7 +212,6 @@ export function ManualAdjustmentsDialog({
                           }
                           aria-label={`Dimanches posés de ${period.toLowerCase()}`}
                         />
-                        <small aria-hidden="true">dim.</small>
                       </span>
                       <button
                         type="button"
@@ -245,6 +232,17 @@ export function ManualAdjustmentsDialog({
             </p>
           </section>
         </div>
+
+        {hasValues ? (
+          <div className="manual-adjustments-live" role="status">
+            <span>
+              <strong>Repris :</strong> {summaryParts.join(" · ")}
+            </span>
+            <button type="button" className="manual-adjustments-reset" onClick={resetAll}>
+              Tout remettre à 0
+            </button>
+          </div>
+        ) : null}
 
         <div className="modal-actions">
           <button className="secondary-button" type="button" onClick={onClose}>

@@ -285,7 +285,7 @@
 }
 
 /* ---- Règles des congés (LeaveInfoCard) ------------------------------------- */
-.leave-info-card { margin: 0 0 12px; overflow: hidden; border: 1px solid var(--border-card); border-left: 4px solid var(--accent); border-radius: 14px; background: #fbf6ef; box-shadow: none; }
+.leave-info-card { margin: 0 0 12px; overflow: hidden; border: 1px solid var(--border-card); border-radius: 14px; background: #fbf6ef; box-shadow: none; }
 .leave-info-card > summary { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; align-items: center; gap: 11px; min-height: 60px; padding: 9px 13px; background: linear-gradient(135deg, var(--accent-soft), #fff9f2 75%); color: var(--text); cursor: pointer; list-style: none; }
 .leave-info-card > summary::-webkit-details-marker { display: none; }
 .leave-info-card > summary:hover { background: color-mix(in srgb, var(--accent-soft) 88%, var(--accent)); }
@@ -303,7 +303,7 @@
 .leave-info-content { border-top: 1px solid var(--border-card); padding: 12px 10px; background: #fbf6ef; }
 .leave-info-content .sunday-dates-close { border-color: var(--border-card); color: var(--accent-strong); }
 .leave-info-sections { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 11px; }
-.leave-info-content section { --info-accent: #b35a36; --info-soft: #f7e3d8; --info-ink: #8a3d22; display: grid; align-content: start; gap: 9px; border: 1px solid #e6ded3; border-top: 3px solid var(--info-accent); border-radius: 14px; padding: 12px; background: #fff; }
+.leave-info-content section { --info-accent: #b35a36; --info-soft: #f7e3d8; --info-ink: #8a3d22; display: grid; align-content: start; gap: 9px; border: 1px solid #e6ded3; border-left: 3px solid var(--info-accent); border-radius: 14px; padding: 12px; background: #fff; }
 .leave-info-content section.leave-info-fraction { --info-accent: #2f7a5e; --info-soft: #dff0e8; --info-ink: #1f5c45; }
 .leave-info-content section.leave-info-exceptional { --info-accent: #6a4fa3; --info-soft: #ebe5f6; --info-ink: #4d3780; }
 .leave-info-content h3 { display: flex; align-items: center; gap: 8px; margin: 0; border-bottom: 0; padding-bottom: 0; color: var(--info-ink); font-family: var(--font-display); font-size: 1.04rem; font-weight: 700; }

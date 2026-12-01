@@ -388,7 +388,7 @@
 .manual-adjustments-head h2 { margin: 4px 0 0; font-size: clamp(1.18rem, 3.2vw, 1.38rem); line-height: 1.2; }
 .manual-adjustments-intro { margin: 6px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.45; }
 .manual-adjustments-body { flex: 1 1 auto; overflow-y: auto; display: grid; gap: 14px; padding: 16px 20px 18px; }
-.manual-adjustments-live { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; border: 1px solid var(--ma-head-bd); border-radius: 12px; padding: 9px 12px; background: var(--ma-sec); color: var(--text); font-size: 12.5px; }
+.manual-adjustments-live { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; border-top: 1px solid var(--ma-head-bd); padding: 8px 20px; background: var(--ma-sec); color: var(--text); font-size: 12.5px; }
 .manual-adjustments-reset { border: 0; padding: 4px 2px; background: none; color: var(--accent); font: inherit; font-size: 12px; font-weight: 800; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 .manual-adjustment-section { display: grid; gap: 10px; min-width: 0; border: 1px solid var(--ma-sec-bd); border-radius: 16px; padding: 14px; background: var(--ma-sec); }
 .sunday-adjustment-section { border-color: var(--ma-sun-bd); background: var(--ma-sun); }
@@ -398,7 +398,7 @@
 .manual-adjustment-heading h3 { margin: 0 0 2px; font-size: 14.5px; line-height: 1.25; }
 .manual-adjustment-heading p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.4; }
 .manual-leave-inputs, .manual-sunday-inputs { display: grid; gap: 8px; }
-.manual-counter-row { --row-accent: var(--accent); display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; border: 1px solid var(--ma-sec-bd); border-left: 4px solid var(--row-accent); border-radius: 12px; padding: 9px 11px 9px 12px; background: var(--ma-row); transition: border-color .15s ease, background-color .15s ease; }
+.manual-counter-row { --row-accent: var(--accent); display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; border: 1px solid var(--ma-sec-bd); border-radius: 12px; padding: 9px 11px 9px 12px; background: var(--ma-row); transition: border-color .15s ease, background-color .15s ease; }
 .manual-counter-row.is-active { border-color: color-mix(in srgb, var(--row-accent) 45%, var(--ma-sec-bd)); background: color-mix(in srgb, var(--row-accent) 9%, var(--ma-row)); }
 .manual-sunday-row { --row-accent: #8f590e; }
 .manual-counter-label, .manual-sunday-period { display: grid; gap: 2px; min-width: 0; }
@@ -409,11 +409,10 @@
 .manual-step-btn { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid var(--border-control); border-radius: 10px; background: var(--surface-high); color: var(--text); font: inherit; font-size: 18px; font-weight: 700; line-height: 1; cursor: pointer; }
 .manual-step-btn:hover:not(:disabled) { border-color: var(--row-accent); color: var(--row-accent); }
 .manual-step-btn:disabled { opacity: .35; cursor: default; }
-.manual-number-field { display: inline-flex; align-items: center; gap: 4px; }
-.manual-number-field input { width: 52px; min-height: 36px; border: 1px solid var(--border-control); border-radius: 9px; padding: 5px 4px; background: var(--surface); color: var(--text); font: inherit; font-size: 15px; font-weight: 850; text-align: center; font-variant-numeric: tabular-nums; appearance: textfield; }
+.manual-number-field { display: inline-flex; align-items: center; }
+.manual-number-field input { width: 54px; min-height: 36px; border: 1px solid var(--border-control); border-radius: 9px; padding: 5px 4px; background: var(--surface); color: var(--text); font: inherit; font-size: 15px; font-weight: 850; text-align: center; font-variant-numeric: tabular-nums; appearance: textfield; }
 .manual-number-field input::-webkit-inner-spin-button, .manual-number-field input::-webkit-outer-spin-button { display: none; }
 .manual-counter-row.is-active .manual-number-field input { border-color: var(--row-accent); color: var(--row-accent); }
-.manual-number-field small { width: 24px; color: var(--muted); font-size: 11.5px; font-weight: 700; }
 .manual-sunday-help { margin: 2px 0 0; color: var(--ma-help); font-size: 12px; line-height: 1.4; }
 .manual-adjustments-modal .modal-actions { position: static; flex: none; align-items: stretch; margin: 0; padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--ma-sec-bd); background: var(--ma-row); }
 .manual-adjustments-modal .modal-actions > button { font-size: 13.5px; }
@@ -427,6 +426,7 @@
   .modal-card.manual-adjustments-modal { max-height: calc(100dvh - 20px); }
   .manual-adjustments-head { padding: 15px 44px 12px 15px; }
   .manual-adjustments-body { padding: 13px 15px 15px; }
+  .manual-adjustments-live { padding: 8px 15px; }
   .manual-adjustment-section { padding: 12px; }
   .manual-counter-row { padding: 8px 9px 8px 10px; gap: 8px; }
   .manual-step-btn { width: 34px; height: 34px; }

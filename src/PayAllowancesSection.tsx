@@ -341,42 +341,60 @@ export function PayAllowancesSection({
           </p>
           {/* Le détail des dimanches déjà faits se déplie ici, sous les
               socles : la carte reste un résumé tant qu'on ne le demande pas.
-              Ouvert, il forme un panneau teinté qui commence au bouton et
-              finit par « Masquer les dates ». */}
-          <div className={`sunday-dates-panel${sundayListOpen ? " is-open" : ""}`}>
-          <button
-            type="button"
-            className="allowance-overview-toggle sunday-dates-toggle"
-            aria-expanded={sundayListOpen}
-            aria-controls="sunday-done-list"
-            onClick={() => setSundayListOpen((open) => !open)}
-          >
-            <span className="sunday-dates-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M6 3v3m12-3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13H4V6a1 1 0 0 1 1-1Z" /><path d="M9 14h6" /></svg>
-            </span>
-            <span className="sunday-dates-copy">
-              <strong>Détails des dimanches</strong>
-              <small>
-                {allowances.sundays.length
-                  ? `${sundayCountLabel(allowances.sundayCount)} dimanche${s(allowances.sundayCount)} · ${sundayCountLabel(allowances.sundayDone)} fait${s(allowances.sundayDone)}${
-                      allowances.sundayLeft > 0
-                        ? `, ${sundayCountLabel(allowances.sundayLeft)} à venir`
-                        : ""
-                    }`
-                  : "Aucun dimanche travaillé"}
-              </small>
-            </span>
-            <em>
-              <span className="sunday-dates-action">{sundayListOpen ? "Masquer les dates" : "Voir les dates"}</span>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="m6 9 6 6 6-6" />
-              </svg>
-            </em>
-          </button>
-          {sundayListOpen ? (
-            <SundayDetailsList allowances={allowances} onClose={() => setSundayListOpen(false)} />
-          ) : null}
-          </div>
+              Ouvert, il prolonge l'en-tête en frise chronologique par paie. */}
+          {(() => {
+            const sundayFlatCount = Math.min(allowances.sundayCount, SUNDAY_ALLOWANCE.flatUntil);
+            const sundayPaidCount = sundayTotal.perSundayCount;
+            const sundayUnpaidCount = sundayTotal.unpaid;
+            return (
+              <div className={`sunday-dates-panel${sundayListOpen ? " is-open" : ""}`}>
+                <button
+                  type="button"
+                  className="allowance-overview-toggle sunday-dates-toggle"
+                  aria-expanded={sundayListOpen}
+                  aria-controls="sunday-done-list"
+                  onClick={() => setSundayListOpen((open) => !open)}
+                >
+                  <span className="sunday-dates-icon" aria-hidden="true">
+                    <b>{sundayCountLabel(allowances.sundayCount)}</b>
+                    <i>dim.</i>
+                  </span>
+                  <span className="sunday-dates-copy">
+                    <strong>Détails des dimanches</strong>
+                    <small>
+                      {allowances.sundays.length
+                        ? `${sundayCountLabel(allowances.sundayDone)} fait${s(allowances.sundayDone)}${
+                            allowances.sundayLeft > 0
+                              ? ` · ${sundayCountLabel(allowances.sundayLeft)} à venir`
+                              : ""
+                          }${
+                            sundayPaidCount > 0
+                              ? ` · ${sundayCountLabel(sundayPaidCount)} payé${s(sundayPaidCount)}`
+                              : ""
+                          }`
+                        : "Aucun dimanche travaillé"}
+                    </small>
+                    {allowances.sundayCount > 0 ? (
+                      <span className="sunday-dates-bar" aria-hidden="true">
+                        {sundayFlatCount > 0 ? <i className="flat" style={{ flexGrow: sundayFlatCount }} /> : null}
+                        {sundayPaidCount > 0 ? <i className="paid" style={{ flexGrow: sundayPaidCount }} /> : null}
+                        {sundayUnpaidCount > 0 ? <i className="unpaid" style={{ flexGrow: sundayUnpaidCount }} /> : null}
+                      </span>
+                    ) : null}
+                  </span>
+                  <em>
+                    <span className="sunday-dates-action">{sundayListOpen ? "Masquer les dates" : "Voir les dates"}</span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="m6 9 6 6 6-6" />
+                    </svg>
+                  </em>
+                </button>
+                {sundayListOpen ? (
+                  <SundayDetailsList allowances={allowances} onClose={() => setSundayListOpen(false)} />
+                ) : null}
+              </div>
+            );
+          })()}
         </section>
 
         {/* Ancre : l'accueil renvoie ici quand des fériés restent à trancher. */}

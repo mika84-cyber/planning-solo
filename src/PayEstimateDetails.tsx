@@ -441,9 +441,18 @@ function PayTotalsExplained({
                   {step.detail ? <small>{step.detail}</small> : null}
                 </span>
                 <b>
-                  {step.amount === null
-                    ? "à compléter"
-                    : `${step.sign === "+" || step.sign === "−" ? `${step.sign} ` : step.amount < 0 ? "− " : ""}${euros(Math.abs(step.amount))}`}
+                  {step.amount === null ? (
+                    "à compléter"
+                  ) : (
+                    <>
+                      {step.sign === "+" || step.sign === "−" ? (
+                        <em className={`pay-step-sign ${step.sign === "+" ? "plus" : "minus"}`}>{step.sign} </em>
+                      ) : step.amount < 0 ? (
+                        <em className="pay-step-sign minus">− </em>
+                      ) : null}
+                      {euros(Math.abs(step.amount))}
+                    </>
+                  )}
                 </b>
               </li>
             ))}
@@ -452,8 +461,32 @@ function PayTotalsExplained({
       ) : null}
     </li>
   );
+  const showSplit = brut !== null && brut > 0 && net !== null && estimatedContributions !== null;
+  const splitNet = showSplit ? Math.max(0, net) : 0;
+  const splitContrib = showSplit ? Math.max(0, estimatedContributions + mealVoucherDeduction) : 0;
+  const splitTax = showSplit ? Math.max(0, incomeTax ?? 0) : 0;
+  const netShare = showSplit ? Math.min(100, Math.round((splitNet / brut) * 1000) / 10) : 0;
+  const shortEuros = (value: number) => `${Math.round(value).toLocaleString("fr-FR")}\u00A0€`;
   return (
     <>
+      {showSplit ? (
+        <div className="pay-split-summary">
+          <p className="pay-split-head">
+            <span>Part qui arrive sur votre compte</span>
+            <strong>{percent(netShare)} du brut</strong>
+          </p>
+          <div className="pay-split-track" aria-hidden="true">
+            {splitNet > 0 ? <i className="net" style={{ flexGrow: splitNet }} /> : null}
+            {splitContrib > 0 ? <i className="contrib" style={{ flexGrow: splitContrib }} /> : null}
+            {splitTax > 0 ? <i className="tax" style={{ flexGrow: splitTax }} /> : null}
+          </div>
+          <p className="pay-split-legend">
+            <span className="net">Net {shortEuros(splitNet)}</span>
+            <span className="contrib">{mealVoucherDeduction ? "Retenues" : "Cotis."} {shortEuros(splitContrib)}</span>
+            {splitTax > 0 ? <span className="tax">Impôt {shortEuros(splitTax)}</span> : null}
+          </p>
+        </div>
+      ) : null}
       <h3 className="pay-totals-kicker">Du brut au net</h3>
       <section className="pay-calculation-totals" aria-label="Du brut au net">
         {groups.map((group) => {

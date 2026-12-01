@@ -21,8 +21,10 @@ export function SundayDetailsList({ allowances, onClose }: { allowances: PayAllo
             {allowances.sundays.length > SUNDAY_ALLOWANCE.paidUntil ? <span className="unpaid">Non payé</span> : null}
             {allowances.sundays.length > sundaysDone.length ? <span className="upcoming">À venir</span> : null}
           </p>
-          {/* Groupés par paie, puis par mois : c'est ainsi qu'on les
-              retrouve sur un bulletin, et la liste tient en quelques lignes. */}
+          {/* Groupés par paie en frise chronologique, puis par mois : c'est
+              ainsi qu'on les retrouve sur un bulletin, et la liste tient en
+              quelques lignes. */}
+          <div className="sunday-done-timeline">
           {[...new Set(allowances.sundays.map((item) => sundayPayslip(item.key).label))].map((payslipLabel) => {
             const paid = allowances.sundays.filter((item) => sundayPayslip(item.key).label === payslipLabel);
             // Les dimanches de l'année sont dans l'ordre : leur place est leur rang.
@@ -53,7 +55,7 @@ export function SundayDetailsList({ allowances, onClose }: { allowances: PayAllo
             const amountTone = paidHere ? (paidUpcoming === paidHere ? "upcoming" : "paid") : hasFlat ? "flat" : "unpaid";
             const amountLabel = paidHere ? euros(paidHere * SUNDAY_ALLOWANCE.perSunday) : hasFlat ? "Forfait" : "0 €";
             return (
-              <section className="sunday-done-group" key={payslipLabel}>
+              <section className={`sunday-done-group ${amountTone}`} key={payslipLabel}>
                 <div className="sunday-done-group-heading">
                   <span>
                     <strong>{payslipLabel.charAt(0).toUpperCase() + payslipLabel.slice(1)}</strong>
@@ -113,6 +115,7 @@ export function SundayDetailsList({ allowances, onClose }: { allowances: PayAllo
               </section>
             );
           })}
+          </div>
         </>
       ) : (
         <p className="allowance-note">

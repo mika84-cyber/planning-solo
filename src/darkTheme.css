@@ -271,6 +271,8 @@ html[data-theme="dark"] .leave-info-content section .leave-info-months li.counts
    payé finissaient dans le même brun sombre. Chaque état reprend sa couleur ;
    le forfait et les primes à zéro, neutres, s'effacent. Un dimanche à venir
    garde son seul pointillé. */
+html[data-theme="dark"] .sunday-dates-panel { --s1: #25201c; --s2: #1a1714; --s3: #231f1b; --s4: #2f2923; --s5: #26211d; --s9: #776d62; --sa: #5eb886; --sb: #c96473; }
+html[data-theme="dark"] .sunday-done-group-pay.unpaid { color: #ee9ba7; }
 html[data-theme="dark"] .sunday-day.paid:not(.upcoming),
 html[data-theme="dark"] .sunday-done-group-amount.paid,
 html[data-theme="dark"] .variable-pay-card .variable-pay-pill.positive { background: #24543c; color: #cdeedb; }
@@ -279,14 +281,11 @@ html[data-theme="dark"] .sunday-done-group-amount.flat,
 html[data-theme="dark"] .variable-pay-card .variable-pay-pill.zero { background: rgba(255, 255, 255, 0.07); color: #a99d90; }
 html[data-theme="dark"] .sunday-day.carried:not(.upcoming),
 html[data-theme="dark"] .variable-pay-card .variable-pay-pill.pending { background: #5a3324; color: #f4c6a9; }
-html[data-theme="dark"] .sunday-day.unpaid { color: #f0939f; }
+html[data-theme="dark"] .sunday-day.unpaid { background: rgba(240, 147, 159, 0.09); color: #f0939f; }
 html[data-theme="dark"] .sunday-done-group-amount.unpaid,
 html[data-theme="dark"] .variable-pay-card .variable-pay-pill.negative { background: #4c232b; color: #f5b0ba; }
 html[data-theme="dark"] .sunday-done-group-amount.upcoming { background: none; color: #a8dcbf; box-shadow: inset 0 0 0 1.5px #4f9c75; }
-html[data-theme="dark"] .sunday-done-legend .paid::before { background: #3f9a6c; }
-html[data-theme="dark"] .sunday-done-legend .flat::before { background: #6e655b; }
 html[data-theme="dark"] .sunday-done-legend .carried::before { background: #c7774f; }
-html[data-theme="dark"] .sunday-done-legend .unpaid::before { background: #d9707f; }
 /* Contacts GP-RMN : la couleur du thème, trop sombre sur fond sombre, est
    éclaircie pour l'intitulé, le compte et le liseré des cartes ; la barre
    d'appel se teinte sur le fond sombre (la couleur en var() n'est pas
@@ -302,16 +301,15 @@ html[data-theme="dark"] .contact-theme-sms { background: color-mix(in srgb, var(
 /* Congé posé un jour de fermeture : sa nature (CA, RTT…) reste lisible
    par-dessus le tampon CLOSED, en clair détouré de sombre, sans encadré. */
 html[data-theme="dark"] .calendar-grid .day.exceptional-closure-day > .leave-calendar-marker { color: #f3ede6; text-shadow: 0 1px 0 #1d1916, 1px 0 0 #1d1916, -1px 0 0 #1d1916, 0 -1px 0 #1d1916; }
-/* Les encadrés des lignes de la paie et de la cascade : liseré clair léger. */
-html[data-theme="dark"] .pay-bulletin .pay-bulletin-group,
-html[data-theme="dark"] .pay-total-group { border-color: rgba(243, 237, 230, 0.38); }
-html[data-theme="dark"] .pay-total-group > ol > li { border-top-color: #3a322c; }
-/* Du brut au net : le même voile que les lignes de la paie — bleu pour ce
-   que vous gagnez, rose pour ce qui est retenu, terracotta pour le reste. */
-html[data-theme="dark"] .pay-total-group { background: color-mix(in srgb, #6a9ec9 11%, #22201d); }
-html[data-theme="dark"] .pay-total-group.take { background: color-mix(in srgb, #e88aa0 11%, #22201d); }
-html[data-theme="dark"] .pay-total-group.keep { background: color-mix(in srgb, #c9754f 11%, #22201d); }
-html[data-theme="dark"] .pay-calculation-totals li > .pay-total-explain { background: rgba(0, 0, 0, 0.18); }
+/* Les encadrés des lignes de la paie : liseré clair léger. */
+html[data-theme="dark"] .pay-bulletin .pay-bulletin-group { border-color: rgba(243, 237, 230, 0.38); }
+/* Synthèse et cascade « Du brut au net » (Prop. A) en sombre. */
+html[data-theme="dark"] .pay-split-summary { border-color: #302a24; background: #231f1b; }
+html[data-theme="dark"] .pay-split-head strong { color: #93d6b0; }
+html[data-theme="dark"] .pay-calculation-totals { --p1: rgba(255,255,255,.06); --p4: #dcf6e7; --p6: rgba(15,13,11,.55); --p8: #9be0b9; --p9: #f093a2; --pa: #f3ede6; }
+html[data-theme="dark"] .pay-total-group { --ga: #6a9ec9; --gi: #93bee2; --gs: rgba(106,158,201,.16); --gd: rgba(110,162,206,.24); --gb: linear-gradient(180deg,rgba(106,158,201,.1),rgba(34,31,28,.85)); }
+html[data-theme="dark"] .pay-total-group.take { --ga: #e88aa0; --gi: #eba0b2; --gs: rgba(232,138,160,.16); --gd: rgba(232,138,160,.24); --gb: linear-gradient(180deg,rgba(232,138,160,.1),rgba(34,31,28,.85)); }
+html[data-theme="dark"] .pay-total-group.keep { --ga: #47a373; --gi: #8bd1ab; --gs: rgba(59,147,101,.18); --gd: rgba(88,179,130,.26); --gb: linear-gradient(180deg,rgba(71,163,115,.1),rgba(34,31,28,.85)); }
 /* « Pour aller plus loin » : la liste réunie, son liseré et ses filets. */
 html[data-theme="dark"] .pay-bulletin .pay-bulletin-links { border-color: rgba(243, 237, 230, 0.38); background: #221d1a; }
 html[data-theme="dark"] .app-shell .pay-bulletin .pay-bulletin-shortcut + .pay-bulletin-shortcut { border-top-color: #3a322c; }

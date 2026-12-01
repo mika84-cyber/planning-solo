@@ -66,11 +66,8 @@
   line-height: 1.5;
 }
 
-.pay-dedicated-content { animation: none; }
-
+.pay-dedicated-content { animation: none; touch-action: pan-y; }
 .pay-dedicated-content.request-archive-content { padding: 0; }
-
-.pay-dedicated-content { touch-action: pan-y; }
 
 /* Nouveaux points d'entrée et navigation de paie. */
 .pay-detail-sticky-header {
@@ -273,18 +270,10 @@
 
 .payslip-rate-samples li .text-button { flex: none; font-size: 12px; }
 
-.pay-field .salary-field .note-search-input { width: 88px; flex: none; }
-
+.pay-field .salary-field .note-search-input { width: 88px; height: 36px; flex: none; padding-top: 0; padding-bottom: 0; font-size: 13px; }
 .pay-field .salary-field .leave-type-picker { width: 128px; }
 /* « À renseigner » se coupait en deux lignes à 128 px. */
 .pay-field .salary-field .cia-month-picker { width: auto; min-width: 128px; white-space: nowrap; }
-
-.pay-field .salary-field .note-search-input {
-  height: 36px;
-  padding-top: 0;
-  padding-bottom: 0;
-  font-size: 13px;
-}
 
 /* Bouton réduit à une coche : le libellé « Enregistrer » mangeait la moitié
   de la case, et l'intention est déjà claire à côté du champ. */
@@ -380,17 +369,7 @@
 }
 
 .pay-profile-settings.open .pay-profile-summary>i { transform: rotate(180deg); }
-
-.pay-profile-settings-grid { padding: 2px 18px 18px; }
-
-.pay-profile-settings {
-  grid-template-columns: minmax(190px, .8fr) minmax(360px, 1.2fr);
-  align-items: center;
-  gap: clamp(20px, 4vw, 46px);
-}
-
 .pay-profile-settings h3 { margin: 4px 0 7px; }
-
 .pay-profile-settings p { margin: 0; color: var(--muted); line-height: 1.5; }
 
 .pay-profile-settings-grid {
@@ -398,6 +377,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: stretch;
   gap: 14px;
+  padding: 2px 18px 18px;
 }
 
 .pay-profile-settings-grid>label {
@@ -527,7 +507,7 @@
 
 /* ---- Primes, jours fériés et éléments variables ---------------------------- */
 
-.allowance-card { border-radius: 18px; padding: 13px 14px 12px; }
+.allowance-card { overflow: visible; border-radius: 18px; padding: 13px 14px 12px; }
 
 .allowance-card>header {
   display: flex;
@@ -552,9 +532,7 @@
 
 .allowance-card>header strong em { letter-spacing: 0; text-transform: none; }
 
-.allowance-card-lead {
-  background: linear-gradient(135deg, var(--surface-high) 0%, var(--surface-high) 100%);
-}
+.allowance-card-lead { background: var(--surface-high); }
 
 /* Brut et net côte à côte, le net mis en avant : c'est le chiffre qu'on vient
   chercher, le brut ne sert qu'à le situer. */
@@ -655,74 +633,79 @@
 
 .holiday-pay-hint { color: var(--muted); font-size: 11.5px; font-weight: 650; }
 
-/* Le bouton des dates gardait l'apparence par défaut du navigateur : il prend
-  le cadre blanc et le mot terracotta des autres commandes. */
+/* Détails des dimanches : compteur éphéméride, mini jauge et frise par paie. */
+.sunday-dates-panel {
+  --s1: #fbf7f1;
+  --s2: #f6f0e7;
+  --s3: #fff;
+  --s4: #e8dfd3;
+  --s5: #efe8de;
+  --s9: #b0a395;
+  --sa: #2f8a5b;
+  --sb: #c95868;
+  container-type: inline-size;
+  margin-top: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border-card);
+  border-radius: 16px;
+  background: var(--s1);
+}
+
+.sunday-dates-panel:hover { border-color: var(--accent); }
+
 .allowance-overview-toggle {
   display: grid;
-  grid-template-columns: 36px minmax(0,1fr) auto;
+  grid-template-columns: 44px minmax(0,1fr) auto;
   align-items: center;
-  gap: 10px;
+  gap: 11px;
   width: 100%;
-  min-height: 56px;
-  margin-top: 10px;
-  border: 1.5px solid #5b5044;
-  border-radius: 12px;
-  padding: 8px 10px;
-  background: #f7f2ea;
+  min-height: 60px;
+  margin: 0;
+  border: 0;
+  padding: 10px 12px;
+  background: none;
   color: var(--text);
-  font-family: inherit;
+  font: inherit;
   text-align: left;
   cursor: pointer;
 }
 
 .sunday-dates-icon {
   display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 11px;
+  place-content: center;
+  gap: 1px;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(179,90,54,.28);
+  border-radius: 12px;
   background: var(--accent-soft);
   color: var(--accent-strong);
+  text-align: center;
+  line-height: 1;
 }
 
-.sunday-dates-icon svg {
-  width: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
+.sunday-dates-icon b { font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sunday-dates-icon i { font-size: .54rem; font-style: normal; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; opacity: .82; }
 
-.sunday-dates-copy { display: grid; gap: 1px; min-width: 0; }
+.sunday-dates-copy { display: grid; gap: 3px; min-width: 0; }
+.sunday-dates-copy strong { font-size: .92rem; line-height: 1.15; }
+.sunday-dates-copy small { color: var(--muted); font-size: .72rem; font-weight: 700; line-height: 1.25; }
 
-.sunday-dates-copy strong { font-size: .92rem; }
-
-.sunday-dates-copy small { color: var(--muted); font-size: .74rem; font-weight: 700; }
-
-/* Carte étroite (Z Fold ouvert, colonnes de la paie) : la flèche seule. */
-.sunday-dates-panel { container-type: inline-size; }
+.sunday-dates-bar { display: flex; gap: 2px; height: 5px; width: 100%; margin-top: 2px; border-radius: 999px; overflow: hidden; background: var(--s5); }
+.sunday-dates-bar i { display: block; min-width: 6px; border-radius: 999px; }
+.sunday-dates-bar .flat { background: var(--s9); }
+.sunday-dates-bar .paid { background: var(--sa); }
+.sunday-dates-bar .unpaid { background: var(--sb); }
 
 @container (max-width:420px) {
   .sunday-dates-action { display: none; }
+  .sunday-dates-toggle em { width: 32px; height: 32px; justify-content: center; padding: 0; }
 }
-
-@container (max-width:420px) {
-  .sunday-dates-toggle em {
-    width: 34px;
-    height: 34px;
-    justify-content: center;
-    padding: 0;
-  }
-}
-
-.allowance-overview-toggle:hover { border-color: var(--accent); }
 
 .allowance-overview-toggle em {
   display: flex;
   align-items: center;
   gap: 5px;
-  margin-top: 0;
   border-radius: 999px;
   padding: 5px 11px;
   background: var(--accent-soft);
@@ -733,29 +716,19 @@
   white-space: nowrap;
 }
 
-.allowance-overview-toggle em svg {
+.allowance-overview-toggle em svg,
+.sunday-dates-close svg {
   width: 13px;
   fill: none;
   stroke: currentColor;
   stroke-width: 2.4;
   stroke-linecap: round;
   stroke-linejoin: round;
-  transition: transform .14s ease;
 }
-
+.allowance-overview-toggle em svg { transition: transform .14s ease; }
 .allowance-overview-toggle[aria-expanded="true"] em svg { transform: rotate(180deg); }
-
-/* Détail des dimanches ouvert : un panneau teinté, bien délimité des cartes
-  voisines, du bouton jusqu'à « Masquer les dates ». */
-.sunday-dates-panel.is-open {
-  margin-top: 10px;
-  border: 1.5px solid #5b5044;
-  border-radius: 18px;
-  padding: 8px 10px 10px;
-  background: #f7f2ea;
-}
-
-.sunday-dates-panel.is-open>.sunday-dates-toggle { border-color: transparent; background: none; }
+.sunday-dates-panel.is-open { background: var(--s2); }
+.sunday-dates-panel.is-open>.sunday-dates-toggle { border-bottom: 1px solid var(--border-card); background: var(--s1); }
 
 .sunday-dates-close {
   display: flex;
@@ -764,7 +737,7 @@
   gap: 6px;
   width: 100%;
   min-height: 40px;
-  margin-top: 10px;
+  margin-top: 12px;
   border: 1px solid var(--border-control);
   border-radius: 999px;
   background: #fff;
@@ -774,14 +747,7 @@
   font-weight: 800;
   cursor: pointer;
 }
-
-.sunday-dates-close svg {
-  width: 14px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.4;
-  stroke-linecap: round;
-}
+.sunday-dates-close svg { width: 14px; }
 
 /* Choix d'une compensation de férié directement dans la ligne du tableau : un
   déclencheur qui n'occupe que la place de son texte, pas toute la colonne,
@@ -834,22 +800,20 @@
 }
 
 .variable-pay-card header h3 { letter-spacing: -0.045em; }
-
 .variable-pay-card { margin-bottom: 16px; }
 
-.variable-pay-heading-actions { display: flex; justify-content: space-between; gap: 16px; }
-
-.variable-pay-heading-actions { align-items: flex-end; }
-
-.allowance-card { overflow: visible; }
-
 .holiday-pay-amount {
+  width: fit-content;
+  min-width: 0;
+  min-height: 36px;
   border: 1px solid rgba(27, 104, 78, 0.28);
   border-radius: 0.8rem;
+  padding: 0.45rem 0.7rem;
   background: #fff;
   color: #17684f;
   font: inherit;
   font-weight: 800;
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -858,15 +822,6 @@
   background: #fff;
   outline: 2px solid rgba(23, 104, 79, 0.22);
   outline-offset: 2px;
-}
-
-/* Ajustements de confort du planning et de la paie. */
-.holiday-pay-amount {
-  width: fit-content;
-  min-width: 0;
-  min-height: 36px;
-  padding: 0.45rem 0.7rem;
-  white-space: nowrap;
 }
 
 
@@ -954,29 +909,24 @@
   border: 1px dashed #c9a796;
   border-radius: 0.8rem;
   padding: 6px 10px;
+  color: #9a4a2e;
   font-size: 0.78rem;
   font-weight: 800;
 }
 
 .holiday-pay-amount.editing { outline: 2px solid rgba(23, 104, 79, 0.35); outline-offset: 2px; }
-
 .allowance-table tr.holiday-pay-options-row>td { padding-top: 0; text-align: left; }
-
-.holiday-pay-options {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
-  gap: 6px;
-}
+.holiday-pay-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 6px; }
 
 .app-shell .holiday-pay-options button {
   display: grid;
   gap: 1px;
   min-height: 0;
   margin: 0;
-  border: 1px solid #d8cdbf;
+  border: 1px solid #ecd5c8;
   border-radius: 12px;
   padding: 7px 8px;
-  background: #fff;
+  background: #fbf2ec;
   box-shadow: none;
   color: var(--text);
   font: inherit;
@@ -984,207 +934,78 @@
   cursor: pointer;
 }
 
-.holiday-pay-options button span { font-size: 0.8rem; font-weight: 800; }
-
+.app-shell .holiday-pay-options button span { color: var(--text); font-size: 0.8rem; font-weight: 800; }
 .holiday-pay-options button small { color: #6b5d50; font-size: 0.7rem; font-weight: 700; }
-
-.app-shell .holiday-pay-options button.selected {
-  border-color: #17684f;
-  background: #eaf5f0;
-  color: #17684f;
-}
-
-.app-shell .holiday-pay-options button.exchange {
-  border-color: #5b86a0;
-  background: #e9f0f4;
-  color: #2f4f60;
-}
-
-/* Choix des fériés : fond terracotta léger, intitulés en noir ; le choix en
-  cours se reconnaît à son cadre terracotta. « À décider » en terracotta. */
-.app-shell .holiday-pay-options button,
-.app-shell .holiday-pay-options button.exchange,
-.app-shell .holiday-pay-options button.selected {
-  background: #fbf2ec;
-  border-color: #ecd5c8;
-  color: var(--text);
-}
-
-.app-shell .holiday-pay-options button span { color: var(--text); }
-
 .app-shell .holiday-pay-options button:hover { border-color: #d4ae9b; }
-
 .app-shell .holiday-pay-options button.selected { border: 2px solid #9a4a2e; }
 
-.holiday-pay-pending { border-color: #c9a796; color: #9a4a2e; }
+/* ---- Dimanches travaillés (frise des paies) ------------------------------- */
 
-/* ---- Dimanches travaillés -------------------------------------------------- */
-
-.sunday-done-list { margin-top: 6px; }
-
-/* Dimanches : un bloc par paie, une ligne par mois, chaque dimanche en
-  pastille à la couleur de ce qu'il rapporte (payé, forfait, non payé) ; en
-  pointillé tant qu'il est à venir. */
-.sunday-done-group {
-  margin-top: 10px;
-  border: 1px solid #e8dfd3;
-  border-radius: 18px;
-  background: #fff;
-}
-
-.sunday-done-group-heading {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  margin: 0;
-}
-
-.sunday-done-group-heading strong {
-  color: var(--text);
-  font-family: var(--font-display);
-  font-size: 1rem;
-  font-weight: 600;
-}
-
-.sunday-done-group-heading small { color: var(--muted); font-size: .72rem; font-weight: 700; }
-
-.sunday-done-table { table-layout: fixed; width: 100%; }
-
-.sunday-done-table th { text-transform: capitalize; }
-
-.sunday-done-table td { text-align: left; }
-
-.sunday-chips { display: flex; flex-wrap: wrap; gap: 5px; }
-
-.sunday-day {
-  display: inline-grid;
-  place-items: center;
-  border-radius: 50%;
-  font-size: .78rem;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-}
-
-.sunday-day.paid { background: #dcefe3; color: #1d6b45; }
-
-.sunday-day.flat { background: #efeae3; color: #6f6455; }
-
-.sunday-day.unpaid { color: #a5283a; text-decoration: line-through; }
-
-.sunday-day.carried { background: #fbeadf; color: #a4502f; }
-
-.sunday-day.upcoming { background: none; outline: 1.5px dashed currentColor; outline-offset: -2px; }
-
-/* Un demi-dimanche : le ½ sur la même ligne que le chiffre, la pastille
-   s'allonge d'autant au lieu de se couper en deux. */
-.sunday-day.half { grid-auto-flow: column; gap: 1px; padding: 0 8px; border-radius: 999px; }
-.sunday-day small { font-size: .64em; font-weight: 800; line-height: 1; }
+.sunday-done-list { padding: 11px 10px; background: var(--s2); }
 
 .sunday-done-legend {
   display: flex;
-  margin: 4px 0 0;
-  color: #5b5044;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px 7px;
+  margin: 0 0 11px;
+  border-radius: 10px;
+  padding: 6px 8px;
+  background: var(--s5);
+  color: var(--muted);
+  font-size: .66rem;
   font-weight: 700;
 }
 
-.sunday-done-legend span { display: inline-flex; align-items: center; }
-
-.sunday-done-legend span::before { border-radius: 50%; content: ""; }
-
-.sunday-done-legend .paid::before { background: #b7dcc5; }
-
-.sunday-done-legend .flat::before { background: #e2dbd1; }
-
-.sunday-done-legend .carried::before { background: #f2cdb6; }
-
-.sunday-done-legend .unpaid::before { background: #f4c3ca; }
-
+.sunday-done-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.sunday-done-legend span::before { width: 9px; height: 9px; border-radius: 50%; content: ""; }
+.sunday-done-legend .paid::before { background: var(--sa); }
+.sunday-done-legend .flat::before { background: var(--s9); }
+.sunday-done-legend .carried::before { background: #d47b4e; }
+.sunday-done-legend .unpaid::before { background: var(--sb); }
 .sunday-done-legend .upcoming::before { outline: 1.5px dashed #8a7c6c; outline-offset: -1.5px; }
 
-/* Détail des dimanches, retouché : le titre de la paie et son montant en
-  pastille sur une ligne, l'état en texte discret, les mois en colonne étroite
-  et les dates juste à côté, séparées d'un filet. */
-.sunday-done-group { padding: 12px 12px 8px; }
+.sunday-done-timeline { position: relative; display: grid; gap: 10px; padding-left: 16px; }
+.sunday-done-timeline::before { content: ""; position: absolute; left: 4px; top: 14px; bottom: 14px; width: 2px; border-radius: 2px; background: var(--s4); }
 
-.sunday-done-group-heading { align-items: center; }
+.sunday-done-group { position: relative; border: 1px solid var(--s4); border-radius: 14px; padding: 10px 11px 8px; background: var(--s3); }
+.sunday-done-group::before { content: ""; position: absolute; left: -16px; top: 15px; width: 10px; height: 10px; border-radius: 50%; background: var(--sa); box-shadow: 0 0 0 3px var(--s2); }
+.sunday-done-group.upcoming::before { background: #6db88e; }
+.sunday-done-group.flat::before { background: var(--s9); }
+.sunday-done-group.unpaid::before { background: var(--sb); }
 
+.sunday-done-group-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0; }
 .sunday-done-group-heading>span { display: grid; gap: 1px; min-width: 0; }
+.sunday-done-group-heading strong { color: var(--text); font-family: var(--font-display); font-size: .98rem; font-weight: 700; }
+.sunday-done-group-heading small { color: var(--muted); font-size: .72rem; font-weight: 700; white-space: normal; }
 
-.sunday-done-group-heading small { white-space: normal; }
-
-.sunday-done-group-amount {
-  flex: none;
-  border-radius: 999px;
-  padding: 4px 10px;
-  font-size: .8rem;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
+.sunday-done-group-amount { flex: none; border-radius: 999px; padding: 4px 10px; font-size: .78rem; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .sunday-done-group-amount.paid { background: #dcefe3; color: #1d6b45; }
-
-.sunday-done-group-amount.upcoming {
-  background: #fff;
-  color: #1d6b45;
-  box-shadow: inset 0 0 0 1.5px #9fcdb3;
-}
-
+.sunday-done-group-amount.upcoming { background: #fff; color: #1d6b45; box-shadow: inset 0 0 0 1.5px #9fcdb3; }
 .sunday-done-group-amount.flat { background: #efeae3; color: #6f6455; }
-
 .sunday-done-group-amount.unpaid { background: #fbe4e4; color: #a5283a; }
 
-.sunday-done-group-pay,
-.sunday-done-group-pay.none,
-.sunday-done-group-pay.unpaid {
-  display: block;
-  margin: 6px 0 2px;
-  border-radius: 0;
-  padding: 0 0 6px;
-  border-bottom: 1px solid #efe7dc;
-  background: none;
-  color: #4f6b5c;
-  font-size: .74rem;
-  font-weight: 700;
-}
-
-.sunday-done-group-pay.none { color: #6f6455; }
-
+.sunday-done-group-pay { display: block; margin: 6px 0 3px; border-bottom: 1px solid var(--s4); padding: 0 0 6px; color: var(--sa); font-size: .73rem; font-weight: 700; }
+.sunday-done-group-pay.none { color: var(--muted); }
 .sunday-done-group-pay.unpaid { color: #a5283a; }
 
-.sunday-done-table th {
-  display: table-cell;
-  width: 88px;
-  padding: 6px 0;
-  color: #5b5044;
-  font-size: .8rem;
-  font-weight: 700;
-  vertical-align: middle;
-}
-
-.sunday-done-table td { padding: 6px 0; }
-
+.sunday-done-table { table-layout: fixed; width: 100%; }
+.sunday-done-table th { display: table-cell; width: 78px; padding: 5px 0; color: var(--muted); font-size: .78rem; font-weight: 700; text-transform: capitalize; vertical-align: middle; }
+.sunday-done-table td { padding: 5px 0; text-align: left; }
 .sunday-done-table tbody tr+tr>th,
-.sunday-done-table tbody tr+tr>td {
-  border-top: 1px dashed #e8ded2;
-}
+.sunday-done-table tbody tr+tr>td { border-top: 1px solid var(--s4); }
 
-.sunday-day { min-width: 30px; height: 30px; }
-
-/* Légende des dimanches : sur une seule ligne, pastilles plus petites. */
-.sunday-done-legend {
-  flex-wrap: nowrap;
-  justify-content: space-between;
-  gap: 8px;
-  overflow-x: auto;
-  font-size: .7rem;
-  white-space: nowrap;
-  scrollbar-width: none;
-}
-
-.sunday-done-legend span { gap: 4px; }
-
-.sunday-done-legend span::before { width: 10px; height: 10px; }
+.sunday-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.sunday-day { display: inline-grid; place-items: center; min-width: 31px; height: 31px; border-radius: 50%; font-size: .78rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.sunday-day.paid { background: #dcefe3; color: #1d6b45; }
+.sunday-day.flat { background: #efeae3; color: #6f6455; }
+.sunday-day.unpaid { background: #fbecef; color: #a5283a; }
+.sunday-day.carried { background: #fbeadf; color: #a4502f; }
+.sunday-day.upcoming { background: none; outline: 1.5px dashed currentColor; outline-offset: -2px; }
+.sunday-day.unpaid.upcoming { background: rgba(165, 40, 58, 0.06); }
+.sunday-day.half { grid-auto-flow: column; gap: 1px; padding: 0 8px; border-radius: 999px; }
+.sunday-day small { font-size: .64em; font-weight: 800; line-height: 1; }
 
 /* ---- Détail du calcul ------------------------------------------------------ */
 
@@ -1590,9 +1411,7 @@
     grid-template-columns: 1fr;
     padding: 11px;
   }
-  .pay-profile-settings-grid { padding: 2px 14px 16px; }
-  .pay-profile-settings { grid-template-columns: 1fr; gap: 16px; }
-  .pay-profile-settings-grid { grid-template-columns: 1fr; gap: 8px; }
+  .pay-profile-settings-grid { grid-template-columns: 1fr; gap: 8px; padding: 2px 14px 16px; }
   .pay-profile-settings-grid>label { grid-template-rows: auto minmax(46px, auto); gap: 4px; }
   .pay-work-schedule { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pay-profile-save { justify-self: stretch; width: 100%; }
@@ -1602,11 +1421,7 @@
   .allowance-summary-alert small { display: none; }
   .allowance-detail-stack { grid-template-columns: minmax(0, 1fr); }
   .allowance-detail-stack>.allowance-card:last-child:nth-child(odd) { grid-column: auto; }
-  .variable-pay-heading-actions { width: 100%; }
   .variable-pay-card header { align-items: flex-start; }
-  .variable-pay-heading-actions { align-items: center; flex-direction: row; }
-  .holiday-pay-amount { width: fit-content; }
-  .variable-pay-card .variable-pay-heading-actions { align-items: flex-end; }
   .pay-function-card { border-radius: 12px; }
   .pay-function-card>header { align-items: flex-start; }
   .payslip-period-fallback { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1636,7 +1451,7 @@
 
 @media (max-width: 600px) {
   .sunday-dates-action { display: none; }
-  .allowance-overview-toggle em { width: 34px; height: 34px; justify-content: center; }
+  .allowance-overview-toggle em { width: 32px; height: 32px; justify-content: center; padding: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
