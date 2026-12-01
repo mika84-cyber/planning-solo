@@ -301,7 +301,7 @@ html[data-theme="dark"] .contact-theme-sms { background: color-mix(in srgb, var(
 /* Congé posé un jour de fermeture : sa nature (CA, RTT…) reste lisible
    par-dessus le tampon CLOSED, en clair détouré de sombre, sans encadré. */
 html[data-theme="dark"] .calendar-grid .day.exceptional-closure-day > .leave-calendar-marker { color: #f3ede6; text-shadow: 0 1px 0 #1d1916, 1px 0 0 #1d1916, -1px 0 0 #1d1916, 0 -1px 0 #1d1916; }
-html[data-theme="dark"] .today-galleries { --tg-bg: #221e1a; --tg-bd: #302a24; --tg-dr: #191613; --tg-ln: #2e2822; --tg-ok: #86d6b0; }
+html[data-theme="dark"] .today-galleries { --tg-bg: #28231d; --tg-bd: #594e43; --tg-dr: #191613; --tg-ln: #2e2822; --tg-ok: #86d6b0; --tg-sh: rgba(0, 0, 0, .6); }
 html[data-theme="dark"] .gp-pill { --gb: rgba(110,145,175,.22); --gf: #b9d2e6; --gd: rgba(150,185,215,.32); }
 html[data-theme="dark"] .gp-pill.tone-g34 { --gb: rgba(50,111,168,.24); --gf: #9ccbf5; --gd: rgba(110,166,219,.34); }
 html[data-theme="dark"] .gp-pill.tone-g7 { --gb: rgba(168,82,97,.24); --gf: #f3aeb9; --gd: rgba(212,131,146,.34); }

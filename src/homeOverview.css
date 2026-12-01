@@ -267,7 +267,7 @@
 .choice-picker-menu-portal.group-heading-picker button { min-height: 34px; padding: 4px 10px; }
 
 /* Galeries ouvertes aujourd'hui : bandeau plein cadre dépliable sous le panneau scindé. */
-.today-galleries { --tg-bg: #fbf8f3; --tg-bd: #ebe2d7; --tg-dr: #f5efe6; --tg-ln: #e6ddd2; --tg-ok: #1d6b45; grid-column: 1 / -1; border-top: 1px solid var(--tg-bd); background: var(--tg-bg); }
+.today-galleries { --tg-bg: #f3ece1; --tg-bd: #d2c3af; --tg-dr: #efe7dc; --tg-ln: #e1d5c5; --tg-ok: #1d6b45; --tg-sh: rgba(58, 46, 34, .18); grid-column: 1 / -1; border-top: 2px solid var(--tg-bd); background: var(--tg-bg); box-shadow: inset 0 8px 12px -10px var(--tg-sh); }
 .app-shell .today-galleries-toggle { display: grid; gap: 7px; width: 100%; min-height: 0; margin: 0; border: 0; border-radius: 0; padding: 10px 12px; background: none; box-shadow: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
 .today-galleries-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .today-galleries-title { display: inline-flex; align-items: center; gap: 6px; color: var(--tg-ok); font-size: 11px; font-weight: 800; }
