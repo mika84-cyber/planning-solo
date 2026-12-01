@@ -223,6 +223,13 @@ export function HomeDashboard({
   const halfMatch = /^(1\/2 journée) (matin|après-midi)$/.exec(today.status);
   const statusHeadline = halfMatch ? halfMatch[1] : today.status;
   const statusMoment = halfMatch?.[2] ?? "";
+  const longestStatusWord = Math.max(0, ...statusHeadline.split(/\s+/).map((word) => word.length));
+  const statusSizeClass =
+    statusHeadline.length > 10 || longestStatusWord >= 11
+      ? "is-long"
+      : statusHeadline.length >= 8 || longestStatusWord >= 8
+        ? "is-medium"
+        : undefined;
 
   return (
     <>
@@ -324,7 +331,7 @@ export function HomeDashboard({
           </div>
           <div className="today-status-copy">
             <div className="today-status-line">
-              <strong className={statusHeadline.length > 10 ? "is-long" : undefined}>
+              <strong className={statusSizeClass}>
                 {statusHeadline}
                 {statusMoment ? <> <span className="today-status-moment">{statusMoment}</span></> : null}
               </strong>

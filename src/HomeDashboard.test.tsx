@@ -231,4 +231,13 @@ describe("HomeDashboard", () => {
     expect(oneDigit).toContain('<span class="today-watermark is-single" aria-hidden="true">1</span>');
     expect(twoDigits).toContain('<span class="today-watermark" aria-hidden="true">28</span>');
   });
+
+  it("ajuste la taille du statut « Formation » pour éviter qu’il ne se coupe en deux", () => {
+    const training = renderToStaticMarkup(<HomeDashboard {...baseProps} today={{ ...baseProps.today, tone: "training", status: "Formation" }} />);
+    const work = renderToStaticMarkup(<HomeDashboard {...baseProps} today={{ ...baseProps.today, tone: "work", status: "Travail" }} />);
+    const longStatus = renderToStaticMarkup(<HomeDashboard {...baseProps} today={{ ...baseProps.today, tone: "work", status: "Billetterie" }} />);
+    expect(training).toContain('<strong class="is-medium">Formation</strong>');
+    expect(work).toContain("<strong>Travail</strong>");
+    expect(longStatus).toContain('<strong class="is-long">Billetterie</strong>');
+  });
 });
