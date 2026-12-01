@@ -65,4 +65,22 @@ describe("CetSection", () => {
     // seule, sans « la DRH-CET » ni parenthèses.
     expect(html).toContain('<p class="cet-form-note">Les formulaires reprennent exactement les modèles fournis. Après téléchargement, envoyez-les à <a href="mailto:DRH-CET@centrepompidou.fr">DRH-CET@centrepompidou.fr</a>. Pour utiliser des jours CET, le bouton ci-dessus ouvre le formulaire de congé classique.</p>');
   });
+
+  it("résume l’alimentation déjà enregistrée sans réafficher de jours versables trompeurs", () => {
+    const account = emptyCetAccount();
+    account.initialBalance = 15;
+    account.operations = [
+      { id: "d1", date: "2026-12-01", kind: "deposit", days: 5, source: "annual" },
+      { id: "d2", date: "2026-12-01", kind: "deposit", days: 3, source: "rtt" },
+      { id: "i1", date: "2026-12-01", kind: "indemnity", days: 3 },
+    ];
+    const html = renderToStaticMarkup(
+      <CetSection account={account} year={2026} status="contractuel" fullName="" signature="" annualDaysTaken={20} plannedLeaveDays={0} remaining={{ annual: 4, rtt: 0, fraction: 0 }} saving={false} onSave={vi.fn()} onRequestLeave={vi.fn()} />,
+    );
+    expect(html).toContain("cet-split-bar");
+    expect(html).toContain("415\u202f€ brut (83 €/j)".replace("\u202f", " "));
+    expect(html).toContain("Enregistrée (8 jours)");
+    expect(html).toContain("Dont 3 jours en indemnisation");
+    expect(html).not.toContain("cet-source-pills");
+  });
 });

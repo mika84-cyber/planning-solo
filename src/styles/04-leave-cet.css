@@ -245,7 +245,7 @@
 /* Les deux autres phrases n'en gardent que la marge du haut. */
 .cet-deposit-preview p,
 .cet-history > p {
-  margin-top: 13px;
+  margin: 4px 0 0;
 }
 .cet-form-grid label.wide { grid-column: 1 / -1; max-width: 340px; }
 .cet-form-grid label,
@@ -256,11 +256,12 @@
 .cet-operation-form select {
   min-width: 0;
   min-height: 42px;
-  padding: 0 11px;
+  padding: 10px 11px;
   border: 1px solid var(--border-control);
   border-radius: 12px;
   color: #2c2621;
   font: inherit;
+  line-height: 20px;
   background: var(--surface);
 }
 .cet-number-field { position: relative; }
@@ -269,7 +270,8 @@
 .cet-checkbox { display: flex; align-items: flex-start; gap: 9px; margin-top: 12px; color: var(--muted); font-size: 0.82rem; line-height: 1.35; }
 .cet-checkbox input { width: 19px; height: 19px; margin: 0; accent-color: var(--muted); }
 .cet-actions,
-.cet-toolbar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 13px; }
+.cet-toolbar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.cet-actions { margin-top: 13px; }
 .cet-actions button,
 .cet-toolbar button,
 .cet-operation-form > button {
@@ -325,13 +327,22 @@
 }
 .cet-disable-confirm button.danger { border-color: #b63b4d; color: #fff; background: #b63b4d; }
 .cet-error { grid-column: 1 / -1; margin: 0; color: #b2273d; font-weight: 750; }
-.cet-summary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.cet-summary-grid > div { display: grid; gap: 4px; min-height: 98px; padding: 12px; border: 1px solid var(--border-control); border-radius: 12px; background: var(--surface); }
-.cet-summary-grid > .cet-balance-main { border-color: var(--muted); color: var(--muted); background: var(--surface-high); }
+.cet-summary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.cet-summary-grid > div { display: grid; align-content: start; gap: 3px; padding: 10px 12px; border: 1px solid var(--border-control); border-radius: 12px; background: var(--surface); }
+.cet-summary-grid > .cet-balance-main { grid-column: 1 / -1; gap: 8px; border-color: var(--muted); color: var(--text); background: var(--surface-high); }
+.cet-balance-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; }
+.cet-balance-top > div { display: grid; gap: 2px; }
+.cet-balance-main strong { font-size: 1.55rem; line-height: 1.1; }
+.cet-split-bar { display: flex; gap: 2px; height: 7px; border-radius: 999px; overflow: hidden; background: var(--border-control); }
+.cet-split-bar i { display: block; border-radius: 999px; }
+.cet-split-bar .keep { background: #7a6f5f; }
+.cet-split-bar .opt { background: #2d8469; }
 .cet-summary-grid span { color: var(--muted); font-size: 0.68rem; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; }
-.cet-summary-grid strong { align-self: end; font-size: 1.34rem; }
+.cet-summary-grid strong { font-size: 1.24rem; }
 .cet-summary-grid strong i { font-size: 0.76rem; font-style: normal; }
-.cet-summary-grid small { color: var(--muted); font-size: 0.78rem; }
+.cet-summary-grid small { color: var(--muted); font-size: 0.75rem; line-height: 1.3; }
+.cet-footer-action { display: grid; gap: 8px; justify-items: end; }
+.cet-footer-action .cet-disable-confirm { justify-self: stretch; }
 .cet-deposit-preview { display: grid; gap: 9px; }
 .cet-deposit-preview h4,
 .cet-history h4 { margin: 3px 0 0; font-size: 0.98rem; }
@@ -366,7 +377,7 @@
   line-height: 1.4;
 }
 .cet-form-note {
-  margin: -7px 0 0;
+  margin: 0;
   padding: 9px 11px;
   border: 1px solid var(--border-control);
   border-radius: 10px;
@@ -401,10 +412,8 @@
   .cet-deposit-preview,
   .cet-history { border-radius: 12px; padding: 10px; }
   .cet-form-grid,
-  .cet-operation-form,
-  .cet-summary-grid { grid-template-columns: 1fr; }
+  .cet-operation-form { grid-template-columns: 1fr; }
   .cet-operation-note { grid-column: auto; }
-  .cet-summary-grid > div { min-height: 88px; }
   .cet-actions { display: grid; grid-template-columns: 1fr 1fr; }
   .cet-toolbar button { white-space: normal; }
   .cet-disable-confirm { align-items: stretch; flex-direction: column; }

@@ -321,28 +321,84 @@ export function CetSection({
           ) : (
             <>
               <section className="cet-subsection cet-overview-panel">
-                <div className="cet-subsection-heading"><span className="step-label">Situation actuelle</span><h4>Vue d’ensemble</h4></div>
                 <div className="cet-summary-grid">
-                  <div className="cet-balance-main"><span>Solde suivi</span><strong>{numberLabel(summary!.balance)} <i>jours</i></strong><small>à rapprocher du relevé RH</small></div>
-                  <div><span>Conservés en congés</span><strong>{numberLabel(summary!.protectedDays)}</strong><small>jusqu’au seuil de 15 jours</small></div>
-                  <div><span>Soumis à votre choix</span><strong>{numberLabel(summary!.optionDays)}</strong><small>{status === "fonctionnaire" ? "congés, indemnité ou RAFP" : "congés ou indemnité"}</small></div>
-                  <div><span>Indemnité brute indicative</span><strong>{summary!.estimatedIndemnity.toLocaleString("fr-FR")} € brut</strong><small>{summary!.indemnityRate} € bruts par jour · catégorie {active.category}</small></div>
+                  <div className="cet-balance-main">
+                    <div className="cet-balance-top">
+                      <div>
+                        <span>Solde suivi</span>
+                        <strong>{numberLabel(summary!.balance)} <i>jour{summary!.balance > 1 ? "s" : ""}</i></strong>
+                      </div>
+                      <small>à rapprocher du relevé RH</small>
+                    </div>
+                    {summary!.balance > 0 ? (
+                      <span className="cet-split-bar" aria-hidden="true">
+                        {summary!.protectedDays > 0 ? <i className="keep" style={{ flexGrow: summary!.protectedDays }} /> : null}
+                        {summary!.optionDays > 0 ? <i className="opt" style={{ flexGrow: summary!.optionDays }} /> : null}
+                      </span>
+                    ) : null}
+                  </div>
+                  <div>
+                    <span>En congés</span>
+                    <strong>{numberLabel(summary!.protectedDays)} <i>j</i></strong>
+                    <small>seuil des 15 premiers jours</small>
+                  </div>
+                  <div>
+                    <span>Au choix</span>
+                    <strong>{numberLabel(summary!.optionDays)} <i>j</i></strong>
+                    <small>
+                      {summary!.optionDays > 0
+                        ? `${summary!.estimatedIndemnity.toLocaleString("fr-FR")} € brut (${summary!.indemnityRate} €/j)`
+                        : status === "fonctionnaire"
+                          ? "congés, indemnité ou RAFP"
+                          : "congés ou indemnité"}
+                    </small>
+                  </div>
                 </div>
                 {plannedLeaveDays > 0 ? <p className="cet-planning-use"><strong>{plannedLeaveDays} jour{plannedLeaveDays > 1 ? "s" : ""} CET</strong> posé{plannedLeaveDays > 1 ? "s" : ""} dans le planning et déjà retiré{plannedLeaveDays > 1 ? "s" : ""} du solde suivi.</p> : null}
               </section>
 
               <div className="cet-deposit-preview">
-                <div><span className="step-label">Simulation {simulationYear}</span><h4>Jours entiers encore disponibles</h4><small>{activeRule.label} · minimum {activeRule.minimumAnnualDaysTaken} CA pris</small></div>
-                <div className="cet-source-pills"><span>CA versables <strong>{depositableBySource.annual}</strong></span><span>RTT versables <strong>{depositableBySource.rtt}</strong></span><span>Fractionnement <strong>{depositableBySource.fraction}</strong></span></div>
-                {eligible.eligible ? (
-                  <p>Vous avez pris au moins {activeRule.minimumAnnualDaysTaken} CA. Jusqu’à <strong>{maximumDepositable} jour{maximumDepositable > 1 ? "s" : ""}</strong> peuvent être conservés selon votre cycle, le plafond et la progression annuelle, sous réserve de validation RH.</p>
+                {currentYearDepositTotal > 0 ? (
+                  <>
+                    <div>
+                      <span className="step-label">Alimentation {simulationYear}</span>
+                      <h4>Enregistrée ({numberLabel(currentYearDepositTotal)} jour{currentYearDepositTotal > 1 ? "s" : ""})</h4>
+                    </div>
+                    <p>
+                      {currentYearIndemnityTotal > 0
+                        ? `Dont ${numberLabel(currentYearIndemnityTotal)} jour${currentYearIndemnityTotal > 1 ? "s" : ""} en indemnisation. Déduit de vos soldes ${simulationYear}.`
+                        : `Vos jours déposés sont déduits de vos soldes ${simulationYear}.`}
+                    </p>
+                  </>
                 ) : (
-                  <p className="cet-warning">Il manque {numberLabel(eligible.missingDays)} jour{eligible.missingDays > 1 ? "s" : ""} de CA pris pour atteindre le minimum de {activeRule.minimumAnnualDaysTaken} jours correspondant à votre cycle.</p>
+                  <>
+                    <div>
+                      <span className="step-label">Simulation {simulationYear}</span>
+                      <h4>
+                        {eligible.eligible
+                          ? maximumDepositable > 0
+                            ? `Jusqu’à ${maximumDepositable} jour${maximumDepositable > 1 ? "s" : ""} versable${maximumDepositable > 1 ? "s" : ""}`
+                            : "Aucun jour versable"
+                          : `Encore ${numberLabel(eligible.missingDays)} CA à poser`}
+                      </h4>
+                    </div>
+                    {depositableBySource.annual > 0 || depositableBySource.rtt > 0 || depositableBySource.fraction > 0 ? (
+                      <div className="cet-source-pills">
+                        {depositableBySource.annual > 0 ? <span>CA <strong>{depositableBySource.annual}</strong></span> : null}
+                        {depositableBySource.rtt > 0 ? <span>RTT <strong>{depositableBySource.rtt}</strong></span> : null}
+                        {depositableBySource.fraction > 0 ? <span>Fractionnement <strong>{depositableBySource.fraction}</strong></span> : null}
+                      </div>
+                    ) : null}
+                    {eligible.eligible ? (
+                      <p>Vous avez pris au moins {activeRule.minimumAnnualDaysTaken} CA · maximum {maximumDepositable} jour{maximumDepositable > 1 ? "s" : ""} selon votre cycle et le plafond.</p>
+                    ) : (
+                      <p className="cet-warning">Il manque {numberLabel(eligible.missingDays)} jour{eligible.missingDays > 1 ? "s" : ""} de CA pris sur les {activeRule.minimumAnnualDaysTaken} requis.</p>
+                    )}
+                  </>
                 )}
               </div>
 
               <section className="cet-subsection cet-management-panel">
-                <div className="cet-subsection-heading"><span className="step-label">Demandes et suivi</span><h4>Gérer mon CET</h4></div>
                 <div className="cet-toolbar">
                   <button className="secondary-button" type="button" onClick={onRequestLeave}>Poser un congé CET</button>
                   <button className="secondary-button" type="button" onClick={() => {
@@ -355,20 +411,6 @@ export function CetSection({
                   }}>Ajouter une opération</button>
                   <button className="primary-action cet-funding-action" type="button" onClick={() => setFormKind("funding")}>Remplir alimentation / indemnisation</button>
                 </div>
-                <button className="cet-disable-trigger" type="button" onClick={() => setDisableConfirmOpen(true)}>Je n’ai pas de CET</button>
-                {disableConfirmOpen ? (
-                  <div className="cet-disable-confirm" role="alert">
-                    <div>
-                      <strong>Désactiver le suivi CET ?</strong>
-                      <p>Le solde et l’historique CET seront effacés de Planning Solo. Les congés CET déjà placés dans le calendrier resteront à corriger séparément.</p>
-                    </div>
-                    <div>
-                      <button type="button" onClick={() => setDisableConfirmOpen(false)}>Annuler</button>
-                      <button className="danger" type="button" disabled={saving} onClick={() => void disableAccount()}>{saving ? "Enregistrement…" : "Confirmer : je n’ai pas de CET"}</button>
-                    </div>
-                  </div>
-                ) : null}
-                <p className="cet-form-note">Les formulaires reprennent exactement les modèles fournis. Après téléchargement, envoyez-les à <a href={`mailto:${CET_RECIPIENT}`}>{CET_RECIPIENT}</a>. Pour utiliser des jours CET, le bouton ci-dessus ouvre le formulaire de congé classique.</p>
                 {operationOpen ? (
                   <div className="cet-operation-form">
                   <label><span>Opération</span><select value={operationKind} onChange={(event) => {
@@ -386,10 +428,11 @@ export function CetSection({
                   <button className="primary-action" type="button" disabled={saving} onClick={() => void addOperation()}>{saving ? "Enregistrement…" : "Enregistrer l’opération"}</button>
                   </div>
                 ) : null}
+                <p className="cet-form-note">Les formulaires reprennent exactement les modèles fournis. Après téléchargement, envoyez-les à <a href={`mailto:${CET_RECIPIENT}`}>{CET_RECIPIENT}</a>. Pour utiliser des jours CET, le bouton ci-dessus ouvre le formulaire de congé classique.</p>
               </section>
 
               <div className="cet-history">
-                <h4>Historique</h4>
+                <h4>Historique{history.length ? ` · ${history.length}` : ""}</h4>
                 {history.length ? history.map((operation) => (
                   <article key={operation.id}>
                     <span className={`cet-operation-sign ${operation.kind}`}>{operation.kind === "deposit" || (operation.kind === "adjustment" && operation.days > 0) ? "+" : "−"}</span>
@@ -398,6 +441,22 @@ export function CetSection({
                     <button type="button" onClick={() => void removeOperation(operation.id)} disabled={saving} aria-label={`Supprimer l’opération du ${operation.date}`}>×</button>
                   </article>
                 )) : <p>Aucune opération enregistrée. Ajoutez les mouvements figurant sur votre relevé RH.</p>}
+              </div>
+
+              <div className="cet-footer-action">
+                <button className="cet-disable-trigger" type="button" onClick={() => setDisableConfirmOpen(true)}>Je n’ai pas de CET</button>
+                {disableConfirmOpen ? (
+                  <div className="cet-disable-confirm" role="alert">
+                    <div>
+                      <strong>Désactiver le suivi CET ?</strong>
+                      <p>Le solde et l’historique CET seront effacés de Planning Solo. Les congés CET déjà placés dans le calendrier resteront à corriger séparément.</p>
+                    </div>
+                    <div>
+                      <button type="button" onClick={() => setDisableConfirmOpen(false)}>Annuler</button>
+                      <button className="danger" type="button" disabled={saving} onClick={() => void disableAccount()}>{saving ? "Enregistrement…" : "Confirmer : je n’ai pas de CET"}</button>
+                    </div>
+                  </div>
+                ) : null}
               </div>
             </>
           )}
