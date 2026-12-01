@@ -8949,3 +8949,87 @@ test("sur mobile étroit, la légende à 4 parts (avec titres repas) ne décale 
   expect(overflow.linesRight).toBeLessThanOrEqual(overflow.screenRight + 1);
   expect(overflow.maxVal).toBeLessThanOrEqual(overflow.linesRight + 1);
 });
+
+test("le formulaire d’alimentation CET enregistre aussi dans Mon CET, déduit les soldes 2026 et reste juste même sur 2027", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-01T10:00:00"));
+  await page.addInitScript(() => {
+    localStorage.setItem("planning:setup-dismissed-v1:demo", JSON.stringify(["planning-group", "pay-profile", "holiday-choice", "payslip-upload"]));
+    localStorage.setItem("planning:e2e-pay-profile", JSON.stringify({
+      fullName: "Jauris Martin",
+      group: "2",
+      signature: "",
+      manualAdjustments: { "2026": { annualUsed: 20, rttUsed: 12, fractionUsed: 2, sundayLeaveJanJun: 0, sundayLeaveJulSep: 0, sundayLeaveOctNov: 0, sundayLeaveDec: 0 } },
+      cetAccount: {
+        enabled: true,
+        employer: "public-establishment",
+        employerName: "Centre Pompidou",
+        category: "C",
+        workRule: "visitor_service",
+        hasOneYearService: true,
+        isTrainee: false,
+        openedOn: "",
+        initialBalance: 15,
+        legacyCap70: false,
+        operations: [],
+      },
+    }));
+  });
+  await prepareDemo(page);
+  await goToSection(page, "leave");
+
+  // Basculer Mes soldes de congés sur 2027 ne casse plus la simulation 2026 de Mon CET.
+  await page.getByRole("button", { name: "Choisir l’année des absences" }).click();
+  await page.getByRole("option", { name: "2027" }).click();
+  await openLeaveTool(page, "Mon CET");
+  await expect(page.locator(".cet-deposit-preview")).toContainText("Simulation 2026");
+  await expect(page.locator(".cet-deposit-preview")).toContainText("Vous avez pris au moins 18 CA");
+  await expect(page.locator(".cet-deposit-preview")).not.toContainText("Il manque");
+
+  // Remplir le formulaire (8 jours versés = 3 RTT + 5 CA, 3 indemnisés → 20 conservés) et enregistrer dans Mon CET.
+  await page.getByRole("button", { name: "Remplir alimentation / indemnisation" }).click();
+  const form = page.getByRole("dialog", { name: "Alimenter ou indemniser mon CET" });
+  await form.getByLabel("Groupe / catégorie").selectOption("Catégorie C");
+  await form.getByLabel("Jours à verser").fill("8");
+  await form.getByLabel("Jours à indemniser (83 € bruts/jour)").fill("3");
+  await expect(form.getByLabel("Jours à conserver sur le CET")).toHaveValue("20");
+  await expect(form.getByLabel(/Enregistrer aussi dans Mon CET/)).toBeChecked();
+  await expect(form.getByLabel(/RTT versés/)).toHaveValue("3");
+  await expect(form.getByLabel(/CA versés/)).toHaveValue("5");
+
+  const downloadPromise = page.waitForEvent("download");
+  await form.getByRole("button", { name: "Télécharger le formulaire rempli" }).click();
+  await downloadPromise;
+  await expect(form).toContainText("Votre alimentation 2026 est déjà enregistrée dans Mon CET.");
+  await form.getByRole("button", { name: "Fermer" }).click();
+
+  // Solde suivi = 15 + 8 - 3 = 20 jours ; historique contient les alimentations et l'indemnisation.
+  await expect(page.locator(".cet-balance-main")).toContainText("20");
+  await expect(page.locator(".cet-history")).toContainText("Alimentation");
+  await expect(page.locator(".cet-history")).toContainText("Indemnisation");
+
+  // Rouvrir le formulaire après enregistrement conserve les soldes d'avant versement sans bloquer.
+  await page.getByRole("button", { name: "Remplir alimentation / indemnisation" }).click();
+  await expect(form.getByLabel("Solde CA + fractionnement")).toHaveValue("9");
+  await expect(form.getByLabel("Solde RTT")).toHaveValue("3");
+  await expect(form.getByLabel("Jours à verser")).toHaveValue("8");
+  await expect(form.getByLabel("Jours à indemniser (83 € bruts/jour)")).toHaveValue("3");
+  await expect(form.getByLabel("Jours à conserver sur le CET")).toHaveValue("20");
+  await form.getByRole("button", { name: "Fermer" }).click();
+
+  // Revenir sur les soldes 2026 : les 5 CA et 3 RTT déposés sont immédiatement déduits et signalés.
+  await closeLeaveTool(page);
+  await page.getByRole("button", { name: "Choisir l’année des absences" }).click();
+  await page.getByRole("option", { name: "2026" }).click();
+  const annualCard = page.locator("button.annual.leave-balance-stock");
+  await expect(annualCard).toContainText("4");
+  await expect(annualCard).toContainText("5 versés au CET");
+  const rttCard = page.locator("button.rtt.leave-balance-stock");
+  await expect(rttCard).toContainText("0");
+  await expect(rttCard).toContainText("3 versés au CET");
+
+  await annualCard.click();
+  const detail = page.getByRole("dialog", { name: "Congés annuels" });
+  await expect(detail).toContainText("jours restants sur 29 · 20 déduit · 5 versés au CET");
+  await expect(detail).toContainText("5 jours versés sur le CET en 2026");
+  await detail.getByRole("button", { name: "Fermer" }).first().click();
+});

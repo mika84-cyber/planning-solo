@@ -193,6 +193,7 @@ export function computeLeaveStats({
         type,
         allowance: allowances[type],
         manualUsed,
+        cetUsed,
         used: used[type],
         taken: manualUsed + sortedDetails.filter((detail) => detail.date <= todayKey).reduce((sum, detail) => sum + detail.units, 0),
         upcoming: sortedDetails.filter((detail) => detail.date > todayKey).reduce((sum, detail) => sum + detail.units, 0),

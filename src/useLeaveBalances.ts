@@ -140,8 +140,25 @@ export function useLeaveBalances({
       Math.round((fromKey(prevCarry.deadline).getTime() - fromKey(todayKey).getTime()) / 86_400_000) <= 15,
   );
   const totalLeaveRemaining = leaveStats.balances.reduce((total, b) => total + b.remaining, carriedLeaveRemaining);
-  const byType = (type: BalanceType) => leaveStats.balances.find((b) => b.type === type)?.remaining || 0;
-  const cetLeaveBalances = { annual: byType("annual"), rtt: byType("rtt"), fraction: byType("fraction") };
+  // Mon CET porte toujours sur l'année en cours, même si l'on consulte 2027
+  // dans « Mes soldes de congés ».
+  const currentYear = now.getFullYear();
+  const cetYearStats = useMemo(
+    () =>
+      absenceYear === currentYear
+        ? leaveStats
+        : computeLeaveStats({
+            year: currentYear,
+            today: now,
+            periods,
+            group,
+            manualAdjustments,
+            cetAccount,
+          }),
+    [absenceYear, currentYear, leaveStats, now, periods, group, manualAdjustments, cetAccount],
+  );
+  const cetByType = (type: BalanceType) => cetYearStats.balances.find((b) => b.type === type)?.remaining || 0;
+  const cetLeaveBalances = { annual: cetByType("annual"), rtt: cetByType("rtt"), fraction: cetByType("fraction") };
   const leaveRemainingByType: Partial<Record<BalanceType, number>> = carriedByType(
     leaveStats,
     carriedAnnualRemaining,
@@ -161,7 +178,7 @@ export function useLeaveBalances({
     exceededLeaveBalance(selectedList, group, leaveRemainingByType, leaveRemainingByYear),
   );
   const cetAnnualDaysTaken =
-    leaveStats.balances.find((balance) => balance.type === "annual")?.used || 0;
+    cetYearStats.balances.find((balance) => balance.type === "annual")?.used || 0;
   const cetPlannedLeaveDays = useMemo(() => plannedCetLeaveDays(periods, group), [periods, group]);
   const balanceDetail = useMemo(() => {
     if (!balanceDetailType) return null;

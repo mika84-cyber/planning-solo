@@ -138,6 +138,7 @@ export function LeaveSectionScreen({
                 status={formProfile?.status || "contractuel"}
                 fullName={formProfile?.fullName || ""}
                 signature={formProfile?.signature || ""}
+                year={now.getFullYear()}
                 annualDaysTaken={cetAnnualDaysTaken}
                 plannedLeaveDays={cetPlannedLeaveDays}
                 remaining={cetLeaveBalances}

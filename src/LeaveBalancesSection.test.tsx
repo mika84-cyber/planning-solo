@@ -145,4 +145,24 @@ describe("LeaveBalancesSection", () => {
     );
     expect(html).toContain("5,5 j · 2 dimanches");
   });
+
+  it("signale les jours versés sur le CET et les compte dans l’anneau de solde", () => {
+    const html = renderToStaticMarkup(
+      <LeaveBalancesSection
+        year={2026}
+        totalRemaining={4}
+        balances={[
+          { type: "annual", allowance: 29, manualUsed: 0, cetUsed: 5, used: 20, taken: 20, upcoming: 0, remaining: 4, details: [] },
+        ]}
+        countedOnly={countedOnly}
+        manualSundayLeaveTotal={0}
+        onYearChange={vi.fn()}
+        onSelectBalance={vi.fn()}
+        onOpenManualAdjustments={vi.fn()}
+      />,
+    );
+    expect(html).toContain("5 versés au CET");
+    // 4 / 29 ≈ 0.1379 → 20.8 sur 150.8 de circonférence (et non 4 / 24 ≈ 25.1).
+    expect(html).toContain('stroke-dasharray="20.8 150.8"');
+  });
 });

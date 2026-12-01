@@ -49,4 +49,15 @@ describe("BalanceDetailDialog", () => {
     expect(html).not.toContain("Congés déjà pris");
     expect(html).not.toContain("Congés à venir");
   });
+
+  it("affiche les jours versés sur le CET dans le résumé et dans l’encart dédié", () => {
+    const html = renderToStaticMarkup(
+      <BalanceDetailDialog
+        {...props}
+        balanceDetail={{ ...props.balanceDetail!, allowance: 29, used: 20, cetUsed: 5, remaining: 4 }}
+      />,
+    );
+    expect(html).toContain("jours restants sur 29 · 20 déduit · 5 versés au CET");
+    expect(html).toContain("<strong>5 jours</strong> versés sur le CET en 2026");
+  });
 });

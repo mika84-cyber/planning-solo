@@ -1,7 +1,13 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { CET_RECIPIENT } from "./cet";
+import { CET_RECIPIENT, cetAllocateDeposit, cetDepositWindow, type CetDepositSource } from "./cet";
 
 export type CetFormKind = "opening" | "funding";
+
+export type CetFundingRecord = {
+  date: string;
+  deposits: Record<CetDepositSource, number>;
+  indemnify: number;
+};
 
 type CetFormDialogProps = {
   kind: CetFormKind | null;
@@ -11,7 +17,14 @@ type CetFormDialogProps = {
   annualBalance: number;
   rttBalance: number;
   depositDays: number;
+  indemnifyDays?: number;
   balanceBefore: number;
+  availableBySource?: Record<CetDepositSource, number>;
+  maxDepositTotal?: number;
+  depositEligible?: boolean;
+  hasCurrentYearDeposit?: boolean;
+  hasCurrentYearIndemnity?: boolean;
+  onRecordFunding?: (record: CetFundingRecord) => Promise<boolean>;
   onClose: () => void;
 };
 
@@ -42,7 +55,14 @@ export function CetFormDialog({
   annualBalance,
   rttBalance,
   depositDays,
+  indemnifyDays = 0,
   balanceBefore,
+  availableBySource,
+  maxDepositTotal,
+  depositEligible = false,
+  hasCurrentYearDeposit = false,
+  hasCurrentYearIndemnity = false,
+  onRecordFunding,
   onClose,
 }: CetFormDialogProps) {
   const [firstName, setFirstName] = useState("");
@@ -52,14 +72,22 @@ export function CetFormDialog({
   const [annual, setAnnual] = useState(annualBalance);
   const [rtt, setRtt] = useState(rttBalance);
   const [deposit, setDeposit] = useState(depositDays);
-  const [keep, setKeep] = useState(balanceBefore + depositDays);
-  const [indemnify, setIndemnify] = useState(0);
+  const [keep, setKeep] = useState(Math.max(0, balanceBefore + depositDays - indemnifyDays));
+  const [indemnify, setIndemnify] = useState(indemnifyDays);
+  const [recordInCet, setRecordInCet] = useState(true);
+  const [split, setSplit] = useState<Record<CetDepositSource, number>>(() =>
+    cetAllocateDeposit(depositDays, availableBySource ?? { annual: 0, rtt: 0, fraction: 0 }),
+  );
   const [formSignature, setFormSignature] = useState(signature);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [helpVisible, setHelpVisible] = useState(false);
   const signatureCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const signingRef = useRef(false);
+
+  const availAnnual = availableBySource?.annual ?? 0;
+  const availRtt = availableBySource?.rtt ?? 0;
+  const availFraction = availableBySource?.fraction ?? 0;
 
   useEffect(() => {
     if (!kind) return;
@@ -69,13 +97,15 @@ export function CetFormDialog({
     setAnnual(annualBalance);
     setRtt(rttBalance);
     setDeposit(depositDays);
-    setKeep(balanceBefore + depositDays);
-    setIndemnify(0);
+    setKeep(Math.max(0, balanceBefore + depositDays - indemnifyDays));
+    setIndemnify(indemnifyDays);
+    setRecordInCet(true);
+    setSplit(cetAllocateDeposit(depositDays, { annual: availAnnual, rtt: availRtt, fraction: availFraction }));
     setGroupCategory("");
     setFormSignature(signature);
     setError("");
     setHelpVisible(false);
-  }, [kind, fullName, signature, annualBalance, rttBalance, depositDays, balanceBefore]);
+  }, [kind, fullName, signature, annualBalance, rttBalance, depositDays, indemnifyDays, balanceBefore, availAnnual, availRtt, availFraction]);
 
   useEffect(() => {
     const canvas = signatureCanvasRef.current;
@@ -96,9 +126,26 @@ export function CetFormDialog({
 
   if (!kind) return null;
   const totalCet = balanceBefore + deposit;
+  const inWindow = cetDepositWindow(date).open && Number(date.slice(0, 4)) === year;
+  const canRecordDeposit = Boolean(
+    onRecordFunding && availableBySource && deposit > 0 && depositEligible && inWindow && !hasCurrentYearDeposit,
+  );
+  const canRecordIndemnity = Boolean(onRecordFunding && indemnify > 0 && !hasCurrentYearIndemnity);
+  const canRecord = kind === "funding" && (canRecordDeposit || canRecordIndemnity);
   const subject = kind === "opening"
     ? "Demande d’ouverture de mon CET"
     : `Alimentation et ventilation de mon CET ${year}`;
+
+  function updateDeposit(nextDeposit: number) {
+    setDeposit(nextDeposit);
+    setKeep(Math.max(0, balanceBefore + nextDeposit - indemnify));
+    if (availableBySource) setSplit(cetAllocateDeposit(nextDeposit, availableBySource));
+  }
+
+  function updateIndemnify(nextIndemnify: number) {
+    setIndemnify(nextIndemnify);
+    setKeep(Math.max(0, balanceBefore + deposit - nextIndemnify));
+  }
 
   async function createPdf() {
     if (!firstName.trim() || !lastName.trim() || !groupCategory || !date) {
@@ -122,6 +169,26 @@ export function CetFormDialog({
       if (indemnify > Math.max(0, totalCet - 15)) {
         setError("Les 15 premiers jours ne peuvent pas être indemnisés.");
         return;
+      }
+      if (recordInCet && canRecordDeposit && availableBySource) {
+        const parts = [split.rtt, split.annual, split.fraction];
+        if (parts.some((value) => !Number.isInteger(value) || value < 0)) {
+          setError("La répartition par origine doit utiliser des nombres entiers positifs.");
+          return;
+        }
+        if (
+          split.rtt > availableBySource.rtt ||
+          split.annual > availableBySource.annual ||
+          split.fraction > availableBySource.fraction ||
+          (maxDepositTotal !== undefined && deposit > maxDepositTotal)
+        ) {
+          setError("La répartition dépasse les jours versables cette année pour Mon CET.");
+          return;
+        }
+        if (split.rtt + split.annual + split.fraction !== deposit) {
+          setError(`La répartition CA, RTT et fractionnement doit totaliser ${deposit} jour${deposit > 1 ? "s" : ""}.`);
+          return;
+        }
       }
     }
     setBusy(true);
@@ -149,6 +216,16 @@ export function CetFormDialog({
             indemnifyDays: indemnify,
           });
       download(file.blob, file.filename);
+      if (recordInCet && canRecord && onRecordFunding) {
+        const recorded = await onRecordFunding({
+          date,
+          deposits: canRecordDeposit ? split : { annual: 0, rtt: 0, fraction: 0 },
+          indemnify: canRecordIndemnity ? indemnify : 0,
+        });
+        if (!recorded) {
+          setError("Le PDF a été téléchargé, mais l’enregistrement dans Mon CET n’a pas pu être sauvegardé.");
+        }
+      }
     } catch {
       setError("Le PDF n’a pas pu être préparé. Rechargez la page puis réessayez.");
     } finally {
@@ -297,18 +374,41 @@ export function CetFormDialog({
         </div>
 
         {kind === "funding" ? (
-          <section className="cet-form-numbers">
-            <h3>Alimentation et ventilation {year}</h3>
-            <div>
-              <label><span>Solde CA + fractionnement</span><input type="number" min="0" step="1" value={annual} onChange={(event) => setAnnual(Number(event.target.value))} /></label>
-              <label><span>Solde RTT</span><input type="number" min="0" step="1" value={rtt} onChange={(event) => setRtt(Number(event.target.value))} /></label>
-              <label><span>Jours à verser</span><input type="number" min="0" step="1" value={deposit} onChange={(event) => setDeposit(Number(event.target.value))} /></label>
-              <label><span>Solde CET avant alimentation</span><input value={balanceBefore} readOnly /></label>
-              <label><span>Jours à conserver sur le CET</span><input type="number" min="0" step="1" value={keep} onChange={(event) => setKeep(Number(event.target.value))} /></label>
-              <label><span>Jours à indemniser (83 € bruts/jour)</span><input type="number" min="0" step="1" value={indemnify} onChange={(event) => setIndemnify(Number(event.target.value))} /></label>
-            </div>
-            <p>Total après alimentation : <strong>{totalCet} jours</strong>. Conservation + indemnisation doit être égal à ce total.</p>
-          </section>
+          <>
+            <section className="cet-form-numbers">
+              <h3>Alimentation et ventilation {year}</h3>
+              <div>
+                <label><span>Solde CA + fractionnement</span><input type="number" min="0" step="1" value={annual} onChange={(event) => setAnnual(Number(event.target.value))} /></label>
+                <label><span>Solde RTT</span><input type="number" min="0" step="1" value={rtt} onChange={(event) => setRtt(Number(event.target.value))} /></label>
+                <label><span>Jours à verser</span><input type="number" min="0" step="1" value={deposit} onChange={(event) => updateDeposit(Number(event.target.value))} /></label>
+                <label><span>Solde CET avant alimentation</span><input value={balanceBefore} readOnly /></label>
+                <label><span>Jours à conserver sur le CET</span><input type="number" min="0" step="1" value={keep} onChange={(event) => setKeep(Number(event.target.value))} /></label>
+                <label><span>Jours à indemniser (83 € bruts/jour)</span><input type="number" min="0" step="1" value={indemnify} onChange={(event) => updateIndemnify(Number(event.target.value))} /></label>
+              </div>
+              <p>Total après alimentation : <strong>{totalCet} jours</strong>. Conservation + indemnisation doit être égal à ce total.</p>
+              {hasCurrentYearDeposit && deposit > 0 ? <p>Votre alimentation {year} est déjà enregistrée dans Mon CET.</p> : null}
+            </section>
+            {canRecord ? (
+              <label className="cet-checkbox">
+                <input type="checkbox" checked={recordInCet} onChange={(event) => setRecordInCet(event.target.checked)} />
+                <span>
+                  {canRecordDeposit
+                    ? `Enregistrer aussi dans Mon CET et déduire ces jours de mes soldes ${year}`
+                    : "Enregistrer aussi cette indemnisation dans Mon CET"}
+                </span>
+              </label>
+            ) : null}
+            {recordInCet && canRecordDeposit && availableBySource ? (
+              <section className="cet-form-numbers">
+                <h3>Origine des jours à déduire en {year}</h3>
+                <div>
+                  <label><span>RTT versés (max {availableBySource.rtt})</span><input type="number" min="0" max={availableBySource.rtt} step="1" value={split.rtt} onChange={(event) => setSplit((current) => ({ ...current, rtt: Number(event.target.value) }))} /></label>
+                  <label><span>CA versés (max {availableBySource.annual})</span><input type="number" min="0" max={availableBySource.annual} step="1" value={split.annual} onChange={(event) => setSplit((current) => ({ ...current, annual: Number(event.target.value) }))} /></label>
+                  <label><span>Fractionnement versé (max {availableBySource.fraction})</span><input type="number" min="0" max={availableBySource.fraction} step="1" value={split.fraction} onChange={(event) => setSplit((current) => ({ ...current, fraction: Number(event.target.value) }))} /></label>
+                </div>
+              </section>
+            ) : null}
+          </>
         ) : null}
 
         <section className="cet-signature-field">

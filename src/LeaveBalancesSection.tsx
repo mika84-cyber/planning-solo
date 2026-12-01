@@ -22,7 +22,7 @@ const RING_RADIUS = 24;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
 function remainingRatio(balance: LeaveBalance) {
-  const total = balance.used + balance.remaining;
+  const total = balance.used + (balance.cetUsed ?? 0) + balance.remaining;
   if (total <= 0) return 0;
   return Math.min(1, Math.max(0, balance.remaining / total));
 }
@@ -45,6 +45,7 @@ type LeaveBalance = {
   type: BalanceType;
   allowance: number;
   manualUsed: number;
+  cetUsed?: number;
   used: number;
   taken: number;
   upcoming: number;
@@ -224,6 +225,11 @@ export function LeaveBalancesSection({
                 {balance.manualUsed > 0 ? (
                   <small className="manual-balance-note">
                     dont {balance.manualUsed.toLocaleString("fr-FR")} sans date
+                  </small>
+                ) : null}
+                {(balance.cetUsed ?? 0) > 0 ? (
+                  <small className="manual-balance-note">
+                    {(balance.cetUsed ?? 0).toLocaleString("fr-FR")} versé{s(balance.cetUsed ?? 0)} au CET
                   </small>
                 ) : null}
               </button>

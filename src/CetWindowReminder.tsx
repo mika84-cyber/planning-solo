@@ -198,7 +198,7 @@ export function CetWindowReminder({ todayKey, account, periods, group, manualAdj
     // Les soldes de l'année ne se calculent que si la carte peut s'afficher.
     const year = Number(todayKey.slice(0, 4));
     if (!cetDepositWindow(todayKey).open || (account?.enabled ? cetDepositsForYear(account, year).length : declinedYear === year)) return null;
-    const stats = computeLeaveStats({ year: Number(todayKey.slice(0, 4)), today: fromKey(todayKey), periods, group, manualAdjustments });
+    const stats = computeLeaveStats({ year, today: fromKey(todayKey), periods, group, manualAdjustments, cetAccount: account });
     const balance = (type: CetDepositSource) => stats.balances.find((item) => item.type === type);
     return cetWindowReminderState({
       todayKey, account,

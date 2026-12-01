@@ -1,6 +1,6 @@
 import { lazy, Suspense, useMemo, useState } from "react";
 import type { PayStatus } from "./appModel";
-import type { CetFormKind } from "./CetFormDialog";
+import type { CetFormKind, CetFundingRecord } from "./CetFormDialog";
 import { useHelpTarget } from "./helpTargets";
 
 // La saisie des formulaires CET ne sert qu'à l'ouverture d'un formulaire :
@@ -35,6 +35,8 @@ type CetSectionProps = {
   status: PayStatus;
   fullName: string;
   signature: string;
+  /** Année de référence de la simulation (par défaut l'année en cours). */
+  year?: number;
   annualDaysTaken: number;
   plannedLeaveDays: number;
   remaining: { annual: number; rtt: number; fraction: number };
@@ -58,6 +60,7 @@ export function CetSection({
   status,
   fullName,
   signature,
+  year,
   annualDaysTaken,
   plannedLeaveDays,
   remaining,
@@ -107,13 +110,28 @@ export function CetSection({
     activeRule.minimumAnnualDaysTaken,
   );
   const wholeDays = cetAvailableWholeDays(remaining);
-  const simulationYear = new Date().getFullYear();
+  const simulationYear = year ?? new Date().getFullYear();
   const depositable = trackedAccount ? cetDepositableDays(trackedAccount, remaining, simulationYear) : null;
   const depositableBySource = depositable?.bySource ?? { annual: 0, rtt: 0, fraction: 0 };
   const maximumDepositable = depositable?.total ?? 0;
   const currentYearDeposits = active
     ? cetDepositsForYear(active, simulationYear)
     : [];
+  const depositedFor = (source: CetDepositSource) =>
+    currentYearDeposits
+      .filter((operation) => operation.source === source)
+      .reduce((total, operation) => total + operation.days, 0);
+  const currentYearDepositTotal = currentYearDeposits.reduce((total, operation) => total + operation.days, 0);
+  const currentYearIndemnityTotal = (active?.operations || [])
+    .filter((operation) => operation.kind === "indemnity" && operation.date.startsWith(`${simulationYear}-`))
+    .reduce((total, operation) => total + operation.days, 0);
+  const formAnnualBalance =
+    Math.max(0, Math.floor(remaining.annual + depositedFor("annual"))) +
+    Math.max(0, Math.floor(remaining.fraction + depositedFor("fraction")));
+  const formRttBalance = Math.max(0, Math.floor(remaining.rtt + depositedFor("rtt")));
+  const formBalanceBefore = trackedAccount
+    ? Math.max(0, cetBalance(trackedAccount) - currentYearDepositTotal + currentYearIndemnityTotal)
+    : 0;
   const history = useMemo(
     () => [...(active?.operations || [])].sort((a, b) => b.date.localeCompare(a.date)),
     [active?.operations],
@@ -220,6 +238,44 @@ export function CetSection({
     }
   }
 
+  function syncDepositDefaults(deposits = currentYearDeposits) {
+    const usedSources = new Set(deposits.map((operation) => operation.source));
+    const nextSource = (["annual", "rtt", "fraction"] as const).find((source) => !usedSources.has(source));
+    if (nextSource) setOperationSource(nextSource);
+    if (deposits[0]?.date) setOperationDate(deposits[0].date);
+  }
+
+  async function recordFunding(record: CetFundingRecord) {
+    if (!active) return false;
+    const nextOps = [...active.operations];
+    const stamp = Date.now();
+    let index = 0;
+    for (const source of ["rtt", "fraction", "annual"] as const) {
+      const days = record.deposits[source];
+      if (days > 0) {
+        nextOps.push({
+          id: `cet-${stamp}-${index++}-${source}`,
+          date: record.date,
+          kind: "deposit",
+          days,
+          source,
+        });
+      }
+    }
+    if (record.indemnify > 0) {
+      nextOps.push({
+        id: `cet-${stamp}-${index++}-indemnity`,
+        date: record.date,
+        kind: "indemnity",
+        days: record.indemnify,
+      });
+    }
+    if (nextOps.length === active.operations.length) return true;
+    const next: CetAccount = { ...active, operations: nextOps };
+    if (cetBalance(next) < 0) return false;
+    return onSave(next);
+  }
+
   async function removeOperation(id: string) {
     if (!active) return;
     await onSave({
@@ -289,7 +345,14 @@ export function CetSection({
                 <div className="cet-subsection-heading"><span className="step-label">Demandes et suivi</span><h4>Gérer mon CET</h4></div>
                 <div className="cet-toolbar">
                   <button className="secondary-button" type="button" onClick={onRequestLeave}>Poser un congé CET</button>
-                  <button className="secondary-button" type="button" onClick={() => { setError(""); setOperationOpen((current) => !current); }}>Ajouter une opération</button>
+                  <button className="secondary-button" type="button" onClick={() => {
+                    setError("");
+                    setOperationOpen((current) => {
+                      const opening = !current;
+                      if (opening && operationKind === "deposit") syncDepositDefaults();
+                      return opening;
+                    });
+                  }}>Ajouter une opération</button>
                   <button className="primary-action cet-funding-action" type="button" onClick={() => setFormKind("funding")}>Remplir alimentation / indemnisation</button>
                 </div>
                 <button className="cet-disable-trigger" type="button" onClick={() => setDisableConfirmOpen(true)}>Je n’ai pas de CET</button>
@@ -308,11 +371,16 @@ export function CetSection({
                 <p className="cet-form-note">Les formulaires reprennent exactement les modèles fournis. Après téléchargement, envoyez-les à <a href={`mailto:${CET_RECIPIENT}`}>{CET_RECIPIENT}</a>. Pour utiliser des jours CET, le bouton ci-dessus ouvre le formulaire de congé classique.</p>
                 {operationOpen ? (
                   <div className="cet-operation-form">
-                  <label><span>Opération</span><select value={operationKind} onChange={(event) => setOperationKind(event.target.value as CetOperationKind)}>{Object.entries(CET_OPERATION_LABELS).filter(([kind]) => status === "fonctionnaire" || kind !== "rafp").map(([kind, label]) => <option key={kind} value={kind}>{label}</option>)}</select></label>
+                  <label><span>Opération</span><select value={operationKind} onChange={(event) => {
+                    const nextKind = event.target.value as CetOperationKind;
+                    setOperationKind(nextKind);
+                    if (nextKind === "deposit") syncDepositDefaults();
+                  }}>{Object.entries(CET_OPERATION_LABELS).filter(([kind]) => status === "fonctionnaire" || kind !== "rafp").map(([kind, label]) => <option key={kind} value={kind}>{label}</option>)}</select></label>
                   {operationKind === "deposit" ? <label><span>Origine</span><select value={operationSource} onChange={(event) => setOperationSource(event.target.value as CetDepositSource)}>{Object.entries(CET_SOURCE_LABELS).map(([source, label]) => <option key={source} value={source}>{label}</option>)}</select></label> : null}
                   <label><span>Date</span><input type="date" value={operationDate} onChange={(event) => setOperationDate(event.target.value)} /></label>
                   <label><span>Nombre de jours</span><input type="number" step="1" value={operationDays} onChange={(event) => setOperationDays(event.target.value)} /></label>
-                  {operationKind === "deposit" ? <p className="cet-operation-help">Demande annuelle unique, à enregistrer du 15 novembre au 31 décembre. Si plusieurs origines sont utilisées, ajoutez-les avec la même date.</p> : null}
+                  {operationKind === "deposit" ? <p className="cet-operation-help">Demande annuelle unique (15 novembre – 31 décembre), aussitôt déduite de vos soldes {simulationYear}. Si plusieurs origines sont utilisées, gardez la même date.</p> : null}
+                  {operationKind === "adjustment" ? <p className="cet-operation-help">Nombre positif ou négatif (ex. −3) pour corriger le solde CET sans modifier vos soldes de congés.</p> : null}
                   <label className="cet-operation-note"><span>Note (facultatif)</span><input value={operationNote} onChange={(event) => setOperationNote(event.target.value)} maxLength={120} /></label>
                   {error ? <p className="cet-error" role="alert">{error}</p> : null}
                   <button className="primary-action" type="button" disabled={saving} onClick={() => void addOperation()}>{saving ? "Enregistrement…" : "Enregistrer l’opération"}</button>
@@ -339,10 +407,17 @@ export function CetSection({
         fullName={fullName}
         signature={signature}
         year={simulationYear}
-        annualBalance={wholeDays.annual + wholeDays.fraction}
-        rttBalance={wholeDays.rtt}
-        depositDays={currentYearDeposits.reduce((total, operation) => total + operation.days, 0)}
-        balanceBefore={trackedAccount ? cetBalance(trackedAccount) - currentYearDeposits.reduce((total, operation) => total + operation.days, 0) : 0}
+        annualBalance={formAnnualBalance}
+        rttBalance={formRttBalance}
+        depositDays={currentYearDepositTotal}
+        indemnifyDays={currentYearIndemnityTotal}
+        balanceBefore={formBalanceBefore}
+        availableBySource={depositableBySource}
+        maxDepositTotal={maximumDepositable}
+        depositEligible={eligible.eligible}
+        hasCurrentYearDeposit={currentYearDeposits.length > 0}
+        hasCurrentYearIndemnity={currentYearIndemnityTotal > 0}
+        onRecordFunding={recordFunding}
         onClose={() => setFormKind(null)}
       /></Suspense> : null}
     </section>

@@ -360,6 +360,22 @@ export function cetDepositableDays(
   };
 }
 
+/** Répartit un versement sur les origines disponibles, en commençant par les
+ *  RTT (non reportables au-delà du 31 décembre), puis le fractionnement et les CA. */
+export function cetAllocateDeposit(
+  days: number,
+  available: Record<CetDepositSource, number>,
+): Record<CetDepositSource, number> {
+  let left = Math.max(0, Math.floor(days));
+  const out: Record<CetDepositSource, number> = { annual: 0, rtt: 0, fraction: 0 };
+  for (const source of ["rtt", "fraction", "annual"] as const) {
+    const take = Math.min(left, Math.max(0, Math.floor(available[source])));
+    out[source] = take;
+    left -= take;
+  }
+  return out;
+}
+
 export function cetOptionCapacity(account: CetAccount) {
   return Math.max(0, cetBalance(account) - CET_OPTION_THRESHOLD);
 }

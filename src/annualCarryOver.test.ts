@@ -110,8 +110,8 @@ describe("report des congés annuels jusqu'au 30 avril", () => {
       manualAdjustments: manual("2026", 22),
       cetAccount,
     });
-    expect(statsDec2026.balances.find((b) => b.type === "annual")).toMatchObject({ used: 22, remaining: 2 });
-    expect(statsDec2026.balances.find((b) => b.type === "rtt")).toMatchObject({ used: 0, remaining: 13 });
+    expect(statsDec2026.balances.find((b) => b.type === "annual")).toMatchObject({ used: 22, cetUsed: 5, remaining: 2 });
+    expect(statsDec2026.balances.find((b) => b.type === "rtt")).toMatchObject({ used: 0, cetUsed: 2, remaining: 13 });
   });
 
   it("reporte aussi les fractionnements de 2026 jusqu'au 30 avril 2027 sans entamer 2027", () => {

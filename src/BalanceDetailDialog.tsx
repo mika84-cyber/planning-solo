@@ -18,6 +18,7 @@ type BalanceDetailSummary = {
   quota: boolean;
   allowance: number;
   manualUsed: number;
+  cetUsed?: number;
   remaining: number;
   used: number;
   details: BalanceDetailEntry[];
@@ -93,7 +94,7 @@ export function BalanceDetailDialog({
           </strong>
           <span>
             {balanceDetail.quota
-              ? `jours restants sur ${balanceDetail.allowance} · ${balanceDetail.used.toLocaleString("fr-FR")} déduit`
+              ? `jours restants sur ${balanceDetail.allowance} · ${balanceDetail.used.toLocaleString("fr-FR")} déduit${(balanceDetail.cetUsed ?? 0) > 0 ? ` · ${(balanceDetail.cetUsed ?? 0).toLocaleString("fr-FR")} versé${s(balanceDetail.cetUsed ?? 0)} au CET` : ""}`
               : balanceDetailType === "strike"
                 ? `${balanceDetail.used > 1 ? "journées" : "journée"} de grève · aucun congé déduit`
                 : balanceDetailType === "work_accident"
@@ -117,6 +118,14 @@ export function BalanceDetailDialog({
               saisi{s(balanceDetail.manualUsed)} sans date
             </span>
             <button type="button" onClick={onOpenManualAdjustments}>Modifier</button>
+          </div>
+        ) : null}
+        {balanceDetail.quota && (balanceDetail.cetUsed ?? 0) > 0 ? (
+          <div className="balance-manual-summary">
+            <span>
+              <strong>{(balanceDetail.cetUsed ?? 0).toLocaleString("fr-FR")} jour{s(balanceDetail.cetUsed ?? 0)}</strong>{" "}
+              versé{s(balanceDetail.cetUsed ?? 0)} sur le CET en {absenceYear}
+            </span>
           </div>
         ) : null}
         <p className="balance-detail-guidance">

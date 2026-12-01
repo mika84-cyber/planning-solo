@@ -55,4 +55,11 @@ describe("formulaires CET", () => {
     const html = renderToStaticMarkup(<CetFormDialog {...common} kind="opening" />);
     expect(html).not.toContain("Aide au remplissage");
   });
+
+  it("indique quand l’alimentation de l’année est déjà enregistrée dans Mon CET", () => {
+    const html = renderToStaticMarkup(
+      <CetFormDialog {...common} kind="funding" hasCurrentYearDeposit={true} onRecordFunding={vi.fn()} />,
+    );
+    expect(html).toContain("Votre alimentation 2026 est déjà enregistrée dans Mon CET.");
+  });
 });

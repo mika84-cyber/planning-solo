@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  cetAllocateDeposit,
   cetAvailableWholeDays,
   cetBalance,
   cetDepositableDays,
@@ -101,6 +102,24 @@ describe("CET", () => {
     expect(cetBalance(withPlannedCetLeave(account, 3, "2026-11-20"))).toBe(2);
     expect(withPlannedCetLeave(account, 0, "2026-11-20")).toBe(account);
     expect(cetDepositableDays(withPlannedCetLeave(account, 3, "2026-11-20"), { annual: 2, rtt: 1, fraction: 0 }, 2026)).toEqual({ bySource: { annual: 2, rtt: 1, fraction: 0 }, total: 3 });
+  });
+
+  it("répartit un versement en commençant par les RTT, puis le fractionnement et les CA", () => {
+    expect(cetAllocateDeposit(8, { annual: 9, rtt: 3, fraction: 1 })).toEqual({
+      rtt: 3,
+      fraction: 1,
+      annual: 4,
+    });
+    expect(cetAllocateDeposit(2, { annual: 5, rtt: 4, fraction: 2 })).toEqual({
+      rtt: 2,
+      fraction: 0,
+      annual: 0,
+    });
+    expect(cetAllocateDeposit(20, { annual: 2, rtt: 1, fraction: 0 })).toEqual({
+      rtt: 1,
+      fraction: 0,
+      annual: 2,
+    });
   });
 });
 
