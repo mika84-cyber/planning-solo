@@ -75,7 +75,7 @@ describe("HomeDashboard", () => {
     const labels = (html: string) => [...html.matchAll(/class="today-block-label">([^<]*)</g)].map((match) => match[1]);
     const today = { ...baseProps.today, nextWorkedHoliday: { date: new Date(2026, 10, 11), name: "Armistice" } };
     const html = renderToStaticMarkup(<HomeDashboard {...baseProps} today={today} />);
-    expect(labels(html)).toEqual(["Prochain travail", "Congés restants", "Prochain mécénat", "Prochain férié travaillé"]);
+    expect(labels(html)).toEqual(["Prochain travail", "Congés restants", "Prochain mécénat", "Prochain férié travaillé", "Prochaine note"]);
     // Le statut du jour est intégré dans l'en-tête teinté (sans doublon « Aujourd’hui »).
     expect(html).toContain('<div class="today-overview-heading today-status tone-work">');
     expect(html).toContain('<span class="today-block-label">Prochain férié travaillé</span><strong class="is-date">');
@@ -175,9 +175,11 @@ describe("HomeDashboard", () => {
     expect(overtime).toContain("18 h – 20 h 30");
   });
 
-  it("annonce la prochaine note quand il y en a une", () => {
+  it("garde la ligne Prochaine note même sans note à venir, puis affiche la prochaine note", () => {
     const none = renderToStaticMarkup(<HomeDashboard {...baseProps} />);
-    expect(none).not.toContain("Prochaine note");
+    expect(none).toContain("Prochaine note");
+    expect(none).toContain("Aucune");
+    expect(none).toContain("Ajouter une note");
     const html = renderToStaticMarkup(<HomeDashboard
       {...baseProps}
       upcoming={[
@@ -221,5 +223,12 @@ describe("HomeDashboard", () => {
     expect(html).not.toContain("Mécénat 19h30 / minuit</span>");
     // Le lecteur d’écran entend toutes les notes du jour.
     expect(html).toContain('aria-label="Prochaines notes : Lun 09/11, Psy 11h45, Mécénat 19h30 / minuit, Courses. Afficher ce jour."');
+  });
+
+  it("adapte le filigrane du jour selon qu’il comporte un ou deux chiffres", () => {
+    const oneDigit = renderToStaticMarkup(<HomeDashboard {...baseProps} now={new Date(2026, 11, 1)} />);
+    const twoDigits = renderToStaticMarkup(<HomeDashboard {...baseProps} now={new Date(2026, 10, 28)} />);
+    expect(oneDigit).toContain('<span class="today-watermark is-single" aria-hidden="true">1</span>');
+    expect(twoDigits).toContain('<span class="today-watermark" aria-hidden="true">28</span>');
   });
 });

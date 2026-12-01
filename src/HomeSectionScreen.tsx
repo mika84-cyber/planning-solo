@@ -47,7 +47,7 @@ type Props = {
   shell: Pick<
     ReturnType<typeof useAppShellUiState>,
     "noteQuery" | "setNoteQuery" | "setHomeSection" | "setGroupChooserOpen"
-  >;
+  > & Partial<Pick<ReturnType<typeof useAppShellUiState>, "approvedGrandPalaisUpdates">>;
   pay: Pick<
     ReturnType<typeof usePayUiState>,
     "setPayScreen" | "setPayProfileOpen" | "setPayAdvancedOpen" | "setPayProfileFocusRequested" | "setPayVerificationRequested"
@@ -169,6 +169,8 @@ export function HomeSectionScreen({
             openDay(date);
           }}
           onOpenLeave={() => setHomeSection("leave")}
+          onOpenProgram={() => setHomeSection("program")}
+          approvedGrandPalaisUpdates={shell.approvedGrandPalaisUpdates}
           onAddNote={actions.beginQuickNote}
         />
         </Suspense>

@@ -301,6 +301,14 @@ html[data-theme="dark"] .contact-theme-sms { background: color-mix(in srgb, var(
 /* Congé posé un jour de fermeture : sa nature (CA, RTT…) reste lisible
    par-dessus le tampon CLOSED, en clair détouré de sombre, sans encadré. */
 html[data-theme="dark"] .calendar-grid .day.exceptional-closure-day > .leave-calendar-marker { color: #f3ede6; text-shadow: 0 1px 0 #1d1916, 1px 0 0 #1d1916, -1px 0 0 #1d1916, 0 -1px 0 #1d1916; }
+html[data-theme="dark"] .today-galleries { --tg-bg: #221e1a; --tg-bd: #302a24; --tg-dr: #191613; --tg-ln: #2e2822; --tg-ok: #86d6b0; }
+html[data-theme="dark"] .gp-pill { --gb: rgba(110,145,175,.22); --gf: #b9d2e6; --gd: rgba(150,185,215,.32); }
+html[data-theme="dark"] .gp-pill.tone-g34 { --gb: rgba(50,111,168,.24); --gf: #9ccbf5; --gd: rgba(110,166,219,.34); }
+html[data-theme="dark"] .gp-pill.tone-g7 { --gb: rgba(168,82,97,.24); --gf: #f3aeb9; --gd: rgba(212,131,146,.34); }
+html[data-theme="dark"] .gp-pill.tone-g8 { --gb: rgba(115,83,157,.26); --gf: #d3b8f2; --gd: rgba(173,138,214,.34); }
+html[data-theme="dark"] .gp-pill.tone-g910 { --gb: rgba(164,92,50,.24); --gf: #f0b592; --gd: rgba(214,142,102,.34); }
+html[data-theme="dark"] .gp-pill.tone-pde { --gb: rgba(143,106,27,.26); --gf: #f2d580; --gd: rgba(213,182,96,.34); }
+html[data-theme="dark"] .gp-pill.tone-nef { --gb: rgba(53,116,90,.28); --gf: #93dfb8; --gd: rgba(116,194,156,.36); }
 /* Les encadrés des lignes de la paie : liseré clair léger. */
 html[data-theme="dark"] .pay-bulletin .pay-bulletin-group { border-color: rgba(243, 237, 230, 0.38); }
 /* Synthèse et cascade « Du brut au net » (Prop. A) en sombre. */

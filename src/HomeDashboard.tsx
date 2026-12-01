@@ -1,6 +1,8 @@
-import { useEffect, useState, type CSSProperties, type Dispatch, type ReactNode, type SetStateAction } from "react";
+import { useEffect, useMemo, useState, type CSSProperties, type Dispatch, type ReactNode, type SetStateAction } from "react";
 import { noteLines, type NoteListItem } from "./appModel";
 import { ChoicePicker } from "./ChoicePicker";
+import { openGalleriesToday, shortGalleryEndLabel } from "./grandPalaisOpenToday";
+import type { SharedGrandPalaisEvent } from "./grandPalaisProgramTypes";
 import { NotesPanelContent } from "./PlanningView";
 import "./sharedNotes.css";
 import "./homeOverview.css";
@@ -104,6 +106,8 @@ type HomeDashboardProps = {
   onChooseGroup: (group: number) => void;
   onOpenNextWork: (date: Date) => void;
   onOpenLeave: () => void;
+  onOpenProgram?: () => void;
+  approvedGrandPalaisUpdates?: SharedGrandPalaisEvent[];
   onAddNote: () => void;
 };
 
@@ -129,9 +133,21 @@ export function HomeDashboard({
   onChooseGroup,
   onOpenNextWork,
   onOpenLeave,
+  onOpenProgram,
+  approvedGrandPalaisUpdates,
   onAddNote,
 }: HomeDashboardProps) {
   const [notesOpen, setNotesOpen] = useState(false);
+  const [galleriesOpen, setGalleriesOpen] = useState(false);
+  const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  const openGalleries = useMemo(
+    () => openGalleriesToday(todayKey, approvedGrandPalaisUpdates),
+    [todayKey, approvedGrandPalaisUpdates],
+  );
+  const openGalleryPills = useMemo(
+    () => openGalleries.items.filter((item, index, list) => list.findIndex((other) => other.venueKey === item.venueKey) === index),
+    [openGalleries.items],
+  );
   /** La prochaine note, la mienne ou celle d’Agnès, si loin soit-elle : le
    *  mois suivant aussi. */
   const nextNote = upcoming.find((item) => item.kind === "note") ?? null;
@@ -298,7 +314,7 @@ export function HomeDashboard({
 
       <section className="today-overview" aria-labelledby="today-title">
         <div className={`today-overview-heading today-status tone-${today.tone}`}>
-          <span className="today-watermark" aria-hidden="true">{now.getDate()}</span>
+          <span className={`today-watermark${now.getDate() < 10 ? " is-single" : ""}`} aria-hidden="true">{now.getDate()}</span>
           <div className="today-date-head">
             <h2 id="today-title" className="today-heading-date">
               Aujourd’hui
@@ -388,23 +404,88 @@ export function HomeDashboard({
               {chevron}
             </button>
           ) : null}
-          {nextNote ? (
-            <button
-              className="today-block today-reminder today-next-note"
-              type="button"
-              onClick={() => onOpenNextWork(new Date(`${nextNote.date}T12:00:00`))}
-              aria-label={`${nextNoteMore ? "Prochaines notes" : "Prochaine note"} : ${extraWorkDate(nextNote.date, now)}, ${nextNoteLines.join(", ") || nextNoteFirst}. Afficher ce jour.`}
-            >
-              <span className="today-block-label">Prochaine note</span>
-              <strong className="is-date">{extraWorkDate(nextNote.date, now)}</strong>
-              <small className="today-block-note today-note-text">
-                <span className="today-note-first">{nextNoteFirst}</span>
-                {nextNoteMore ? (
-                  <span className="today-note-more">+{nextNoteMore}</span>
-                ) : null}
-              </small>
-              {chevron}
-            </button>
+          <button
+            className={`today-block today-reminder today-next-note${nextNote ? "" : " is-empty"}`}
+            type="button"
+            onClick={() => (nextNote ? onOpenNextWork(new Date(`${nextNote.date}T12:00:00`)) : onAddNote())}
+            aria-label={
+              nextNote
+                ? `${nextNoteMore ? "Prochaines notes" : "Prochaine note"} : ${extraWorkDate(nextNote.date, now)}, ${nextNoteLines.join(", ") || nextNoteFirst}. Afficher ce jour.`
+                : "Prochaine note : aucune. Ajouter une note."
+            }
+          >
+            <span className="today-block-label">Prochaine note</span>
+            <strong className="is-date">{nextNote ? extraWorkDate(nextNote.date, now) : "Aucune"}</strong>
+            <small className={`today-block-note${nextNote ? " today-note-text" : ""}`}>
+              {nextNote ? (
+                <>
+                  <span className="today-note-first">{nextNoteFirst}</span>
+                  {nextNoteMore ? (
+                    <span className="today-note-more">+{nextNoteMore}</span>
+                  ) : null}
+                </>
+              ) : (
+                "Ajouter une note"
+              )}
+            </small>
+            {chevron}
+          </button>
+        </div>
+        {/* Bandeau plein cadre des galeries ouvertes aujourd’hui : complet d’un
+            coup d’œil, dépliable sur place pour lire chaque exposition en cours. */}
+        <div className={`today-galleries${galleriesOpen ? " is-open" : ""}`}>
+          <button
+            type="button"
+            className="today-galleries-toggle"
+            aria-expanded={openGalleryPills.length ? galleriesOpen : undefined}
+            aria-controls={openGalleryPills.length ? "today-galleries-drawer" : undefined}
+            onClick={() => (openGalleryPills.length ? setGalleriesOpen((open) => !open) : onOpenProgram?.())}
+          >
+            <span className="today-galleries-head">
+              <span className={`today-galleries-title${openGalleryPills.length ? "" : " is-closed"}`}>
+                <i className="today-galleries-dot" aria-hidden="true" />
+                {openGalleryPills.length
+                  ? "Ouvert aujourd’hui"
+                  : openGalleries.closedLabel
+                    ? "Fermeture exceptionnelle"
+                    : "Aucune galerie ouverte"}
+              </span>
+              <span className="today-galleries-meta">
+                {openGalleryPills.length
+                  ? galleriesOpen
+                    ? "Masquer ⌃"
+                    : `${openGalleryPills.length} espace${openGalleryPills.length > 1 ? "s" : ""} ⌄`
+                  : "Programme ›"}
+              </span>
+            </span>
+            {openGalleryPills.length ? (
+              <span className="today-galleries-chips">
+                {openGalleryPills.map((venue) => (
+                  <span key={venue.venueKey} className={`gp-pill tone-${venue.tone}`}>
+                    {venue.shortLabel}
+                  </span>
+                ))}
+              </span>
+            ) : null}
+          </button>
+          {galleriesOpen && openGalleries.items.length ? (
+            <div id="today-galleries-drawer" className="today-galleries-drawer">
+              <ul>
+                {openGalleries.items.map((item) => (
+                  <li key={`${item.venueKey}-${item.title}`}>
+                    <span className={`gp-pill tone-${item.tone}`}>{item.shortLabel}</span>
+                    <strong>{item.title}</strong>
+                    <small>{shortGalleryEndLabel(item.endsOn, todayKey)}</small>
+                  </li>
+                ))}
+              </ul>
+              {onOpenProgram ? (
+                <button type="button" className="today-galleries-program" onClick={onOpenProgram}>
+                  <span>Voir tout le programme et les tarifs</span>
+                  <span aria-hidden="true">›</span>
+                </button>
+              ) : null}
+            </div>
           ) : null}
         </div>
       </section>

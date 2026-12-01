@@ -72,43 +72,6 @@
   line-height: 1.45;
 }
 
-.grand-palais-primary-picker { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(10px, 1.4vw, 14px); margin: 0; }
-
-.grand-palais-primary-picker button {
-  min-width: 0;
-  border: 1.5px solid var(--venue-line, var(--section-outline));
-  border-left: 5px solid var(--venue-accent, var(--border-card));
-  border-radius: 12px;
-  color: var(--text);
-  background: var(--venue-bg, var(--surface-high));
-  font: inherit;
-  font-weight: 900;
-  cursor: pointer;
-  transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
-}
-
-/* Nom et légende à gauche, nombre d'expositions dans une pastille à droite. */
-.grand-palais-primary-picker button { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 84px; padding: 14px 16px; font-weight: 700; line-height: 1.25; text-align: left; }
-.grand-palais-primary-picker button > span { display: grid; gap: 4px; font-size: 1rem; }
-.grand-palais-primary-picker button small { color: var(--muted); font-size: 0.76rem; font-weight: 600; }
-.grand-palais-primary-picker button > b { display: grid; place-items: center; min-width: 32px; height: 32px; border: 1px solid var(--venue-line, var(--border-soft)); border-radius: 999px; padding: 0 8px; background: color-mix(in srgb, var(--surface) 78%, transparent); color: var(--venue-accent, var(--text)); font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; line-height: 1; }
-
-.grand-palais-primary-picker button.active {
-  border-color: var(--accent);
-  color: var(--text);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent), 0 6px 14px rgba(44, 38, 33, 0.1);
-}
-
-.grand-palais-primary-picker button.active small {
-  color: var(--text);
-}
-
-.grand-palais-primary-picker button:hover {
-  transform: translateY(-1px);
-}
-
-.grand-palais-primary-picker > button:nth-child(n) { background: var(--venue-bg, var(--surface-high)); }
-
 .grand-palais-admin-alerts {
   display: grid;
   gap: 14px;
@@ -428,13 +391,6 @@
     gap: 13px;
   }
 
-  .grand-palais-primary-picker {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-  }
-
-  .grand-palais-primary-picker button { min-height: 76px; padding: 12px; }
-
   .grand-palais-program-panel {
     padding: 14px;
   }
@@ -559,24 +515,8 @@
 .expo-card-countdown { display: block; justify-self: start; margin-top: 8px; }
 .expo-card-remaining { color: var(--text); font-size: 0.74rem; font-weight: 800; }
 
-/* « Choisir un espace » : une liste sur fond blanc, une ligne par espace — un
-   point à sa couleur, le nom en police de titre, le nombre d'expositions en
-   grand à droite et une flèche. L'espace choisi est légèrement teinté. */
 :root .grand-palais-venue-navigation { gap: 6px; background: #fff; }
 :root .grand-palais-venue-navigation > .grand-palais-venue-navigation-heading { margin: 0; border: 0; padding: 0 2px 4px; background: transparent; }
-:root .grand-palais-venue-navigation .grand-palais-primary-picker { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
-:root .grand-palais-venue-navigation .grand-palais-primary-picker > button { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto 10px; align-items: center; gap: 12px; min-height: 58px; margin: 0; border: 0; border-top: 1px solid #f0e9df; border-radius: 0; padding: 10px 6px; background: transparent; box-shadow: none; color: var(--text); text-align: left; transform: none; }
-:root .grand-palais-venue-navigation .grand-palais-primary-picker > button:first-child { border-top-color: transparent; }
-:root .grand-palais-venue-navigation .grand-palais-primary-picker > button::before { width: 10px; height: 10px; border-radius: 50%; background: var(--venue-accent, #8a7d6e); content: ""; }
-:root .grand-palais-venue-navigation .grand-palais-primary-picker > button::after { color: #b3a495; font-size: 1.3rem; line-height: 1; content: "›"; }
-:root .grand-palais-venue-navigation .grand-palais-primary-picker > button > span { display: grid; gap: 1px; color: var(--text); font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; }
-:root .grand-palais-venue-navigation .grand-palais-primary-picker > button small { color: #6b5d50; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: .72rem; font-weight: 600; }
-/* Le nombre d'expositions : un badge arrondi teinté de la couleur de l'espace,
-   le chiffre en police de titre. */
-:root .grand-palais-venue-navigation .grand-palais-primary-picker > button > b { display: grid; place-items: center; width: auto; min-width: 40px; height: 40px; border: 0; border-radius: 12px; padding: 0 8px; background: color-mix(in srgb, var(--venue-accent, #8a7d6e) 13%, #fff); color: var(--venue-accent, #6b5d50); font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; line-height: 1; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--venue-accent, #8a7d6e) 22%, #fff); }
-:root .grand-palais-venue-navigation .grand-palais-primary-picker > button.active > b { background: var(--venue-accent, #9a4a2e); color: #fff; box-shadow: none; }
-:root .grand-palais-venue-navigation .grand-palais-primary-picker > button.active { border-radius: 12px; border-top-color: transparent; background: color-mix(in srgb, var(--venue-accent, #9a4a2e) 8%, #fff); box-shadow: none; }
-:root .grand-palais-venue-navigation .grand-palais-primary-picker > button.active + button { border-top-color: transparent; }
 
 /* L'espace choisi : on y arrive directement, un peu sous le haut de l'écran. */
 .grand-palais-venue-panel { scroll-margin-top: 12px; }
@@ -601,18 +541,15 @@
    agrandie), la pastille passe dessous. L'espace ouvert prend sa teinte claire, un contour à
    sa couleur et une case pleine ; aucune flèche ni coche. Sur ordinateur,
    deux colonnes. */
-:root .grand-palais-venue-navigation .grand-palais-primary-picker { gap: 8px; }
+:root .grand-palais-venue-navigation .grand-palais-primary-picker { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 0; }
 @media (min-width: 721px) {
   :root .grand-palais-venue-navigation .grand-palais-primary-picker { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-:root .grand-palais-venue-navigation .grand-palais-primary-picker > button { grid-template-columns: auto minmax(0, 1fr); gap: 11px; min-height: 60px; border: 1px solid #e9e0d4; border-radius: 14px; padding: 9px 12px 9px 9px; background: #fff; transition: background-color .15s ease, border-color .15s ease; }
-:root .grand-palais-venue-navigation .grand-palais-primary-picker > button::before { display: none; }
-:root .grand-palais-venue-navigation .grand-palais-primary-picker > button::after { content: none; }
-/* La case : écrite après le nom dans la page, placée avant lui. Chiffre en
-   police normale, à la couleur de l'espace sur sa teinte claire. */
-:root .grand-palais-venue-navigation .grand-palais-primary-picker > button > b { order: -1; width: 40px; min-width: 40px; height: 40px; border: 0; border-radius: 12px; padding: 0; background: var(--venue-bg, #efe9e1); color: color-mix(in srgb, var(--venue-accent, #6b5d50) 85%, #1a1410); font-family: inherit; font-size: 1rem; font-weight: 800; box-shadow: inset 0 0 0 1px var(--venue-line, #c9bfb2); transition: background-color .15s ease, color .15s ease; }
-:root .grand-palais-venue-navigation .grand-palais-primary-picker > button > span { gap: 3px; min-width: 0; color: var(--text); font-size: 1.04rem; line-height: 1.25; }
-:root .grand-palais-venue-navigation .grand-palais-primary-picker > button small { display: flex; flex-wrap: wrap; align-items: center; gap: 2px .3em; min-width: 0; color: #5e5146; font-size: .78rem; line-height: 1.3; white-space: nowrap; }
+:root .grand-palais-venue-navigation .grand-palais-primary-picker > button { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 11px; min-width: 0; min-height: 60px; margin: 0; border: 1px solid #e9e0d4; border-radius: 14px; padding: 9px 12px 9px 9px; background: #fff; box-shadow: none; color: var(--text); font: inherit; font-weight: 700; line-height: 1.25; text-align: left; cursor: pointer; transition: background-color .15s ease, border-color .15s ease; }
+:root .grand-palais-venue-navigation .grand-palais-primary-picker > button > b { display: grid; place-items: center; order: -1; width: 40px; min-width: 40px; height: 40px; border: 0; border-radius: 12px; padding: 0; background: var(--venue-bg, #efe9e1); color: color-mix(in srgb, var(--venue-accent, #6b5d50) 85%, #1a1410); font-family: inherit; font-size: 1rem; font-weight: 800; line-height: 1; box-shadow: inset 0 0 0 1px var(--venue-line, #c9bfb2); transition: background-color .15s ease, color .15s ease; }
+:root .grand-palais-venue-navigation .grand-palais-primary-picker > button > span { display: grid; gap: 3px; min-width: 0; color: var(--text); font-family: var(--font-display); font-size: 1.04rem; font-weight: 600; line-height: 1.25; }
+:root .grand-palais-venue-navigation .grand-palais-primary-picker > button small { display: flex; flex-wrap: wrap; align-items: center; gap: 2px .3em; min-width: 0; color: #5e5146; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: .78rem; font-weight: 600; line-height: 1.3; white-space: nowrap; }
+:root .grand-palais-venue-navigation .grand-palais-primary-picker > button.active small { color: var(--text); }
 /* « En ce moment : » et le titre : au moins 8 em, sinon la pastille passe
    dessous ; le titre prend la place qui reste et se coupe. */
 :root .grand-palais-venue-navigation .grand-palais-primary-picker > button small > span { display: flex; flex: 1 1 8em; gap: .3em; min-width: 0; }
