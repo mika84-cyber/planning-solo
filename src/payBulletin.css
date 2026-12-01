@@ -4,7 +4,7 @@
    réglages). Les règles sont préfixées par `.pay-bulletin` pour passer
    devant les anciens styles du tableau de bord ; celles du navigateur de
    mois (`.pay-bulletin-month-nav`) servent aussi aux primes et au détail du calcul. */
-.pay-dashboard.pay-bulletin { display: grid; gap: 10px; }
+.pay-dashboard.pay-bulletin { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 
 /* Mise en page : une colonne sur téléphone. Sur grand écran, deux : à
    gauche la paie du mois, « Vérifier le bulletin » (et son panneau quand il
@@ -12,7 +12,7 @@
    toute la hauteur. La dernière rangée, souple, prend ce que les lignes ont
    de plus que la colonne de gauche : les cartes de gauche restent serrées.
    Profil et réglages, dépliés, passent dessous sur toute la largeur. */
-.pay-bulletin .pay-bulletin-layout { display: grid; gap: 10px; align-items: start; }
+.pay-bulletin .pay-bulletin-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-items: start; }
 @media (min-width: 900px) {
   .pay-dashboard.pay-bulletin { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; grid-template-areas: "hero lines" "actions lines" "more lines" ". lines"; align-items: start; }
   .pay-dashboard.pay-bulletin:has(> .pay-bulletin-panel:not([hidden])) { grid-template-rows: auto auto auto auto 1fr; grid-template-areas: "hero lines" "actions lines" "panel lines" "more lines" ". lines"; }
@@ -29,7 +29,7 @@
 .pay-bulletin .pay-bulletin-hero,
 .pay-bulletin .pay-bulletin-lines,
 .pay-bulletin .pay-bulletin-more,
-.pay-bulletin .pay-bulletin-panel { border: 1px solid #e6dccf; border-radius: 18px; padding: 14px 16px; background: #fff; }
+.pay-bulletin .pay-bulletin-panel { min-width: 0; border: 1px solid #e6dccf; border-radius: 18px; padding: 14px 16px; background: #fff; }
 .pay-bulletin .pay-bulletin-kicker,
 .pay-bulletin-month-nav .pay-bulletin-kicker { display: block; margin: 0 0 6px; color: #9a4a2e; font-family: inherit; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
 
@@ -54,8 +54,8 @@
 .pay-bulletin .pay-bulletin-bar .tax { background: #5fb28e; }
 /* Une seule rangée : pour chaque part, sa couleur et son nom, le montant
    dessous ; les parts se répartissent sur toute la largeur. */
-.pay-bulletin .pay-bulletin-legend { display: flex; flex-wrap: nowrap; justify-content: space-between; gap: 8px; margin: 7px 0 0; padding: 0; list-style: none; white-space: nowrap; }
-.pay-bulletin .pay-bulletin-legend li { display: grid; grid-template-columns: 8px auto auto; align-items: center; gap: 4px; min-width: 0; }
+.pay-bulletin .pay-bulletin-legend { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 8px; margin: 7px 0 0; padding: 0; list-style: none; }
+.pay-bulletin .pay-bulletin-legend li { display: grid; grid-template-columns: 8px auto auto; align-items: center; gap: 4px; min-width: 0; white-space: nowrap; }
 .pay-bulletin .pay-bulletin-legend li::before { grid-column: 1; grid-row: 1; width: 8px; height: 8px; border-radius: 2px; content: ""; }
 .pay-bulletin .pay-bulletin-legend span { grid-column: 2; color: #5b4c3f; font-size: 0.68rem; font-weight: 700; }
 .pay-bulletin .pay-bulletin-legend b { grid-column: 3; color: var(--text); font-size: 0.72rem; font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -69,7 +69,7 @@
 /* Chaque groupe dans un encadré : un liseré noir léger, et un fond de sa
    couleur — bleu pâle pour le fixe, vert d'eau pour les primes, rose pâle
    pour les retenues. */
-.pay-bulletin .pay-bulletin-group { margin-top: 10px; border: 1px solid rgba(44, 38, 33, 0.4); border-radius: 14px; padding: 10px 12px 4px; background: #fdfbf8; }
+.pay-bulletin .pay-bulletin-group { min-width: 0; margin-top: 10px; border: 1px solid rgba(44, 38, 33, 0.4); border-radius: 14px; padding: 10px 12px 4px; background: #fdfbf8; }
 .pay-bulletin .pay-bulletin-group.fixed { background: #f3f8fc; }
 .pay-bulletin .pay-bulletin-group.variable { background: #f6fbf8; }
 .pay-bulletin .pay-bulletin-group.withheld { background: #fdf6f8; }

@@ -8915,3 +8915,37 @@ test("reprendre mes absences précédentes règle les compteurs au bouton, résu
   expect(ringTops).toHaveLength(3);
   expect(Math.max(...ringTops) - Math.min(...ringTops)).toBeLessThanOrEqual(1);
 });
+
+test("sur mobile étroit, la légende à 4 parts (avec titres repas) ne décale pas les montants de Ma paie", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-11-15T12:00:00"));
+  await prepareCompletePayDemo(page);
+  await goToSection(page, "pay");
+  await page.locator(".pay-bulletin-shortcut", { hasText: "Titres repas" }).click();
+  const mealScreen = page.getByRole("region", { name: "Mes titres repas" });
+  await mealScreen.getByRole("radio", { name: /^10,30/ }).click();
+  await mealScreen.getByRole("radio", { name: /^18 par mois/ }).click();
+  await mealScreen.getByRole("button", { name: "Enregistrer" }).click();
+  await page.getByRole("button", { name: "Revenir au tableau de bord de paie" }).click();
+
+  const legendItems = page.locator(".pay-bulletin-legend li");
+  await expect(legendItems).toHaveCount(4);
+  const overflow = await page.evaluate(() => {
+    const screen = document.querySelector(".pay-app-screen")?.getBoundingClientRect();
+    const hero = document.querySelector(".pay-bulletin-hero")?.getBoundingClientRect();
+    const lines = document.querySelector(".pay-bulletin-lines")?.getBoundingClientRect();
+    const maxVal = Math.max(
+      ...[...document.querySelectorAll(".pay-bulletin-line-value, .pay-bulletin-group-head b")].map(
+        (el) => el.getBoundingClientRect().right,
+      ),
+    );
+    return {
+      screenRight: screen?.right ?? 0,
+      heroRight: hero?.right ?? 0,
+      linesRight: lines?.right ?? 0,
+      maxVal,
+    };
+  });
+  expect(overflow.heroRight).toBeLessThanOrEqual(overflow.screenRight + 1);
+  expect(overflow.linesRight).toBeLessThanOrEqual(overflow.screenRight + 1);
+  expect(overflow.maxVal).toBeLessThanOrEqual(overflow.linesRight + 1);
+});
