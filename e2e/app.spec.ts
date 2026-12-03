@@ -9040,6 +9040,9 @@ test("l’onglet Mois de Team parcourt toute l’année, affiche un collègue (1
   await goToSection(page, "colleagues");
 
   const board = page.locator(".colleague-day-board");
+  // Les prénoms cliquables de la vue Semaine restent du texte sans fond bouton.
+  await expect(board.locator(".colleague-row-open").first()).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(board.locator(".colleague-row-open").first()).toHaveCSS("padding-left", "0px");
   await board.getByRole("button", { name: "Mois", exact: true }).click();
   await expect(board.locator("#colleague-tomorrow-title")).toHaveText("Septembre 2026");
 
