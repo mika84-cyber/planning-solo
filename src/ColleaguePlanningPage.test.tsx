@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { colleagueBoardTitle, colleagueWeekDays, colleagueWeekTitle, ColleagueWeekTable, CommonDaysPanel, compareCommonPresence, halfDayBase, sharedPlanningDayStatus, sharedPlanningHalfBase, sharedPlanningTomorrowSummary } from "./ColleaguePlanningPage";
+import { colleagueBoardTitle, colleagueMonthTitle, ColleagueMonthBoard, colleagueWeekDays, colleagueWeekTitle, ColleagueWeekTable, CommonDaysPanel, compareCommonPresence, halfDayBase, monthAbsenceStats, sharedPlanningDayStatus, sharedPlanningHalfBase, sharedPlanningTomorrowSummary } from "./ColleaguePlanningPage";
 import type { SharedColleaguePlanning } from "./colleagueSharingApi";
 import { dateKey, getDayInfo } from "./planningLogic";
 
@@ -181,5 +181,77 @@ describe("compareCommonPresence", () => {
 
     expect(html).toContain("Aucun jour de présence commune sur cette période");
     expect(html).not.toContain("Présence commune possible");
+  });
+});
+
+describe("ColleagueMonthBoard", () => {
+  const agnesPlanning: SharedColleaguePlanning = {
+    owner: { userId: "agnes", displayName: "Agnès" },
+    group: 2,
+    days: [
+      { date: "2026-09-07", status: "absence" },
+      { date: "2026-09-08", status: "absence" },
+      { date: "2026-09-09", status: "absence" },
+      { date: "2026-09-14", status: "partial", halfMoment: "morning" },
+      { date: "2026-09-21", status: "absence" },
+    ],
+  };
+  const samirPlanning: SharedColleaguePlanning = {
+    owner: { userId: "samir", displayName: "Samir" },
+    group: 3,
+    days: [
+      { date: "2026-09-09", status: "absence" },
+      { date: "2026-09-10", status: "absence" },
+    ],
+  };
+  const people = [
+    { id: "agnes", name: "Agnès", group: 2, planning: agnesPlanning },
+    { id: "samir", name: "Samir", group: 3, planning: samirPlanning },
+  ];
+
+  it("met en majuscule le titre mensuel et compte périodes et jours d’absence", () => {
+    expect(colleagueMonthTitle(new Date(2026, 8, 1, 12))).toBe("Septembre 2026");
+    expect(monthAbsenceStats(agnesPlanning.days, 2, 2026, 8)).toEqual({ periods: 3, totalDays: 4.5 });
+    expect(monthAbsenceStats(agnesPlanning.days, 2, 2026, 9)).toEqual({ periods: 0, totalDays: 0 });
+  });
+
+  it("affiche le calendrier mensuel complet et le résumé pour un seul collègue (1A)", () => {
+    const html = renderToStaticMarkup(
+      <ColleagueMonthBoard
+        month={new Date(2026, 8, 1, 12)}
+        people={people}
+        selectedIds={["agnes"]}
+        onToggle={() => {}}
+        onSelectAll={() => {}}
+        referenceDate={new Date(2026, 8, 3, 12)}
+      />,
+    );
+    expect(html).toContain("Agnès");
+    expect(html).toContain("Groupe 2");
+    expect(html).toContain("3 périodes · 4,5 j d’absence");
+    expect(html).toContain("Travail");
+    expect(html).toContain("Repos");
+    expect(html).toContain("Formation");
+    expect(html).toContain("Absent");
+    expect(html).toContain("1/2 journée · matin");
+    expect(html).toContain("Tous");
+  });
+
+  it("affiche le calendrier comparé à barres colorées et le détail du jour sans plage ni mention Toucher un jour (2A)", () => {
+    const html = renderToStaticMarkup(
+      <ColleagueMonthBoard
+        month={new Date(2026, 8, 1, 12)}
+        people={people}
+        selectedIds={["agnes", "samir"]}
+        onToggle={() => {}}
+        onSelectAll={() => {}}
+        referenceDate={new Date(2026, 8, 3, 12)}
+      />,
+    );
+    expect(html).toContain("cm-bars");
+    expect(html).toContain("Lundi 7 septembre");
+    expect(html).toContain("1 absent");
+    expect(html).toContain("Gr. 2");
+    expect(html).not.toContain("Toucher un jour");
   });
 });

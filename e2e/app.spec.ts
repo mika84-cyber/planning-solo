@@ -9033,3 +9033,40 @@ test("le formulaire d’alimentation CET enregistre aussi dans Mon CET, déduit 
   await expect(detail).toContainText("5 jours versés sur le CET en 2026");
   await detail.getByRole("button", { name: "Fermer" }).first().click();
 });
+
+test("l’onglet Mois de Team parcourt toute l’année, affiche un collègue (1A) ou plusieurs (2A)", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-09-03T12:00:00") });
+  await prepareDemo(page);
+  await goToSection(page, "colleagues");
+
+  const board = page.locator(".colleague-day-board");
+  await board.getByRole("button", { name: "Mois", exact: true }).click();
+  await expect(board.locator("#colleague-tomorrow-title")).toHaveText("Septembre 2026");
+
+  // 1A : un seul collègue sélectionné (Agnès) -> calendrier complet + résumé des absences.
+  await expect(board.locator(".cm-s")).toContainText("Agnès · Groupe 2");
+  await expect(board.locator(".cm-bg")).toHaveText("3 périodes · 4,5 j d’absence");
+  await expect(board.locator(".colleague-day.absent")).toHaveCount(4);
+  await expect(board.locator(".colleague-day.half-morning")).toHaveCount(1);
+
+  // 2A : ajouter Moi -> barres colorées empilées + détail du jour au clic, sans « Toucher un jour ».
+  await board.locator(".cm-p").getByRole("button", { name: "Moi" }).click();
+  await expect(board.locator(".cm-bars")).toHaveCount(7);
+  await board.locator(".colleague-calendar button.cm-c", { hasText: /^9$/ }).click();
+  const detail = board.locator(".cm-d");
+  await expect(detail).toContainText("Mercredi 9 septembre");
+  await expect(detail).toContainText("2 absents");
+  await expect(detail).toContainText("Agnès");
+  await expect(detail).toContainText("Moi");
+  await expect(detail).not.toContainText("Toucher un jour");
+
+  // Navigation mensuelle sans restriction jusqu’en 2027, puis retour rapide « Ce mois-ci ».
+  const nextMonth = board.getByRole("button", { name: "Mois suivant" });
+  for (let i = 0; i < 5; i += 1) await nextMonth.click();
+  await expect(board.locator("#colleague-tomorrow-title")).toHaveText("Février 2027");
+  const backNow = board.getByRole("button", { name: "Revenir à ce mois-ci" });
+  await expect(backNow).toBeVisible();
+  await backNow.click();
+  await expect(board.locator("#colleague-tomorrow-title")).toHaveText("Septembre 2026");
+  await expect(backNow).toHaveCount(0);
+});

@@ -181,24 +181,25 @@ function tomorrowStatusTone(status: TomorrowStatus) {
   return "absence";
 }
 
+const halfDayStatus = (m?: "morning" | "afternoon"): TomorrowStatus =>
+  m === "morning" ? "1/2 journée · matin" : m === "afternoon" ? "1/2 journée · après-midi" : "Absence partielle";
+
 /** Statut de demain pour l'utilisateur, lu dans son propre planning. */
 export function personalTomorrowStatus(presence: PersonalPresence): TomorrowStatus {
   if (presence.status === "work") return "Travail";
   if (presence.status === "training") return "Formation";
   if (presence.status === "rest") return "Repos";
   if (presence.status === "absence") return "Absence";
-  return presence.halfMoment === "morning" ? "1/2 journée · matin" : presence.halfMoment === "afternoon" ? "1/2 journée · après-midi" : "Absence partielle";
+  return halfDayStatus(presence.halfMoment);
 }
 
 export function sharedPlanningDayStatus(planning: SharedColleaguePlanning, date: Date): TomorrowStatus {
-  const key = dateKey(date);
-  const shared = planning.days.find((day) => day.date === key);
+  const shared = planning.days.find((day) => day.date === dateKey(date));
   if (shared?.status === "absence") return "Absence";
   if (shared?.status === "rest") return "Repos";
   if (shared?.status === "training") return "Formation";
-  if (shared?.status === "partial") return shared.halfMoment === "morning" ? "1/2 journée · matin" : shared.halfMoment === "afternoon" ? "1/2 journée · après-midi" : "Absence partielle";
+  if (shared?.status === "partial") return halfDayStatus(shared.halfMoment);
   if (shared?.status === "work") return "Travail";
-  // Sans journée partagée, le cycle du groupe fait foi, formations comprises.
   const scheduled = getDayInfo(date, planning.group).kind;
   return scheduled === "off" ? "Repos" : scheduled === "training" ? "Formation" : "Travail";
 }
@@ -356,15 +357,164 @@ export function ColleagueWeekTable({ days, rows, referenceDate = new Date() }: {
   );
 }
 
-function MonthGrid({ planning, view }: { planning: SharedColleaguePlanning; view: Date }) {
-  const first = startOfMonth(view);
-  const mondayOffset = (first.getDay() + 6) % 7;
-  const cells = Array.from({ length: 42 }, (_, index) => new Date(view.getFullYear(), view.getMonth(), index - mondayOffset + 1, 12));
+const MONTH_WEEKDAYS = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"] as const;
+const PREV_ICON = <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12.5 5-5 5 5 5" /></svg>;
+const NEXT_ICON = <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7.5 5 5 5-5 5" /></svg>;
+const TARGET_ICON = <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.8" /><circle cx="10" cy="10" r="2.4" fill="currentColor" /></svg>;
+
+const monthGridCells = (view: Date) => {
+  const offset = (startOfMonth(view).getDay() + 6) % 7;
+  return Array.from({ length: 42 }, (_, i) => new Date(view.getFullYear(), view.getMonth(), i - offset + 1, 12));
+};
+
+/** « Août 2026 » : titre du tableau en mode Mois. */
+export const colleagueMonthTitle = (month: Date) => {
+  const label = MONTHS[month.getMonth()];
+  return `${label.charAt(0).toUpperCase()}${label.slice(1)} ${month.getFullYear()}`;
+};
+
+/** Compte les absences d’un mois (jours et périodes continues, repos du cycle compris). */
+export function monthAbsenceStats(
+  items: ReadonlyArray<{ date: string; status: string }>,
+  group: number,
+  year: number,
+  month: number,
+) {
+  const prefix = `${year}-${String(month + 1).padStart(2, "0")}-`;
+  const dates = items
+    .filter((i) => i.date.startsWith(prefix) && (i.status === "absence" || i.status === "partial"))
+    .sort((a, b) => a.date.localeCompare(b.date));
+  let periods = 0;
+  let totalDays = 0;
+  let lastFull = 0;
+  for (const item of dates) {
+    const partial = item.status === "partial";
+    totalDays += partial ? 0.5 : 1;
+    if (partial) { periods += 1; lastFull = 0; continue; }
+    const cur = new Date(`${item.date}T12:00:00`).getTime();
+    const gap = lastFull ? Math.round((cur - lastFull) / 864e5) : 0;
+    let bridge = gap >= 1 && gap <= 3;
+    for (let s = 1; s < gap && bridge; s += 1) if (getDayInfo(new Date(lastFull + s * 864e5), group).kind !== "off") bridge = false;
+    if (!bridge) periods += 1;
+    lastFull = cur;
+  }
+  return { periods, totalDays };
+}
+
+export type MonthBoardPerson = { id: string; name: string; group: number; isSelf?: boolean; planning: SharedColleaguePlanning };
+const monthLabel = (p: MonthBoardPerson) => (p.isSelf ? "Moi" : p.name);
+
+/** Onglet « Mois » : 1 collègue → calendrier complet (1A), plusieurs → barres colorées (2A). */
+export function ColleagueMonthBoard({
+  month, people, selectedIds, onToggle, onSelectAll, referenceDate = new Date(),
+}: {
+  month: Date; people: readonly MonthBoardPerson[]; selectedIds: readonly string[];
+  onToggle: (id: string) => void; onSelectAll: () => void; referenceDate?: Date;
+}) {
+  const year = month.getFullYear();
+  const monthIndex = month.getMonth();
+  const prefix = `${year}-${String(monthIndex + 1).padStart(2, "0")}-`;
+  const chosen = people.filter((p) => selectedIds.includes(p.id));
+  const others = people.filter((p) => !p.isSelf);
+  const allChosen = others.length > 1 && others.every((p) => selectedIds.includes(p.id));
+  const todayKey = dateKey(referenceDate);
+
+  const perPerson = chosen.length > 1
+    ? chosen.map((person) => {
+        const byDate = new Map<string, { status: "absence" | "partial"; halfMoment?: "morning" | "afternoon" }>();
+        for (const day of person.planning.days) {
+          if (day.date.startsWith(prefix) && (day.status === "absence" || day.status === "partial")) {
+            byDate.set(day.date, { status: day.status, halfMoment: day.halfMoment });
+          }
+        }
+        return { person, byDate, colorIndex: Math.max(0, people.findIndex((p) => p.id === person.id)) % 5 };
+      })
+    : [];
+
+  const defaultFocus = perPerson.flatMap((e) => [...e.byDate.keys()]).sort()[0] || (todayKey.startsWith(prefix) ? todayKey : `${prefix}01`);
+  const [focusedDate, setFocusedDate] = useState(defaultFocus);
+  const activeDate = focusedDate.startsWith(prefix) ? focusedDate : defaultFocus;
+  const cells = monthGridCells(month);
+  const visible = cells[35].getMonth() === monthIndex ? 42 : 35;
+  const focusedItems = perPerson
+    .map((e) => ({ ...e, hit: e.byDate.get(activeDate) }))
+    .filter((e): e is typeof e & { hit: NonNullable<typeof e.hit> } => Boolean(e.hit));
+  const singleStats = chosen.length === 1 ? monthAbsenceStats(chosen[0].planning.days, chosen[0].group, year, monthIndex) : null;
+
+  return (
+    <div className="cm-b">
+      <div className="cm-p" role="group" aria-label="Choisir un ou plusieurs collègues">
+        {people.map((person, i) => {
+          const active = selectedIds.includes(person.id);
+          return <button key={person.id} type="button" className={`cm-ch cm-c${i % 5}${active ? " active" : ""}`} aria-pressed={active} onClick={() => onToggle(person.id)}><i aria-hidden="true" />{monthLabel(person)}</button>;
+        })}
+        {others.length > 1 ? <button type="button" className={`cm-ch all${allChosen ? " active" : ""}`} aria-pressed={allChosen} onClick={onSelectAll}>Tous</button> : null}
+      </div>
+
+      {!chosen.length ? (
+        <p className="cm-em">Sélectionnez un ou plusieurs collègues ci-dessus.</p>
+      ) : chosen.length === 1 && singleStats ? (
+        <>
+          <div className="cm-s">
+            <span><strong>{monthLabel(chosen[0])}</strong> · Groupe {chosen[0].group}</span>
+            <span className="cm-bg">{singleStats.totalDays > 0 ? `${singleStats.periods} période${singleStats.periods > 1 ? "s" : ""} · ${singleStats.totalDays.toLocaleString("fr-FR")} j d’absence` : "Aucune absence"}</span>
+          </div>
+          <MonthGrid planning={chosen[0].planning} view={month} trim />
+        </>
+      ) : (
+        <>
+          <div className="colleague-calendar" role="group" aria-label={`Absences comparées, ${colleagueMonthTitle(month)}`}>
+            {MONTH_WEEKDAYS.map((day) => <strong className="colleague-weekday" key={day}>{day}</strong>)}
+            {cells.slice(0, visible).map((date) => {
+              const key = dateKey(date);
+              if (date.getMonth() !== monthIndex) return <div key={key} className="colleague-day outside" aria-hidden="true" />;
+              const hits = perPerson.filter((e) => e.byDate.has(key));
+              const isToday = key === todayKey;
+              const isSelected = key === activeDate;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  className={`colleague-day cm-c${hits.length ? " has-abs" : ""}${isToday ? " today" : ""}${isSelected ? " is-selected" : ""}`}
+                  aria-pressed={isSelected}
+                  aria-label={`${tomorrowDateFormatter.format(date)}${hits.length ? ` : ${hits.map((h) => monthLabel(h.person)).join(", ")}` : ", aucune absence"}`}
+                  onClick={() => setFocusedDate(key)}
+                >
+                  {isToday ? <i className="colleague-today-dot" aria-hidden="true" /> : null}
+                  <span>{date.getDate()}</span>
+                  {hits.length ? <span className="cm-bars" aria-hidden="true">{hits.map((h) => <i key={h.person.id} className={`cm-c${h.colorIndex}${h.byDate.get(key)?.status === "partial" ? " is-half" : ""}`} />)}</span> : null}
+                </button>
+              );
+            })}
+          </div>
+          <div className="cm-d" aria-live="polite">
+            <div className="cm-dh">
+              <span>{tomorrowDateFormatter.format(new Date(`${activeDate}T12:00:00`)).replace(/^./, (c) => c.toUpperCase())}</span>
+              <small>{focusedItems.length ? `${focusedItems.length} absent${focusedItems.length > 1 ? "s" : ""}` : "Aucune absence"}</small>
+            </div>
+            {focusedItems.length ? focusedItems.map(({ person, colorIndex, hit }) => (
+              <div className="cm-dr" key={person.id}>
+                <span><i className={`cm-dot cm-c${colorIndex}`} aria-hidden="true" /><strong>{monthLabel(person)}</strong> · Gr. {person.group}</span>
+                {hit.status === "partial" ? <small>{hit.halfMoment === "morning" ? "½ j matin" : hit.halfMoment === "afternoon" ? "½ j après-midi" : "½ journée"}</small> : null}
+              </div>
+            )) : <p className="cm-em">Aucune absence ce jour.</p>}
+          </div>
+        </>
+      )}
+
+      <p className="colleague-privacy-reminder">Les absences sont volontairement affichées sans leur motif.</p>
+    </div>
+  );
+}
+
+function MonthGrid({ planning, view, trim = false }: { planning: SharedColleaguePlanning; view: Date; trim?: boolean }) {
+  const cells = monthGridCells(view);
+  const visible = trim && cells[35].getMonth() !== view.getMonth() ? 35 : 42;
   const sharedDay = (key: string) => planning.days.find((day) => day.date === key);
   return (
-    <div className="colleague-calendar" role="group" aria-label={`Planning de ${planning.owner.displayName}, ${MONTHS[view.getMonth()]} ${view.getFullYear()}`}>
-      {['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'].map((day) => <strong className="colleague-weekday" key={day}>{day}</strong>)}
-      {cells.map((date) => {
+    <div className="colleague-calendar" role="group" aria-label={`Planning de ${planning.owner.displayName}, ${colleagueMonthTitle(view)}`}>
+      {MONTH_WEEKDAYS.map((day) => <strong className="colleague-weekday" key={day}>{day}</strong>)}
+      {cells.slice(0, visible).map((date) => {
         const key = dateKey(date);
         const currentMonth = date.getMonth() === view.getMonth();
         if (!currentMonth) return <div key={key} className="colleague-day outside" aria-hidden="true" />;
@@ -373,6 +523,7 @@ function MonthGrid({ planning, view }: { planning: SharedColleaguePlanning; view
         const shared = sharedDay(key);
         const onLeave = shared?.status === "absence";
         const partial = shared?.status === "partial";
+        const kind = shared?.status === "rest" ? "off" : shared?.status === "training" ? "training" : shared?.status === "work" ? "work" : info.kind;
         const halfClass = partial ? ` half-${shared.halfMoment || "unknown"}` : "";
         const absenceLabel = partial
           ? shared.halfMoment === "morning"
@@ -382,10 +533,10 @@ function MonthGrid({ planning, view }: { planning: SharedColleaguePlanning; view
               : "1/2 journée"
           : "Absent";
         return (
-          <div key={key} className={`colleague-day ${info.kind}${onLeave ? " absent" : ""}${halfClass}${today ? " today" : ""}`} aria-current={today ? "date" : undefined}>
+          <div key={key} className={`colleague-day ${kind}${onLeave ? " absent" : ""}${halfClass}${today ? " today" : ""}`} aria-current={today ? "date" : undefined}>
             {today ? <i className="colleague-today-dot" aria-hidden="true" /> : null}
             <span>{date.getDate()}</span>
-            {onLeave || partial ? <small>{absenceLabel}</small> : <small>{shared?.status === "work" ? "Travail" : shared?.status === "training" ? "Formation" : shared?.status === "rest" ? "Repos" : info.kind === "work" ? "Travail" : info.kind === "training" ? "Formation" : "Repos"}</small>}
+            {onLeave || partial ? <small>{absenceLabel}</small> : <small>{kind === "work" ? "Travail" : kind === "training" ? "Formation" : "Repos"}</small>}
           </div>
         );
       })}
@@ -412,7 +563,9 @@ export function ColleaguePlanningPage({ demoMode, initialName, accountId = "", g
   planningsRef.current = receivedPlannings;
   const [boardOffset, setBoardOffset] = useState(1);
   // La semaine s'ouvre d'abord : on y voit d'un coup qui est là les prochains jours.
-  const [boardMode, setBoardMode] = useState<"day" | "week">("week");
+  const [boardMode, setBoardMode] = useState<"day" | "week" | "month">("week");
+  const [boardMonth, setBoardMonth] = useState(() => startOfMonth(new Date()));
+  const [monthSelectedIds, setMonthSelectedIds] = useState<string[]>([]);
   // « Plannings reçus » se replie par défaut ; son état survit à l'ouverture
   // d'un planning puis au retour à la liste.
   const [receivedOpen, setReceivedOpen] = useState(false);
@@ -611,7 +764,7 @@ export function ColleaguePlanningPage({ demoMode, initialName, accountId = "", g
       {error ? <p className="colleague-error" role="alert">{error}</p> : null}
       <section className="colleague-card colleague-planning-view">
         <div className="colleague-planning-heading"><div><p className="eyebrow">Planning partagé</p><h2>{planningFirstName(selected.owner.displayName)}</h2></div><button className="secondary" type="button" onClick={() => setSelected(null)}>Retour à mes collègues</button></div>
-        <div className="colleague-month-nav"><button className="period-step" type="button" aria-label="Mois précédent" onClick={() => setView(new Date(view.getFullYear(), view.getMonth() - 1, 1, 12))}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12.5 5-5 5 5 5" /></svg></button><strong><span>{MONTHS[view.getMonth()]}</span><i aria-hidden="true" /><span>{view.getFullYear()}</span></strong><button className="period-step" type="button" aria-label="Mois suivant" onClick={() => setView(new Date(view.getFullYear(), view.getMonth() + 1, 1, 12))}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7.5 5 5 5-5 5" /></svg></button></div>
+        <div className="colleague-month-nav"><button className="period-step" type="button" aria-label="Mois précédent" onClick={() => setView(new Date(view.getFullYear(), view.getMonth() - 1, 1, 12))}>{PREV_ICON}</button><strong><span>{MONTHS[view.getMonth()]}</span><i aria-hidden="true" /><span>{view.getFullYear()}</span></strong><button className="period-step" type="button" aria-label="Mois suivant" onClick={() => setView(new Date(view.getFullYear(), view.getMonth() + 1, 1, 12))}>{NEXT_ICON}</button></div>
         {/* Seuls les jours en commun : le planning annuel du collègue, absences
             comprises, ne se télécharge plus. */}
         {getOwnPresence ? <section className={`colleague-planning-tools${commonDaysOpen ? " is-comparing" : ""}`} aria-label="Outils du planning partagé">
@@ -643,6 +796,12 @@ export function ColleaguePlanningPage({ demoMode, initialName, accountId = "", g
         </ol>
       </section>
   );
+  const toggleVisibility = (label: string) => confirmMutation(
+    data?.self.visible
+      ? "Masquer votre nom dans l’annuaire ? Vos collègues ne pourront plus vous trouver."
+      : `Rendre « ${label} » visible dans l’annuaire ?`,
+    { action: "set-profile", displayName: label, visible: !data?.self.visible },
+  );
   const profileCard = (
       <section className="colleague-card colleague-profile-card">
         <header className="colleague-profile-card-heading">
@@ -653,12 +812,7 @@ export function ColleaguePlanningPage({ demoMode, initialName, accountId = "", g
             disabled={busy || !data || name.trim().length < 2}
             aria-pressed={data?.self.visible === true}
             aria-label={data?.self.visible ? "Masquer mon nom dans l’annuaire" : "Afficher mon nom dans l’annuaire"}
-            onClick={() => confirmMutation(
-              data?.self.visible
-                ? "Masquer votre nom dans l’annuaire ? Vos collègues ne pourront plus vous trouver."
-                : `Rendre « ${name.trim()} » visible dans l’annuaire ?`,
-              { action: "set-profile", displayName: name, visible: !data?.self.visible },
-            )}
+            onClick={() => toggleVisibility(name.trim())}
           >
             <i aria-hidden="true" />{data?.self.visible ? "Visible" : "Masqué"}
           </button>
@@ -680,6 +834,47 @@ export function ColleaguePlanningPage({ demoMode, initialName, accountId = "", g
   const directoryName = data?.self.displayName || name.trim();
   const boardVisible = Boolean(data?.self.visible && received.length);
   const directoryCount = data?.directory.length || 0;
+  const now = new Date();
+  const isCurrentBoardMonth = boardMonth.getFullYear() === now.getFullYear() && boardMonth.getMonth() === now.getMonth();
+
+  const monthPeople: MonthBoardPerson[] = boardMode !== "month" ? [] : [
+    ...received.filter((s) => receivedPlannings[s.ownerId]).map((s) => ({
+      id: s.ownerId, name: shortNames[s.ownerId], group: receivedPlannings[s.ownerId].group, planning: receivedPlannings[s.ownerId],
+    })),
+    ...(getOwnPresence && ownGroup ? [{
+      id: "self", name: shortNames.self, group: ownGroup, isSelf: true,
+      planning: {
+        owner: { userId: "self", displayName: shortNames.self }, group: ownGroup,
+        days: Array.from({ length: new Date(boardMonth.getFullYear(), boardMonth.getMonth() + 1, 0, 12).getDate() }, (_, i) => {
+          const d = new Date(boardMonth.getFullYear(), boardMonth.getMonth(), i + 1, 12);
+          return { date: dateKey(d), ...getOwnPresence(d) };
+        }),
+      },
+    }] : []),
+  ];
+  const validIds = new Set(monthPeople.map((p) => p.id));
+  const keptIds = monthSelectedIds.filter((id) => validIds.has(id));
+  const defaultPerson = monthPeople.find((p) => !p.isSelf) ?? monthPeople[0];
+  const effectiveMonthSelectedIds = keptIds.length ? keptIds : defaultPerson ? [defaultPerson.id] : [];
+  const toggleMonthPerson = (id: string) => setMonthSelectedIds(effectiveMonthSelectedIds.includes(id)
+    ? (effectiveMonthSelectedIds.length > 1 ? effectiveMonthSelectedIds.filter((i) => i !== id) : effectiveMonthSelectedIds)
+    : [...effectiveMonthSelectedIds, id]);
+  const selectAllMonthColleagues = () => {
+    const ids = monthPeople.filter((p) => !p.isSelf).map((p) => p.id);
+    setMonthSelectedIds(ids.every((id) => effectiveMonthSelectedIds.includes(id)) ? ids.slice(0, 1) : ids);
+  };
+  const returnBtn = boardMode === "day" && boardOffset !== 0
+    ? { label: "Aujourd’hui", aria: "Revenir à aujourd’hui", onClick: () => setBoardOffset(0) }
+    : boardMode === "week" && weekOffset !== 0
+      ? { label: "Cette semaine", aria: "Revenir à cette semaine", onClick: () => setWeekOffset(0) }
+      : boardMode === "month" && !isCurrentBoardMonth
+        ? { label: "Ce mois-ci", aria: "Revenir à ce mois-ci", onClick: () => setBoardMonth(startOfMonth(new Date())) }
+        : null;
+  const stepCfg = boardMode === "day"
+    ? { prev: "Jour précédent", next: "Jour suivant", noPrev: boardOffset <= 0, noNext: boardOffset >= BOARD_MAX_OFFSET, onPrev: () => setBoardOffset((v) => Math.max(0, v - 1)), onNext: () => setBoardOffset((v) => Math.min(BOARD_MAX_OFFSET, v + 1)) }
+    : boardMode === "week"
+      ? { prev: "Semaine précédente", next: "Semaine suivante", noPrev: weekOffset <= BOARD_MIN_WEEK_OFFSET, noNext: weekOffset >= BOARD_MAX_WEEK_OFFSET, onPrev: () => setWeekOffset((v) => Math.max(BOARD_MIN_WEEK_OFFSET, v - 1)), onNext: () => setWeekOffset((v) => Math.min(BOARD_MAX_WEEK_OFFSET, v + 1)) }
+      : { prev: "Mois précédent", next: "Mois suivant", noPrev: false, noNext: false, onPrev: () => setBoardMonth((c) => new Date(c.getFullYear(), c.getMonth() - 1, 1, 12)), onNext: () => setBoardMonth((c) => new Date(c.getFullYear(), c.getMonth() + 1, 1, 12)) };
 
   return (
     <section className={`colleague-sharing-page${boardVisible ? " has-board" : ""}`}>
@@ -708,12 +903,7 @@ export function ColleaguePlanningPage({ demoMode, initialName, accountId = "", g
                 disabled={busy || directoryName.length < 2}
                 aria-label={data.self.visible ? "Visible dans l’annuaire : masquer mon nom" : "Masqué dans l’annuaire : afficher mon nom"}
                 title={data.self.visible ? "Masquer mon nom dans l’annuaire" : "Afficher mon nom dans l’annuaire"}
-                onClick={() => confirmMutation(
-                  data.self.visible
-                    ? "Masquer votre nom dans l’annuaire ? Vos collègues ne pourront plus vous trouver."
-                    : `Rendre « ${directoryName} » visible dans l’annuaire ?`,
-                  { action: "set-profile", displayName: directoryName, visible: !data.self.visible },
-                )}
+                onClick={() => toggleVisibility(directoryName)}
               >
                 {data.self.visible ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg> : null}
                 {data.self.visible ? "Visible" : "Masqué"}
@@ -735,39 +925,27 @@ export function ColleaguePlanningPage({ demoMode, initialName, accountId = "", g
         <header className="colleague-tomorrow-heading">
           <div>
             <p className="eyebrow">En un coup d’œil</p>
-            <h4 id="colleague-tomorrow-title">{boardMode === "day" ? colleagueBoardTitle(boardOffset) : colleagueWeekTitle(weekOffset)}</h4>
-            {/* Hors d'aujourd'hui ou de la semaine en cours, une pastille
-                sous le titre, qui dit où elle ramène, d'un toucher. */}
-            {boardMode === "day" && boardOffset !== 0 ? (
-              <button className="colleague-today-step" type="button" aria-label="Revenir à aujourd’hui" title="Revenir à aujourd’hui" onClick={() => setBoardOffset(0)}>
-                <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.8" /><circle cx="10" cy="10" r="2.4" fill="currentColor" /></svg>
-                Aujourd’hui
-              </button>
-            ) : null}
-            {boardMode === "week" && weekOffset !== 0 ? (
-              <button className="colleague-today-step" type="button" aria-label="Revenir à cette semaine" title="Revenir à cette semaine" onClick={() => setWeekOffset(0)}>
-                <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.8" /><circle cx="10" cy="10" r="2.4" fill="currentColor" /></svg>
-                Cette semaine
+            <h4 id="colleague-tomorrow-title">{boardMode === "day" ? colleagueBoardTitle(boardOffset) : boardMode === "week" ? colleagueWeekTitle(weekOffset) : colleagueMonthTitle(boardMonth)}</h4>
+            {returnBtn ? (
+              <button className="colleague-today-step" type="button" aria-label={returnBtn.aria} title={returnBtn.aria} onClick={returnBtn.onClick}>
+                {TARGET_ICON}
+                {returnBtn.label}
               </button>
             ) : null}
           </div>
           <div className="colleague-day-steps">
-            {boardMode === "day" ? <>
-              <button className="period-step" type="button" aria-label="Jour précédent" disabled={boardOffset <= 0} onClick={() => setBoardOffset((offset) => Math.max(0, offset - 1))}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12.5 5-5 5 5 5" /></svg></button>
-              <button className="period-step" type="button" aria-label="Jour suivant" disabled={boardOffset >= BOARD_MAX_OFFSET} onClick={() => setBoardOffset((offset) => Math.min(BOARD_MAX_OFFSET, offset + 1))}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7.5 5 5 5-5 5" /></svg></button>
-            </> : <>
-              <button className="period-step" type="button" aria-label="Semaine précédente" disabled={weekOffset <= BOARD_MIN_WEEK_OFFSET} onClick={() => setWeekOffset((offset) => Math.max(BOARD_MIN_WEEK_OFFSET, offset - 1))}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12.5 5-5 5 5 5" /></svg></button>
-              <button className="period-step" type="button" aria-label="Semaine suivante" disabled={weekOffset >= BOARD_MAX_WEEK_OFFSET} onClick={() => setWeekOffset((offset) => Math.min(BOARD_MAX_WEEK_OFFSET, offset + 1))}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7.5 5 5 5-5 5" /></svg></button>
-            </>}
+            <button className="period-step" type="button" aria-label={stepCfg.prev} disabled={stepCfg.noPrev} onClick={stepCfg.onPrev}>{PREV_ICON}</button>
+            <button className="period-step" type="button" aria-label={stepCfg.next} disabled={stepCfg.noNext} onClick={stepCfg.onNext}>{NEXT_ICON}</button>
           </div>
         </header>
-        {/* Un jour pour savoir qui est là ; une semaine pour préparer un échange.
-            À droite, la composition des trois groupes s'ouvre dans une fenêtre. */}
+        {/* Un jour pour savoir qui est là ; une semaine pour préparer un échange ;
+            un mois libre pour voir les congés d'un ou plusieurs collègues. */}
         <div className="colleague-board-toolbar">
           {/* Une pastille glisse d'un choix à l'autre. */}
           <div className="colleague-board-mode" role="group" aria-label="Affichage" data-mode={boardMode}>
             <button type="button" className={boardMode === "day" ? "active" : ""} aria-pressed={boardMode === "day"} onClick={() => setBoardMode("day")}>Jour</button>
             <button type="button" className={boardMode === "week" ? "active" : ""} aria-pressed={boardMode === "week"} onClick={() => setBoardMode("week")}>Semaine</button>
+            <button type="button" className={boardMode === "month" ? "active" : ""} aria-pressed={boardMode === "month"} onClick={() => setBoardMode("month")}>Mois</button>
           </div>
           <button className="colleague-groups-open" type="button" aria-haspopup="dialog" onClick={() => setGroupsOpen(true)}>
             <span className="colleague-groups-open-label">Liste des 3 groupes</span>
@@ -775,7 +953,13 @@ export function ColleaguePlanningPage({ demoMode, initialName, accountId = "", g
           </button>
         </div>
         {received.some((share) => !tomorrowSummaries[share.ownerId] && !tomorrowFailed.includes(share.ownerId)) ? <div className="colleague-tomorrow-pending" role="status"><span className="colleague-loading-spinner" aria-hidden="true" /> Analyse des plannings en cours…</div> : null}
-        {boardMode === "week" ? <ColleagueWeekTable
+        {boardMode === "month" ? <ColleagueMonthBoard
+          month={boardMonth}
+          people={monthPeople}
+          selectedIds={effectiveMonthSelectedIds}
+          onToggle={toggleMonthPerson}
+          onSelectAll={selectAllMonthColleagues}
+        /> : boardMode === "week" ? <ColleagueWeekTable
           days={colleagueWeekDays(weekOffset)}
           rows={[
             ...(getOwnPresence && ownGroup ? [{ id: "self", name: shortNames.self, group: ownGroup, isSelf: true, statusFor: (date: Date) => personalTomorrowStatus(getOwnPresence(date)), postFor: (date: Date) => getOwnPresence(date).workPost ?? "", halfBaseFor: (date: Date) => halfDayBase(ownGroup, date, getOwnPresence(date).workPost) }] : []),
