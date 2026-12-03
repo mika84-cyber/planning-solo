@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, Fragment, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useHelpTarget } from "./helpTargets";
 import { useConfirm } from "./confirmDialog";
 import { getDayInfo, MONTHS } from "./planningLogic";
@@ -403,13 +403,15 @@ export function monthAbsenceStats(
 
 export type MonthBoardPerson = { id: string; name: string; group: number; isSelf?: boolean; planning: SharedColleaguePlanning };
 const monthLabel = (p: MonthBoardPerson) => (p.isSelf ? "Moi" : p.name);
+const PERSON_COLORS = ["#c8325f", "#1d6ec2", "#7b3eb8", "#147d5a", "#bf580a", "#0c7888", "#b82828", "#4453c4", "#4d7c16", "#a82285", "#8c521e", "#2e6094"] as const;
+export const monthPersonColor = (index: number) => PERSON_COLORS[index] ?? `hsl(${Math.round((index * 137.508) % 360)} 68% 38%)`;
 
 /** Onglet « Mois » : 1 collègue → calendrier complet (1A), plusieurs → barres colorées (2A). */
 export function ColleagueMonthBoard({
-  month, people, selectedIds, onToggle, onSelectAll, referenceDate = new Date(),
+  month, people, selectedIds, onToggle, onSelectAll, ownGroup, referenceDate = new Date(),
 }: {
   month: Date; people: readonly MonthBoardPerson[]; selectedIds: readonly string[];
-  onToggle: (id: string) => void; onSelectAll: () => void; referenceDate?: Date;
+  onToggle: (id: string) => void; onSelectAll: () => void; ownGroup?: number; referenceDate?: Date;
 }) {
   const year = month.getFullYear();
   const monthIndex = month.getMonth();
@@ -418,6 +420,7 @@ export function ColleagueMonthBoard({
   const others = people.filter((p) => !p.isSelf);
   const allChosen = others.length > 1 && others.every((p) => selectedIds.includes(p.id));
   const todayKey = dateKey(referenceDate);
+  const baseGroup = ownGroup ?? people.find((p) => p.isSelf)?.group ?? chosen[0]?.group ?? 1;
 
   const perPerson = chosen.length > 1
     ? chosen.map((person) => {
@@ -427,7 +430,7 @@ export function ColleagueMonthBoard({
             byDate.set(day.date, { status: day.status, halfMoment: day.halfMoment });
           }
         }
-        return { person, byDate, colorIndex: Math.max(0, people.findIndex((p) => p.id === person.id)) % 5 };
+        return { person, byDate, color: monthPersonColor(Math.max(0, people.findIndex((p) => p.id === person.id))) };
       })
     : [];
 
@@ -446,7 +449,7 @@ export function ColleagueMonthBoard({
       <div className="cm-p" role="group" aria-label="Choisir un ou plusieurs collègues">
         {people.map((person, i) => {
           const active = selectedIds.includes(person.id);
-          return <button key={person.id} type="button" className={`cm-ch cm-c${i % 5}${active ? " active" : ""}`} aria-pressed={active} onClick={() => onToggle(person.id)}><i aria-hidden="true" />{monthLabel(person)}</button>;
+          return <button key={person.id} type="button" className={`cm-ch${active ? " active" : ""}`} style={{ "--c": monthPersonColor(i) } as CSSProperties} aria-pressed={active} onClick={() => onToggle(person.id)}><i aria-hidden="true" />{monthLabel(person)}</button>;
         })}
         {others.length > 1 ? <button type="button" className={`cm-ch all${allChosen ? " active" : ""}`} aria-pressed={allChosen} onClick={onSelectAll}>Tous</button> : null}
       </div>
@@ -468,6 +471,7 @@ export function ColleagueMonthBoard({
             {cells.slice(0, visible).map((date) => {
               const key = dateKey(date);
               if (date.getMonth() !== monthIndex) return <div key={key} className="colleague-day outside" aria-hidden="true" />;
+              const kind = getDayInfo(date, baseGroup).kind;
               const hits = perPerson.filter((e) => e.byDate.has(key));
               const isToday = key === todayKey;
               const isSelected = key === activeDate;
@@ -475,14 +479,14 @@ export function ColleagueMonthBoard({
                 <button
                   key={key}
                   type="button"
-                  className={`colleague-day cm-c${hits.length ? " has-abs" : ""}${isToday ? " today" : ""}${isSelected ? " is-selected" : ""}`}
+                  className={`colleague-day cm-c ${kind}${isToday ? " today" : ""}${isSelected ? " is-selected" : ""}`}
                   aria-pressed={isSelected}
                   aria-label={`${tomorrowDateFormatter.format(date)}${hits.length ? ` : ${hits.map((h) => monthLabel(h.person)).join(", ")}` : ", aucune absence"}`}
                   onClick={() => setFocusedDate(key)}
                 >
                   {isToday ? <i className="colleague-today-dot" aria-hidden="true" /> : null}
                   <span>{date.getDate()}</span>
-                  {hits.length ? <span className="cm-bars" aria-hidden="true">{hits.map((h) => <i key={h.person.id} className={`cm-c${h.colorIndex}${h.byDate.get(key)?.status === "partial" ? " is-half" : ""}`} />)}</span> : null}
+                  {hits.length ? <span className="cm-bars" aria-hidden="true">{hits.map((h) => <i key={h.person.id} style={{ "--c": h.color } as CSSProperties} className={h.byDate.get(key)?.status === "partial" ? "is-half" : undefined} />)}</span> : null}
                 </button>
               );
             })}
@@ -492,9 +496,9 @@ export function ColleagueMonthBoard({
               <span>{tomorrowDateFormatter.format(new Date(`${activeDate}T12:00:00`)).replace(/^./, (c) => c.toUpperCase())}</span>
               <small>{focusedItems.length ? `${focusedItems.length} absent${focusedItems.length > 1 ? "s" : ""}` : "Aucune absence"}</small>
             </div>
-            {focusedItems.length ? focusedItems.map(({ person, colorIndex, hit }) => (
+            {focusedItems.length ? focusedItems.map(({ person, color, hit }) => (
               <div className="cm-dr" key={person.id}>
-                <span><i className={`cm-dot cm-c${colorIndex}`} aria-hidden="true" /><strong>{monthLabel(person)}</strong> · Gr. {person.group}</span>
+                <span><strong className="cm-tag" style={{ "--c": color } as CSSProperties}>{monthLabel(person)}</strong> · Gr. {person.group}</span>
                 {hit.status === "partial" ? <small>{hit.halfMoment === "morning" ? "½ j matin" : hit.halfMoment === "afternoon" ? "½ j après-midi" : "½ journée"}</small> : null}
               </div>
             )) : <p className="cm-em">Aucune absence ce jour.</p>}
@@ -959,6 +963,7 @@ export function ColleaguePlanningPage({ demoMode, initialName, accountId = "", g
           selectedIds={effectiveMonthSelectedIds}
           onToggle={toggleMonthPerson}
           onSelectAll={selectAllMonthColleagues}
+          ownGroup={ownGroup}
         /> : boardMode === "week" ? <ColleagueWeekTable
           days={colleagueWeekDays(weekOffset)}
           rows={[

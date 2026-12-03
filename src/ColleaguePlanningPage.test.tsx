@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { colleagueBoardTitle, colleagueMonthTitle, ColleagueMonthBoard, colleagueWeekDays, colleagueWeekTitle, ColleagueWeekTable, CommonDaysPanel, compareCommonPresence, halfDayBase, monthAbsenceStats, sharedPlanningDayStatus, sharedPlanningHalfBase, sharedPlanningTomorrowSummary } from "./ColleaguePlanningPage";
+import { colleagueBoardTitle, colleagueMonthTitle, ColleagueMonthBoard, colleagueWeekDays, colleagueWeekTitle, ColleagueWeekTable, CommonDaysPanel, compareCommonPresence, halfDayBase, monthAbsenceStats, monthPersonColor, sharedPlanningDayStatus, sharedPlanningHalfBase, sharedPlanningTomorrowSummary } from "./ColleaguePlanningPage";
 import type { SharedColleaguePlanning } from "./colleagueSharingApi";
 import { dateKey, getDayInfo } from "./planningLogic";
 
@@ -237,7 +237,7 @@ describe("ColleagueMonthBoard", () => {
     expect(html).toContain("Tous");
   });
 
-  it("affiche le calendrier comparé à barres colorées et le détail du jour sans plage ni mention Toucher un jour (2A)", () => {
+  it("affiche le calendrier comparé à barres colorées, couleurs de planning et couleur distincte par nom (2A)", () => {
     const html = renderToStaticMarkup(
       <ColleagueMonthBoard
         month={new Date(2026, 8, 1, 12)}
@@ -245,13 +245,21 @@ describe("ColleagueMonthBoard", () => {
         selectedIds={["agnes", "samir"]}
         onToggle={() => {}}
         onSelectAll={() => {}}
+        ownGroup={2}
         referenceDate={new Date(2026, 8, 3, 12)}
       />,
     );
     expect(html).toContain("cm-bars");
+    expect(html).toContain("cm-c work");
+    expect(html).toContain("cm-c off");
+    expect(html).toContain("cm-c training");
+    expect(html).toContain("cm-tag");
     expect(html).toContain("Lundi 7 septembre");
     expect(html).toContain("1 absent");
     expect(html).toContain("Gr. 2");
     expect(html).not.toContain("Toucher un jour");
+    // Chaque nom reçoit une couleur unique même au-delà de 12 collègues.
+    const palette = Array.from({ length: 16 }, (_, i) => monthPersonColor(i));
+    expect(new Set(palette).size).toBe(16);
   });
 });

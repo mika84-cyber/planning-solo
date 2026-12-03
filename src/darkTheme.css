@@ -302,10 +302,12 @@ html[data-theme="dark"] .contact-theme-sms { background: color-mix(in srgb, var(
    par-dessus le tampon CLOSED, en clair détouré de sombre, sans encadré. */
 html[data-theme="dark"] .calendar-grid .day.exceptional-closure-day > .leave-calendar-marker { color: #f3ede6; text-shadow: 0 1px 0 #1d1916, 1px 0 0 #1d1916, -1px 0 0 #1d1916, 0 -1px 0 #1d1916; }
 html[data-theme="dark"] .today-galleries { --tg-bg: #28231d; --tg-bd: #594e43; --tg-dr: #191613; --tg-ln: #2e2822; --tg-ok: #86d6b0; --tg-sh: rgba(0, 0, 0, .6); }
-html[data-theme="dark"] .cm-b { --p0: #e06b85; --b0: rgba(224, 107, 133, .24); --f0: #ffc0ce; --p1: #6ba5e6; --b1: rgba(107, 165, 230, .24); --f1: #c2e0ff; --p2: #be89e3; --b2: rgba(190, 137, 227, .24); --f2: #e7caff; --p3: #56bf9b; --b3: rgba(86, 191, 155, .24); --f3: #a9edd4; --p4: #e09b52; --b4: rgba(224, 155, 82, .24); --f4: #ffd5a8; }
-html[data-theme="dark"] .colleague-day.work:not(.absent, .half-morning, .half-afternoon, .half-unknown) { background: #f5f2eb; border-color: #c9bda6; color: #211c18; }
-html[data-theme="dark"] .colleague-day.off:not(.absent, .half-morning, .half-afternoon, .half-unknown) { background: #0a0807; border-color: #7c6e62; color: #e2d8ce; }
-html[data-theme="dark"] .colleague-day.training:not(.absent, .half-morning, .half-afternoon, .half-unknown) { background: #969696; border-color: #7c7c7c; color: #1a1613; }
+html[data-theme="dark"] .cm-bg { background: rgba(224, 107, 133, .24); color: #ffc0ce; }
+html[data-theme="dark"] .cm-ch.active i { background: #fff; }
+html[data-theme="dark"] .colleague-sharing-page :is(.colleague-day, button.cm-c).work:not(.absent, .half-morning, .half-afternoon, .half-unknown) { background: #f5f2eb; border-color: #c9bda6; color: #211c18; }
+html[data-theme="dark"] .colleague-sharing-page :is(.colleague-day, button.cm-c).off:not(.absent, .half-morning, .half-afternoon, .half-unknown) { background: #0a0807; border-color: #7c6e62; color: #e2d8ce; }
+html[data-theme="dark"] .colleague-sharing-page :is(.colleague-day, button.cm-c).training:not(.absent, .half-morning, .half-afternoon, .half-unknown) { background: #969696; border-color: #7c7c7c; color: #1a1613; }
+html[data-theme="dark"] .colleague-sharing-page button.cm-c.is-selected { border-color: #f09267; box-shadow: inset 0 0 0 1.5px #f09267; }
 html[data-theme="dark"] .colleague-day.absent { background: #4a232d; border-color: #d65b77; color: #ffd0db; box-shadow: none; }
 html[data-theme="dark"] .colleague-day.half-morning { background: linear-gradient(135deg, #6b2d3c 0 49%, #f5f2eb 51%); border-color: #d65b77; }
 html[data-theme="dark"] .colleague-day.half-afternoon { background: linear-gradient(135deg, #f5f2eb 0 49%, #6b2d3c 51%); border-color: #d65b77; }
