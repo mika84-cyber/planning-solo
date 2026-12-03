@@ -9043,14 +9043,23 @@ test("l’onglet Mois de Team parcourt toute l’année, affiche un collègue (1
   await board.getByRole("button", { name: "Mois", exact: true }).click();
   await expect(board.locator("#colleague-tomorrow-title")).toHaveText("Septembre 2026");
 
-  // 1A : un seul collègue sélectionné (Agnès) -> calendrier complet + résumé des absences.
+  // Aucun collègue n’est sélectionné d’office et les collègues sont classés par groupe.
+  await expect(board.locator(".cm-gl")).toContainText("Groupe 2");
+  await expect(board.locator(".cm-ch.active")).toHaveCount(0);
+  await expect(board.locator(".cm-em")).toContainText("Sélectionnez un ou plusieurs collègues ci-dessus.");
+  await expect(board.locator(".colleague-calendar")).toHaveCount(0);
+
+  // 1A : sélectionner un seul collègue (Agnès) -> calendrier complet + résumé des absences.
+  const agnesBtn = board.locator(".cm-gs").getByRole("button", { name: "Agnès" });
+  const moiBtn = board.locator(".cm-gs").getByRole("button", { name: "Moi" });
+  await agnesBtn.click();
   await expect(board.locator(".cm-s")).toContainText("Agnès · Groupe 2");
   await expect(board.locator(".cm-bg")).toHaveText("3 périodes · 4,5 j d’absence");
   await expect(board.locator(".colleague-day.absent")).toHaveCount(4);
   await expect(board.locator(".colleague-day.half-morning")).toHaveCount(1);
 
   // 2A : ajouter Moi -> barres colorées empilées + détail du jour au clic, sans « Toucher un jour ».
-  await board.locator(".cm-p").getByRole("button", { name: "Moi" }).click();
+  await moiBtn.click();
   await expect(board.locator(".cm-bars")).toHaveCount(7);
   await board.locator(".colleague-calendar button.cm-c", { hasText: /^9$/ }).click();
   const detail = board.locator(".cm-d");
@@ -9059,6 +9068,12 @@ test("l’onglet Mois de Team parcourt toute l’année, affiche un collègue (1
   await expect(detail).toContainText("Agnès");
   await expect(detail).toContainText("Moi");
   await expect(detail).not.toContainText("Toucher un jour");
+
+  // On peut tout désélectionner librement.
+  await agnesBtn.click();
+  await moiBtn.click();
+  await expect(board.locator(".cm-ch.active")).toHaveCount(0);
+  await expect(board.locator(".colleague-calendar")).toHaveCount(0);
 
   // Navigation mensuelle sans restriction jusqu’en 2027, puis retour rapide « Ce mois-ci ».
   const nextMonth = board.getByRole("button", { name: "Mois suivant" });

@@ -416,11 +416,13 @@ export function ColleagueMonthBoard({
   const year = month.getFullYear();
   const monthIndex = month.getMonth();
   const prefix = `${year}-${String(monthIndex + 1).padStart(2, "0")}-`;
-  const chosen = people.filter((p) => selectedIds.includes(p.id));
-  const others = people.filter((p) => !p.isSelf);
+  const sorted = [...people].sort((a, b) => a.group - b.group || Number(Boolean(a.isSelf)) - Number(Boolean(b.isSelf)) || a.name.localeCompare(b.name, "fr"));
+  const colorById = new Map(sorted.map((p, i) => [p.id, monthPersonColor(i)]));
+  const chosen = sorted.filter((p) => selectedIds.includes(p.id));
+  const others = sorted.filter((p) => !p.isSelf);
   const allChosen = others.length > 1 && others.every((p) => selectedIds.includes(p.id));
   const todayKey = dateKey(referenceDate);
-  const baseGroup = ownGroup ?? people.find((p) => p.isSelf)?.group ?? chosen[0]?.group ?? 1;
+  const baseGroup = ownGroup ?? sorted.find((p) => p.isSelf)?.group ?? chosen[0]?.group ?? 1;
 
   const perPerson = chosen.length > 1
     ? chosen.map((person) => {
@@ -430,7 +432,7 @@ export function ColleagueMonthBoard({
             byDate.set(day.date, { status: day.status, halfMoment: day.halfMoment });
           }
         }
-        return { person, byDate, color: monthPersonColor(Math.max(0, people.findIndex((p) => p.id === person.id))) };
+        return { person, byDate, color: colorById.get(person.id) ?? monthPersonColor(0) };
       })
     : [];
 
@@ -446,12 +448,23 @@ export function ColleagueMonthBoard({
 
   return (
     <div className="cm-b">
-      <div className="cm-p" role="group" aria-label="Choisir un ou plusieurs collègues">
-        {people.map((person, i) => {
-          const active = selectedIds.includes(person.id);
-          return <button key={person.id} type="button" className={`cm-ch${active ? " active" : ""}`} style={{ "--c": monthPersonColor(i) } as CSSProperties} aria-pressed={active} onClick={() => onToggle(person.id)}><i aria-hidden="true" />{monthLabel(person)}</button>;
+      <div className="cm-gs" role="group" aria-label="Choisir un ou plusieurs collègues">
+        {([1, 2, 3] as const).map((group) => {
+          const members = sorted.filter((p) => p.group === group);
+          if (!members.length) return null;
+          return (
+            <div className="cm-g" key={group}>
+              <span className="cm-gl"><b className={`group-${group}`} aria-hidden="true">{group}</b>Groupe {group}</span>
+              <div className="cm-p">
+                {members.map((person) => {
+                  const active = selectedIds.includes(person.id);
+                  return <button key={person.id} type="button" className={`cm-ch${active ? " active" : ""}`} style={{ "--c": colorById.get(person.id) } as CSSProperties} aria-pressed={active} onClick={() => onToggle(person.id)}><i aria-hidden="true" />{monthLabel(person)}</button>;
+                })}
+              </div>
+            </div>
+          );
         })}
-        {others.length > 1 ? <button type="button" className={`cm-ch all${allChosen ? " active" : ""}`} aria-pressed={allChosen} onClick={onSelectAll}>Tous</button> : null}
+        {others.length > 1 ? <div className="cm-p"><button type="button" className={`cm-ch all${allChosen ? " active" : ""}`} aria-pressed={allChosen} onClick={onSelectAll}>Tous</button></div> : null}
       </div>
 
       {!chosen.length ? (
@@ -857,15 +870,13 @@ export function ColleaguePlanningPage({ demoMode, initialName, accountId = "", g
     }] : []),
   ];
   const validIds = new Set(monthPeople.map((p) => p.id));
-  const keptIds = monthSelectedIds.filter((id) => validIds.has(id));
-  const defaultPerson = monthPeople.find((p) => !p.isSelf) ?? monthPeople[0];
-  const effectiveMonthSelectedIds = keptIds.length ? keptIds : defaultPerson ? [defaultPerson.id] : [];
+  const effectiveMonthSelectedIds = monthSelectedIds.filter((id) => validIds.has(id));
   const toggleMonthPerson = (id: string) => setMonthSelectedIds(effectiveMonthSelectedIds.includes(id)
-    ? (effectiveMonthSelectedIds.length > 1 ? effectiveMonthSelectedIds.filter((i) => i !== id) : effectiveMonthSelectedIds)
+    ? effectiveMonthSelectedIds.filter((i) => i !== id)
     : [...effectiveMonthSelectedIds, id]);
   const selectAllMonthColleagues = () => {
     const ids = monthPeople.filter((p) => !p.isSelf).map((p) => p.id);
-    setMonthSelectedIds(ids.every((id) => effectiveMonthSelectedIds.includes(id)) ? ids.slice(0, 1) : ids);
+    setMonthSelectedIds(ids.every((id) => effectiveMonthSelectedIds.includes(id)) ? [] : ids);
   };
   const returnBtn = boardMode === "day" && boardOffset !== 0
     ? { label: "Aujourd’hui", aria: "Revenir à aujourd’hui", onClick: () => setBoardOffset(0) }

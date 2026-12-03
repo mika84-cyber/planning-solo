@@ -215,6 +215,30 @@ describe("ColleagueMonthBoard", () => {
     expect(monthAbsenceStats(agnesPlanning.days, 2, 2026, 9)).toEqual({ periods: 0, totalDays: 0 });
   });
 
+  it("classe les collègues par groupe et n’affiche aucun calendrier tant que personne n’est sélectionné", () => {
+    const unsorted = [
+      { id: "samir", name: "Samir", group: 3, planning: samirPlanning },
+      { id: "camille", name: "Camille", group: 1, planning: { ...agnesPlanning, group: 1 } },
+      { id: "agnes", name: "Agnès", group: 2, planning: agnesPlanning },
+    ];
+    const html = renderToStaticMarkup(
+      <ColleagueMonthBoard
+        month={new Date(2026, 8, 1, 12)}
+        people={unsorted}
+        selectedIds={[]}
+        onToggle={() => {}}
+        onSelectAll={() => {}}
+        referenceDate={new Date(2026, 8, 3, 12)}
+      />,
+    );
+    expect(html).toContain("Sélectionnez un ou plusieurs collègues ci-dessus.");
+    expect(html).not.toContain("colleague-calendar");
+    expect(html.indexOf("Groupe 1")).toBeLessThan(html.indexOf("Groupe 2"));
+    expect(html.indexOf("Groupe 2")).toBeLessThan(html.indexOf("Groupe 3"));
+    expect(html.indexOf("Camille")).toBeLessThan(html.indexOf("Agnès"));
+    expect(html.indexOf("Agnès")).toBeLessThan(html.indexOf("Samir"));
+  });
+
   it("affiche le calendrier mensuel complet et le résumé pour un seul collègue (1A)", () => {
     const html = renderToStaticMarkup(
       <ColleagueMonthBoard
