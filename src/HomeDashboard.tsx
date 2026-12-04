@@ -216,8 +216,8 @@ export function HomeDashboard({
     : "";
   const nextWorkNote = [nextWorkDetail, today.nextWorkGroupLabel].filter(Boolean).join(" · ");
 
-  const chevron = (
-    <svg className="today-block-go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+  const blockIcon = (d: string) => (
+    <span className="today-block-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d={d} /></svg></span>
   );
   const shortTodayDate = `${now.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" }).replace(/^(\S+?)\.? /, (_, w: string) => `${w[0].toUpperCase()}${w.slice(1)} `)}`;
   const halfMatch = /^(1\/2 journée) (matin|après-midi)$/.exec(today.status);
@@ -364,8 +364,8 @@ export function HomeDashboard({
             disabled={!today.nextWork}
             onClick={() => today.nextWork && onOpenNextWork(today.nextWork)}
           >
+            {blockIcon("M8 3v4M16 3v4M3 10h18M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z")}
             <span className="today-block-label">Prochain travail</span>
-            {today.nextWork ? chevron : null}
             <strong className={nextWorkIsDate ? "is-date" : undefined}>{nextWorkLabel}</strong>
             {nextWorkNote ? <small className="today-block-note">{nextWorkNote}</small> : null}
           </button>
@@ -375,8 +375,8 @@ export function HomeDashboard({
             onClick={onOpenLeave}
             aria-label={`Congés restants${otherLeaveYear ? ` en ${leaveYear}` : ""} : ${totalLeaveRemaining.toLocaleString("fr-FR")} jours${!otherLeaveYear && carriedLeaveRemaining > 0 ? `, dont ${carriedLeaveRemaining.toLocaleString("fr-FR")} avant le 30 avril` : ""}. Afficher le détail des soldes.`}
           >
+            {blockIcon("M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4")}
             <span className="today-block-label">Congés restants</span>
-            {chevron}
             <strong>{totalLeaveRemaining.toLocaleString("fr-FR")} jour{Math.abs(totalLeaveRemaining) > 1 ? "s" : ""}</strong>
             <small className={`today-block-note${!otherLeaveYear && carriedLeaveRemaining > 0 ? ` today-carry-hint${carryUrgent ? " is-urgent" : ""}` : ""}`}>
               {otherLeaveYear
@@ -393,10 +393,10 @@ export function HomeDashboard({
             onClick={onOpenLeave}
             aria-label={`${nextExtraWork.kind === "overtime" ? "Prochaine heure sup" : "Prochain mécénat"} : ${extraWorkDate(nextExtraWork.date, now)}, ${extraWorkHours(nextExtraWork)}. Afficher les heures et mécénats.`}
           >
+            {blockIcon("M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7v5l3 2")}
             <span className="today-block-label">{nextExtraWork.kind === "overtime" ? "Prochaine heure sup" : "Prochain mécénat"}</span>
             <strong className="is-date">{extraWorkDate(nextExtraWork.date, now)}</strong>
             <small className="today-block-note">{extraWorkHours(nextExtraWork)}</small>
-            {chevron}
           </button>
           ) : null}
           {today.nextWorkedHoliday ? (
@@ -405,10 +405,10 @@ export function HomeDashboard({
               type="button"
               onClick={() => today.nextWorkedHoliday && onOpenNextWork(today.nextWorkedHoliday.date)}
             >
+              {blockIcon("M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.3 6.8 19.1l1-5.8-4.3-4.1 5.9-.9Z")}
               <span className="today-block-label">Prochain férié travaillé</span>
               <strong className="is-date">le {shortHolidayDate(today.nextWorkedHoliday.date, now)}</strong>
               <small className="today-block-note">{today.nextWorkedHoliday.name}</small>
-              {chevron}
             </button>
           ) : null}
           <button
@@ -421,6 +421,7 @@ export function HomeDashboard({
                 : "Prochaine note : aucune. Ajouter une note."
             }
           >
+            {blockIcon("M5 4h14v12l-4 4H5ZM9 9h6M9 13h4")}
             <span className="today-block-label">Prochaine note</span>
             <strong className="is-date">{nextNote ? extraWorkDate(nextNote.date, now) : "Aucune"}</strong>
             <small className={`today-block-note${nextNote ? " today-note-text" : ""}`}>
@@ -435,7 +436,6 @@ export function HomeDashboard({
                 "Ajouter une note"
               )}
             </small>
-            {chevron}
           </button>
         </div>
         {/* Bandeau plein cadre des galeries ouvertes aujourd’hui : complet d’un
