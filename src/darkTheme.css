@@ -20,27 +20,27 @@ html[data-theme="dark"] .calendar-grid .day.training:not(.leave-day, .recovery-d
 html[data-theme="dark"] .calendar-grid .day .leave-calendar-marker-cet { color: #2c2621; }
 /* Titre du calendrier : pilule bien lisible et contrastée en sombre, assortie
    à la capsule de droite ; chevron éclairci. */
-html[data-theme="dark"] .month-card-picker .choice-picker-trigger { border-color: rgba(255, 244, 232, 0.28); background: #2f2924; color: #f8f3ec; }
-html[data-theme="dark"] .month-card-picker .choice-picker-trigger svg { stroke: #f0b18e; }
-html[data-theme="dark"] .month-card-picker .choice-picker-trigger:is(:hover, [aria-expanded="true"]) { border-color: color-mix(in srgb, var(--accent) 56%, rgba(255, 244, 232, 0.26)); background: color-mix(in srgb, var(--accent) 24%, #2f2924); color: #fff; }
+[data-theme="dark"] .month-card-picker .choice-picker-trigger { border-color: rgba(255, 244, 232, 0.28); background: #2f2924; color: #f8f3ec; }
+[data-theme="dark"] .month-card-picker .choice-picker-trigger svg { stroke: #f0b18e; }
+[data-theme="dark"] .month-card-picker .choice-picker-trigger:is(:hover, [aria-expanded="true"]) { border-color: color-mix(in srgb, var(--accent) 56%, rgba(255, 244, 232, 0.26)); background: color-mix(in srgb, var(--accent) 24%, #2f2924); color: #fff; }
 /* Dans le panneau du mois et sur la capsule de navigation, le terracotta
    s'éclaircit : --accent et --accent-strong ne sont pas convertis. */
 html[data-theme="dark"] .choice-picker-menu.month-card-picker .month-period-year button { color: color-mix(in srgb, var(--accent) 55%, #fff); }
-html[data-theme="dark"] .month-card-controls { border-color: rgba(255, 244, 232, 0.16); background: #26221e; }
-html[data-theme="dark"] .month-card-controls .period-step { background: transparent; color: #e8a787; }
-html[data-theme="dark"] .month-nav-today { border-color: rgba(255, 244, 232, 0.12); background: color-mix(in srgb, var(--accent) 22%, #26221e); color: #f0bc9f; }
-html[data-theme="dark"] .month-nav-today.is-current { background: transparent; color: #b8aea3; }
-html[data-theme="dark"] .month-card-controls :is(.period-step, .month-nav-today):hover { background: color-mix(in srgb, var(--accent) 26%, #26221e); color: #f7ceb6; }
+[data-theme="dark"] .month-card-controls { border-color: rgba(255, 244, 232, 0.16); background: #26221e; }
+[data-theme="dark"] .month-card-controls .period-step { background: transparent; color: #e8a787; }
+[data-theme="dark"] .month-nav-today { border-color: rgba(255, 244, 232, 0.12); background: color-mix(in srgb, var(--accent) 22%, #26221e); color: #f0bc9f; }
+[data-theme="dark"] .month-nav-today.is-current { background: transparent; color: #b8aea3; }
+[data-theme="dark"] .month-card-controls :is(.period-step, .month-nav-today):hover { background: color-mix(in srgb, var(--accent) 26%, #26221e); color: #f7ceb6; }
 
 /* Calendrier d'un échange : les couleurs du planning. Jour possible en beige
    coquille d'œuf, jour travaillé impossible en beige éteint sous sa croix,
    repos noir cerné, formation grise ; la légende suit. */
-html[data-theme="dark"] .work-exchange-cycle-calendar :is(.exchange-cycle-day, .work-exchange-cycle-legend span) { border: 1px solid #9d8b7b; background: #0a0807; color: #c6b8ab; box-shadow: none; }
+[data-theme="dark"] .work-exchange-cycle-calendar :is(.exchange-cycle-day, .work-exchange-cycle-legend span) { border: 1px solid #9d8b7b; background: #0a0807; color: #c6b8ab; box-shadow: none; }
 html[data-theme="dark"] .work-exchange-cycle-calendar :is(.exchange-cycle-day.selectable, .work-exchange-cycle-legend .work) { border-color: #c9bda6; background: #ece2cd; color: #2c2621; }
-html[data-theme="dark"] .work-exchange-cycle-calendar .exchange-cycle-day.incompatible { border-color: #4a423b; background: #6d655b; color: #2c2621; }
+[data-theme="dark"] .work-exchange-cycle-calendar .exchange-cycle-day.incompatible { border-color: #4a423b; background: #6d655b; color: #2c2621; }
 html[data-theme="dark"] .work-exchange-cycle-calendar :is(.exchange-cycle-day.training:not(.selectable), .work-exchange-cycle-legend .training) { border-color: #8d8d8d; background: #9e9e9e; color: #211c18; }
-html[data-theme="dark"] .work-exchange-cycle-calendar .exchange-cycle-day.selectable:hover { border-color: var(--accent); }
-html[data-theme="dark"] .work-exchange-cycle-calendar .exchange-cycle-day.selected { border-color: var(--accent); background: var(--accent); color: #fff; }
+[data-theme="dark"] .work-exchange-cycle-calendar .exchange-cycle-day.selectable:hover { border-color: var(--accent); }
+[data-theme="dark"] .work-exchange-cycle-calendar .exchange-cycle-day.selected { border-color: var(--accent); background: var(--accent); color: #fff; }
 
 /* Soldes et choix de congés : la carte suit le fond sombre, mais le chiffre
    et le repère gardent la couleur du type de congé, éclaircie pour rester
@@ -48,31 +48,31 @@ html[data-theme="dark"] .work-exchange-cycle-calendar .exchange-cycle-day.select
 html[data-theme="dark"] .leave-balance-grid > button strong { color: color-mix(in srgb, var(--balance-color) 72%, #fff); }
 html[data-theme="dark"] .leave-balance-grid > button strong i { color: inherit; }
 html[data-theme="dark"] .leave-balances-direct .leave-balance-grid button.leave-balance-stock { border-color: rgba(255, 244, 232, 0.12); background: #24201d; }
-html[data-theme="dark"] .leave-balance-ring .ring-track { stroke: rgba(255, 244, 232, 0.13); }
-html[data-theme="dark"] .leave-balance-ring .ring-fill { stroke: color-mix(in srgb, var(--balance-color) 76%, #fff); }
-html[data-theme="dark"] .leave-balance-stock.is-empty .leave-balance-ring strong { color: #8c8176; }
+[data-theme="dark"] .leave-balance-ring .ring-track { stroke: rgba(255, 244, 232, 0.13); }
+[data-theme="dark"] .leave-balance-ring .ring-fill { stroke: color-mix(in srgb, var(--balance-color) 76%, #fff); }
+[data-theme="dark"] .leave-balance-stock.is-empty .leave-balance-ring strong { color: #8c8176; }
 html[data-theme="dark"] .leave-balances-direct .leave-balance-grid button.leave-balance-tracked:not(.is-zero) { border-color: color-mix(in srgb, var(--balance-color) 32%, rgba(255, 244, 232, 0.14)); background: color-mix(in srgb, var(--balance-color) 11%, #231f1c); }
-html[data-theme="dark"] .leave-balance-tracked:not(.is-zero) strong { background: color-mix(in srgb, var(--balance-color) 20%, #1c1917); }
+[data-theme="dark"] .leave-balance-tracked:not(.is-zero) strong { background: color-mix(in srgb, var(--balance-color) 20%, #1c1917); }
 html[data-theme="dark"] .leave-balance-grid > button.leave-balance-tracked.is-zero strong { color: #8c8176; }
 html[data-theme="dark"] .leave-balance-grid > button.leave-balance-tracked.is-zero .leave-balance-copy > span { color: #b5a99c; }
 /* Les repères de type de congé gardent la couleur du mode clair. */
-html[data-theme="dark"] .leave-choices button > i { background: var(--person-color); }
+[data-theme="dark"] .leave-choices button > i { background: var(--person-color); }
 
 /* Expositions : la teinte de chaque salle, fondue dans le fond sombre. */
-html[data-theme="dark"] .grand-palais-program-panel .useful-expo-timeline article,
+[data-theme="dark"] .grand-palais-program-panel .useful-expo-timeline article,
 html[data-theme="dark"] .grand-palais-primary-picker > button {
   border-color: color-mix(in srgb, var(--venue-line) 45%, #1d1916);
   background: color-mix(in srgb, var(--venue-bg) 16%, #1d1916);
 }
 /* Audioguide : la teinte de la salle fondue dans le sombre, sans reflet
    blanc ; seul le QR code garde son fond blanc pour rester lisible. */
-html[data-theme="dark"] .expo-audioguide-card { border-color: color-mix(in srgb, var(--ag) 40%, #1d1916); background: linear-gradient(135deg, color-mix(in srgb, var(--ag) 42%, #1d1916), color-mix(in srgb, var(--ag) 16%, #1d1916) 75%); box-shadow: none; }
+[data-theme="dark"] .expo-audioguide-card { border-color: color-mix(in srgb, var(--ag) 40%, #1d1916); background: linear-gradient(135deg, color-mix(in srgb, var(--ag) 42%, #1d1916), color-mix(in srgb, var(--ag) 16%, #1d1916) 75%); box-shadow: none; }
 html[data-theme="dark"] .app-shell .expo-audioguide-qr { border-color: transparent; background: #fff; }
-html[data-theme="dark"] .expo-audioguide-qr img { filter: brightness(.92); }
-html[data-theme="dark"] .expo-audioguide-zoom { border-color: #1d1916; }
-html[data-theme="dark"] .expo-audioguide-body strong svg { color: color-mix(in srgb, var(--ag) 55%, #fff); }
-html[data-theme="dark"] .expo-audioguide-code b { border-color: rgba(255, 255, 255, 0.35); background: color-mix(in srgb, var(--ag) 28%, #1d1916); color: color-mix(in srgb, var(--ag) 40%, #fff); }
-html[data-theme="dark"] .expo-audioguide figure img { border-color: transparent; }
+[data-theme="dark"] .expo-audioguide-qr img { filter: brightness(.92); }
+[data-theme="dark"] .expo-audioguide-zoom { border-color: #1d1916; }
+[data-theme="dark"] .expo-audioguide-body strong svg { color: color-mix(in srgb, var(--ag) 55%, #fff); }
+[data-theme="dark"] .expo-audioguide-code b { border-color: rgba(255, 255, 255, 0.35); background: color-mix(in srgb, var(--ag) 28%, #1d1916); color: color-mix(in srgb, var(--ag) 40%, #fff); }
+[data-theme="dark"] .expo-audioguide figure img { border-color: transparent; }
 /* Choisir un espace : la teinte de chaque espace, sur fond sombre. */
 html[data-theme="dark"] .grand-palais-venue-navigation .grand-palais-primary-picker > button { background: color-mix(in srgb, var(--venue-accent, #8a7d6e) 18%, #1d1916); }
 html[data-theme="dark"] .grand-palais-venue-navigation .grand-palais-primary-picker > button > span { color: color-mix(in srgb, var(--venue-accent, #8a7d6e) 45%, #fff); }
@@ -93,25 +93,25 @@ html[data-theme="dark"] .grand-palais-venue-navigation .grand-palais-primary-pic
 html[data-theme="dark"] .grand-palais-view-tools .grand-palais-view-picker button:not(.active) { background: color-mix(in srgb, var(--tab) 20%, #1f1d1b); color: color-mix(in srgb, var(--tab) 40%, #f3eee8); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tab) 42%, #1f1d1b); }
 html[data-theme="dark"] .grand-palais-view-tools .grand-palais-view-picker button:not(.active):hover { background: color-mix(in srgb, var(--tab) 30%, #1f1d1b); }
 html[data-theme="dark"] .grand-palais-view-tools .grand-palais-view-picker button:not(.active) svg { color: color-mix(in srgb, var(--tab) 55%, #fff); }
-html[data-theme="dark"] :is(.expo-price-group, .grand-palais-interexpo-open li b, .expo-card-links a) { color: color-mix(in srgb, var(--venue-accent, #c9754f) 50%, #fff); }
+[data-theme="dark"] :is(.expo-price-group, .grand-palais-interexpo-open li b, .expo-card-links a) { color: color-mix(in srgb, var(--venue-accent, #c9754f) 50%, #fff); }
 
 /* Les illustrations détourées se posent sur le fond sombre de leur tuile. */
-html[data-theme="dark"] .leave-tool-illustration { background: transparent; filter: brightness(.92); }
+[data-theme="dark"] .leave-tool-illustration { background: transparent; filter: brightness(.92); }
 
 /* Le dock se détache du fond : noir profond cerclé de terracotta. */
-html[data-theme="dark"] .section-dock { border: 1.5px solid #c97d57; background: rgba(24, 20, 18, .98); box-shadow: inset 0 1px 0 rgba(235, 165, 128, .22), 0 12px 32px rgba(0, 0, 0, .9), 0 0 16px rgba(201, 125, 87, .22); }
+[data-theme="dark"] .section-dock { border: 1.5px solid #c97d57; background: rgba(24, 20, 18, .98); box-shadow: inset 0 1px 0 rgba(235, 165, 128, .22), 0 12px 32px rgba(0, 0, 0, .9), 0 0 16px rgba(201, 125, 87, .22); }
 html[data-theme="dark"] .section-dock > button:not(.active) { color: #dfd3c6; }
 /* La rubrique ouverte prend sa couleur : toute la case sur grand écran ; sur
    téléphone, la pastille de l'icône, et le nom dans cette couleur éclaircie.
    Six teintes bien séparées : Accueil bordeaux, Collègues terracotta, Docs
    ocre, Ma paie vert (comme ses raccourcis), Congés bleu, Expos prune. Ma
    paie bleu-vert et Expos olive se confondaient avec Congés et Docs. */
-.section-dock > [data-section="home"] { --tone: #b56; }
-.section-dock > [data-section="leave"] { --tone: #38b; }
-.section-dock > [data-section="pay"] { --tone: #2f8a5e; }
-.section-dock > [data-section="pdf"] { --tone: #a83; }
-.section-dock > [data-section="program"] { --tone: #7d5fb2; }
-.section-dock > [data-section="colleagues"] { --tone: #c64; }
+.section-dock > [data-section="home"] { --tone:#b56; }
+.section-dock > [data-section="leave"] { --tone:#38b; }
+.section-dock > [data-section="pay"] { --tone:#2f8a5e; }
+.section-dock > [data-section="pdf"] { --tone:#a83; }
+.section-dock > [data-section="program"] { --tone:#7d5fb2; }
+.section-dock > [data-section="colleagues"] { --tone:#c64; }
 html[data-theme="dark"] .section-dock > button.active { background: var(--tone); color: #fff; }
 @media (max-width: 720px) {
   html[data-theme="dark"] .section-dock > button.active { background: transparent; color: color-mix(in srgb, var(--tone) 45%, #fff); }
@@ -121,10 +121,10 @@ html[data-theme="dark"] .section-dock > button.active { background: var(--tone);
    éclaircie ; foncée, la lettre se perdait dans le rond sombre. */
 html[data-theme="dark"] .top-header :is(.account-button:not(.open), .header-update-button) { color: color-mix(in srgb, var(--section-accent) 35%, #fff); }
 /* Galeries ouvertes aujourd'hui : un nom lisible sur fond sombre, et un survol sans fond pâle. */
-html[data-theme="dark"] .grand-palais-summary-list strong { color: color-mix(in srgb, var(--venue-accent) 45%, #fff); }
+[data-theme="dark"] .grand-palais-summary-list strong { color: color-mix(in srgb, var(--venue-accent) 45%, #fff); }
 html[data-theme="dark"] .app-shell .grand-palais-summary-list button:hover { background: color-mix(in srgb, var(--venue-accent) 22%, transparent); }
 /* Mise en route : le reste à faire se voit sous la barre verte. */
-html[data-theme="dark"] .app-shell .home-setup-checklist { --setup-ok: #5fae88; --setup-ok-on: #10211a; --setup-todo: #d08a68; --setup-todo-on: #1d1612; --setup-todo-ink: #e2a383; --setup-todo-soft: #3a2a22; --setup-track: #3a3531; --setup-line: #3a3531; }
+html[data-theme="dark"] .app-shell .home-setup-checklist { --setup-ok:#5fae88; --setup-ok-on:#10211a; --setup-todo:#d08a68; --setup-todo-on:#1d1612; --setup-todo-ink:#e2a383; --setup-todo-soft:#3a2a22; --setup-track:#3a3531; --setup-line:#3a3531; }
 
 /* Échanges : le jour cédé garde le noir des repos, le jour repris le beige
    des jours travaillés ; le filet turquoise reste celui du mode clair. */
@@ -140,230 +140,230 @@ html[data-theme="dark"] .calendar-grid .day.exchange-given {
   color: #f4ece2 !important;
 }
 html[data-theme="dark"] .day.exchange-return .exchange-calendar-label { color: #2c2621; }
-html[data-theme="dark"] .work-exchange-list li { background: #1d2426; }
-html[data-theme="dark"] .work-exchange-list li b { border-color: #5b86a0; background: #ece2cd; color: #2c2621; }
+[data-theme="dark"] .work-exchange-list li { background: #1d2426; }
+[data-theme="dark"] .work-exchange-list li b { border-color: #5b86a0; background: #ece2cd; color: #2c2621; }
 html[data-theme="dark"] .work-exchange-list li.exchange-given b { background: #0a0807; color: #f4ece2; }
 
 /* Semaine des collègues : des pastilles de teinte moyenne, lettres foncées,
    qui gardent leur couleur sans éblouir ; bandeaux de groupe, week-end et
    colonne du jour repris dans des tons sombres. */
-html[data-theme="dark"] .colleague-week-shell { border-color: rgba(255, 255, 255, .32); background: #1b1715; }
-html[data-theme="dark"] .colleague-week-table td.is-today { background: rgba(240, 169, 136, .16); }
-html[data-theme="dark"] .colleague-week-table tbody th[scope="row"] { background: #1b1715; color: #f1e8de; }
-html[data-theme="dark"] .colleague-week-table tbody tr.is-self th[scope="row"] { color: #f0a988; }
-html[data-theme="dark"] .colleague-week-table tbody tr + tr > * { border-top-color: #332c28; }
-html[data-theme="dark"] .colleague-week-table :is(th, td):not(:first-child) { border-left-color: rgba(255, 255, 255, .07); }
-html[data-theme="dark"] .colleague-week-table tbody tr:not(.colleague-tomorrow-group):hover > * { background-color: rgba(255, 255, 255, .04); }
-html[data-theme="dark"] .colleague-week-table tbody tr:not(.colleague-tomorrow-group):hover > th[scope="row"] { background: #25201d; }
-html[data-theme="dark"] .colleague-week-table .colleague-tomorrow-group.group-1 th { background: #3a241e; color: #f0b3a1; }
-html[data-theme="dark"] .colleague-week-table .colleague-tomorrow-group.group-2 th { background: #3a2b1b; color: #f0c48f; }
-html[data-theme="dark"] .colleague-week-table .colleague-tomorrow-group.group-3 th { background: #22321d; color: #b4dca5; }
-html[data-theme="dark"] .colleague-week-table .colleague-tomorrow-group th .colleague-tomorrow-group-label b { border-color: #1b1715; }
-html[data-theme="dark"] .colleague-week-table .colleague-tomorrow-group th.colleague-week-day { color: #bfb1a4; }
-html[data-theme="dark"] .colleague-week-table .colleague-tomorrow-group th { border-color: rgba(255, 255, 255, .32); }
-html[data-theme="dark"] .colleague-week-legend .colleague-week-cell.on-post { border-color: #5fb483 #5fb483 #5fb483 rgba(44, 38, 33, .16); background: #1f4d35; color: #d8f5e3; }
-html[data-theme="dark"] .colleague-week-legend .on-post::after { border-color: #8fd1a8; }
-html[data-theme="dark"] .colleague-week-table .colleague-tomorrow-group th.is-today { color: #ff8a80; }
-html[data-theme="dark"] .colleague-week-cell { box-shadow: none; }
+[data-theme="dark"] .colleague-week-shell { border-color: rgba(255, 255, 255, .32); background: #1b1715; }
+[data-theme="dark"] .colleague-week-table td.is-today { background: rgba(240, 169, 136, .16); }
+[data-theme="dark"] .colleague-week-table tbody th[scope="row"] { background: #1b1715; color: #f1e8de; }
+[data-theme="dark"] .colleague-week-table tbody tr.is-self th[scope="row"] { color: #f0a988; }
+[data-theme="dark"] .colleague-week-table tbody tr + tr > * { border-top-color: #332c28; }
+[data-theme="dark"] .colleague-week-table :is(th, td):not(:first-child) { border-left-color: rgba(255, 255, 255, .07); }
+[data-theme="dark"] .colleague-week-table tbody tr:not(.colleague-tomorrow-group):hover > * { background-color: rgba(255, 255, 255, .04); }
+[data-theme="dark"] .colleague-week-table tbody tr:not(.colleague-tomorrow-group):hover > th[scope="row"] { background: #25201d; }
+[data-theme="dark"] .colleague-week-table .colleague-tomorrow-group.group-1 th { background: #3a241e; color: #f0b3a1; }
+[data-theme="dark"] .colleague-week-table .colleague-tomorrow-group.group-2 th { background: #3a2b1b; color: #f0c48f; }
+[data-theme="dark"] .colleague-week-table .colleague-tomorrow-group.group-3 th { background: #22321d; color: #b4dca5; }
+[data-theme="dark"] .colleague-week-table .colleague-tomorrow-group th .colleague-tomorrow-group-label b { border-color: #1b1715; }
+[data-theme="dark"] .colleague-week-table .colleague-tomorrow-group th.colleague-week-day { color: #bfb1a4; }
+[data-theme="dark"] .colleague-week-table .colleague-tomorrow-group th { border-color: rgba(255, 255, 255, .32); }
+[data-theme="dark"] .colleague-week-legend .colleague-week-cell.on-post { border-color: #5fb483 #5fb483 #5fb483 rgba(44, 38, 33, .16); background: #1f4d35; color: #d8f5e3; }
+[data-theme="dark"] .colleague-week-legend .on-post::after { border-color: #8fd1a8; }
+[data-theme="dark"] .colleague-week-table .colleague-tomorrow-group th.is-today { color: #ff8a80; }
+[data-theme="dark"] .colleague-week-cell { box-shadow: none; }
 html[data-theme="dark"] .colleague-week-cell.work { border-color: #5fb483; background: #8fd1a8; color: #10301d; }
 html[data-theme="dark"] .colleague-week-cell.training { border-color: #c9ad2f; background: #e6cf62; color: #3a2f02; }
-html[data-theme="dark"] .colleague-week-cell.rest { border-color: #8791a6; background: #aeb7c9; color: #1f2633; }
-html[data-theme="dark"] .colleague-week-cell.absence { border-color: #cf7688; background: #eea3b1; color: #4a1420; }
+[data-theme="dark"] .colleague-week-cell.rest { border-color: #8791a6; background: #aeb7c9; color: #1f2633; }
+[data-theme="dark"] .colleague-week-cell.absence { border-color: #cf7688; background: #eea3b1; color: #4a1420; }
 /* AC et BI : en sombre, un contour foncé se perdait dans le fond ; la case
    s'inverse — vert profond, contour et lettres clairs — pour ressortir parmi
    les EX vert pâle. */
-html[data-theme="dark"] .colleague-week-cell.on-post { border-color: #8fd1a8; background: #1f4d35; color: #d8f5e3; }
-html[data-theme="dark"] .colleague-week-cell.partial { border-color: #9a7fcc; background: #c4affa; color: #2c1a4d; }
-html[data-theme="dark"] .colleague-week-cell.partial.half-morning { background: linear-gradient(90deg, #cdb9f5 0 50%, #f4f1ec 50% 100%); }
-html[data-theme="dark"] .colleague-week-cell.partial.half-afternoon { background: linear-gradient(90deg, #f4f1ec 0 50%, #cdb9f5 50% 100%); }
-html[data-theme="dark"] .colleague-week-cell.partial.base-work { --half-worked: #8fd1a8; border-color: #5fb483; }
-html[data-theme="dark"] .colleague-week-cell.partial.base-training { --half-worked: #e6cf62; border-color: #c9ad2f; }
-html[data-theme="dark"] .colleague-week-cell.partial.base-work.on-post { border-color: #8fd1a8; }
-html[data-theme="dark"] .colleague-week-cell.partial.half-morning:is(.base-work, .base-training) { background: linear-gradient(90deg, #cdb9f5 0 calc(50% - .5px), var(--half-seam) calc(50% - .5px) calc(50% + .5px), var(--half-worked) calc(50% + .5px) 100%); color: #2c1a4d; }
-html[data-theme="dark"] .colleague-week-cell.partial.half-afternoon:is(.base-work, .base-training) { background: linear-gradient(90deg, var(--half-worked) 0 calc(50% - .5px), var(--half-seam) calc(50% - .5px) calc(50% + .5px), #cdb9f5 calc(50% + .5px) 100%); color: #2c1a4d; }
-html[data-theme="dark"] .colleague-week-cell.half-marked .half-mark { color: #2c1a4d; }
-html[data-theme="dark"] .colleague-week-cell.half-marked.base-work .half-code { color: #0f3d25; }
-html[data-theme="dark"] .colleague-week-cell.half-marked.base-training .half-code { color: #4a3a02; }
-html[data-theme="dark"] .colleague-week-legend { color: #c9bcb0; }
-html[data-theme="dark"] .colleague-sharing-page button.colleague-today-step { border-color: #9b84d6; background: transparent; color: #cbbcf3; }
-html[data-theme="dark"] .colleague-sharing-page button.colleague-today-step:hover { background: rgba(155, 132, 214, 0.16); }
+[data-theme="dark"] .colleague-week-cell.on-post { border-color: #8fd1a8; background: #1f4d35; color: #d8f5e3; }
+[data-theme="dark"] .colleague-week-cell.partial { border-color: #9a7fcc; background: #c4affa; color: #2c1a4d; }
+[data-theme="dark"] .colleague-week-cell.partial.half-morning { background: linear-gradient(90deg, #cdb9f5 0 50%, #f4f1ec 50% 100%); }
+[data-theme="dark"] .colleague-week-cell.partial.half-afternoon { background: linear-gradient(90deg, #f4f1ec 0 50%, #cdb9f5 50% 100%); }
+[data-theme="dark"] .colleague-week-cell.partial.base-work { --half-worked:#8fd1a8; border-color: #5fb483; }
+[data-theme="dark"] .colleague-week-cell.partial.base-training { --half-worked:#e6cf62; border-color: #c9ad2f; }
+[data-theme="dark"] .colleague-week-cell.partial.base-work.on-post { border-color: #8fd1a8; }
+[data-theme="dark"] .colleague-week-cell.partial.half-morning:is(.base-work, .base-training) { background: linear-gradient(90deg, #cdb9f5 0 calc(50% - .5px), var(--half-seam) calc(50% - .5px) calc(50% + .5px), var(--half-worked) calc(50% + .5px) 100%); color: #2c1a4d; }
+[data-theme="dark"] .colleague-week-cell.partial.half-afternoon:is(.base-work, .base-training) { background: linear-gradient(90deg, var(--half-worked) 0 calc(50% - .5px), var(--half-seam) calc(50% - .5px) calc(50% + .5px), #cdb9f5 calc(50% + .5px) 100%); color: #2c1a4d; }
+[data-theme="dark"] .colleague-week-cell.half-marked .half-mark { color: #2c1a4d; }
+[data-theme="dark"] .colleague-week-cell.half-marked.base-work .half-code { color: #0f3d25; }
+[data-theme="dark"] .colleague-week-cell.half-marked.base-training .half-code { color: #4a3a02; }
+[data-theme="dark"] .colleague-week-legend { color: #c9bcb0; }
+[data-theme="dark"] .colleague-sharing-page button.colleague-today-step { border-color: #9b84d6; background: transparent; color: #cbbcf3; }
+[data-theme="dark"] .colleague-sharing-page button.colleague-today-step:hover { background: rgba(155, 132, 214, 0.16); }
 /* Fiches des documents : le bouton de téléchargement garde la couleur foncée
    du dossier. */
-html[data-theme="dark"] .doc-cards article > a { background: color-mix(in srgb, var(--contact-category-accent) 72%, #000); color: #fff; }
+[data-theme="dark"] .doc-cards article > a { background: color-mix(in srgb, var(--contact-category-accent) 72%, #000); color: #fff; }
 /* Leur titre, leur icône et leur rang : la couleur du dossier éclaircie (le
    titre du SAP n'avait qu'un contraste de 4,1, celui de Brantôme 4,2). */
-html[data-theme="dark"] .useful-form-download-list.doc-cards:not(.visitor-qr-list) { --contact-category-text: color-mix(in srgb, var(--contact-category-accent) 55%, #fff); }
+[data-theme="dark"] .useful-form-download-list.doc-cards:not(.visitor-qr-list) { --contact-category-text:color-mix(in srgb,var(--contact-category-accent) 55%,#fff); }
 /* Rappel du formulaire (Formulaire SAP) : « Remplir dans l'appli » garde le
    bleu du dossier, la vignette passe en bleu nuit. */
-html[data-theme="dark"] .absence-form-reminder-actions > a { border-color: #5368a8; background: #5368a8; color: #fff; }
-html[data-theme="dark"] .absence-form-reminder-icon { background: #2b3045; color: #c9d1f2; }
+[data-theme="dark"] .absence-form-reminder-actions > a { border-color: #5368a8; background: #5368a8; color: #fff; }
+[data-theme="dark"] .absence-form-reminder-icon { background: #2b3045; color: #c9d1f2; }
 /* Rappel du CET : les teintes de la carte (variables de adminHomeMessage.css). */
-html[data-theme="dark"] .cet-window-reminder { --ink: #e2a383; --edge: #e2a383; --on-ink: #2a1a12; --label: #e2a383; --strong: #f2c7af; --soft: #c09d8b; --line: #5a4034; --ring: #3e2b22; --track: #3e2b22; --field: #a8806c; --rtt: #b97e63; --fraction: #7d5545; }
-html[data-theme="dark"] .cet-window-reminder .step-label { color: var(--label); }
-html[data-theme="dark"] .cet-window-reminder .step-label.urgent { color: #f4977a; }
-html[data-theme="dark"] .cet-window-reminder p.cet-window-reminder-error { color: #f0a08f; }
-html[data-theme="dark"] .cet-ticker { --base: #e2a383; --label: #e2a383; --more: #e2a383; --sep: #a8806c; }
-html[data-theme="dark"] .cet-ticker.urgent { --ink: #f4977a; --label: #f4977a; --fill: #f4977a; }
-html[data-theme="dark"] .useful-resource-tab.resource-forms { --tile-tint: #3e2b22; --tile-ink: #e2a383; }
-html[data-theme="dark"] .useful-resource-tab.resource-contacts { --tile-tint: #3a3020; --tile-ink: #e0c98a; }
+[data-theme="dark"] .cet-window-reminder { --ink:#e2a383; --edge:#e2a383; --on-ink:#2a1a12; --label:#e2a383; --strong:#f2c7af; --soft:#c09d8b; --line:#5a4034; --ring:#3e2b22; --track:#3e2b22; --field:#a8806c; --rtt:#b97e63; --fraction:#7d5545; }
+[data-theme="dark"] .cet-window-reminder .step-label { color: var(--label); }
+[data-theme="dark"] .cet-window-reminder .step-label.urgent { color: #f4977a; }
+[data-theme="dark"] .cet-window-reminder p.cet-window-reminder-error { color: #f0a08f; }
+[data-theme="dark"] .cet-ticker { --base:#e2a383; --label:#e2a383; --more:#e2a383; --sep:#a8806c; }
+[data-theme="dark"] .cet-ticker.urgent { --ink:#f4977a; --label:#f4977a; --fill:#f4977a; }
+[data-theme="dark"] .useful-resource-tab.resource-forms { --tile-tint:#3e2b22; --tile-ink:#e2a383; }
+[data-theme="dark"] .useful-resource-tab.resource-contacts { --tile-tint:#3a3020; --tile-ink:#e0c98a; }
 /* Dossiers de formulaires et annuaires : icône, lettre, flèche et nombre de
    documents dans la couleur du dossier, éclaircie. */
-html[data-theme="dark"] .resource-folder-row :is(.resource-folder-row-icon, .resource-folder-row-go) { color: color-mix(in srgb, var(--row-tone) 55%, #fff); }
-html[data-theme="dark"] .resource-folder-row .resource-folder-row-icon svg { stroke: currentColor; }
-html[data-theme="dark"] .useful-forms-folder-header small { color: color-mix(in srgb, var(--folder-accent) 50%, #fff); }
+[data-theme="dark"] .resource-folder-row :is(.resource-folder-row-icon, .resource-folder-row-go) { color: color-mix(in srgb, var(--row-tone) 55%, #fff); }
+[data-theme="dark"] .resource-folder-row .resource-folder-row-icon svg { stroke: currentColor; }
+[data-theme="dark"] .useful-forms-folder-header small { color: color-mix(in srgb, var(--folder-accent) 50%, #fff); }
 /* Brantôme (vert sauge) et Titres repas (orange ambré) : éclaircis sur fond
    sombre pour rester doux et lisibles. */
-html[data-theme="dark"] [data-folder="brantome"] { --row-tone: #6da87d !important; --contact-category-accent: #6da87d !important; }
-html[data-theme="dark"] .useful-forms-folder-header.tone-brantome { --folder-accent: #6da87d; }
-html[data-theme="dark"] [data-folder="tickets"] { --row-tone: #cf8f48 !important; --contact-category-accent: #cf8f48 !important; }
-html[data-theme="dark"] .useful-forms-folder-header.tone-tickets { --folder-accent: #cf8f48; }
+html[data-theme="dark"] [data-folder="brantome"] { --row-tone:#6da87d !important; --contact-category-accent:#6da87d !important; }
+[data-theme="dark"] .useful-forms-folder-header.tone-brantome { --folder-accent:#6da87d; }
+html[data-theme="dark"] [data-folder="tickets"] { --row-tone:#cf8f48 !important; --contact-category-accent:#cf8f48 !important; }
+[data-theme="dark"] .useful-forms-folder-header.tone-tickets { --folder-accent:#cf8f48; }
 /* Notes du compte principal : le vert de Mika et le rose d'Agnès restent
    reconnaissables sur fond sombre. */
-html[data-theme="dark"] .upcoming-item.note-card.note-card-colored .note-author-mika { background: #29321b; }
-html[data-theme="dark"] .upcoming-item.note-card.note-card-colored .note-author-agnes { background: #3a2029; }
+[data-theme="dark"] .upcoming-item.note-card.note-card-colored .note-author-mika { background: #29321b; }
+[data-theme="dark"] .upcoming-item.note-card.note-card-colored .note-author-agnes { background: #3a2029; }
 /* La date de chaque note garde son allure de petit calendrier, en terracotta
    fondu dans le sombre ; le nom de l'auteur en vert ou en rose lisibles. */
-html[data-theme="dark"] .note-card-date { background: #443026; color: #f6dccb; }
-html[data-theme="dark"] .note-card .note-card-date small { color: #e2a383; }
-html[data-theme="dark"] .note-card .note-author-mika .note-card-open b { color: #a9cf6a; }
-html[data-theme="dark"] .note-card .note-author-agnes .note-card-open b { color: #f08fb0; }
+[data-theme="dark"] .note-card-date { background: #443026; color: #f6dccb; }
+[data-theme="dark"] .note-card .note-card-date small { color: #e2a383; }
+[data-theme="dark"] .note-card .note-author-mika .note-card-open b { color: #a9cf6a; }
+[data-theme="dark"] .note-card .note-author-agnes .note-card-open b { color: #f08fb0; }
 html[data-theme="dark"] .note-month[open] > summary { background: #2a211c; }
-html[data-theme="dark"] :is(.mecenat-regularisation, .mecenat-pending-preview, .mecenat-pending-note) { border-color: #33445a; border-left-color: #8fb0d6; background: #1c2430; color: #dde6f0; }
-html[data-theme="dark"] .mecenat-regularisation-kicker { color: #a9c3e0; }
-html[data-theme="dark"] .mecenat-rule-alert { border-color: #7a5d1c; border-left-color: #e0a63a; background: #33291a; color: #f3dca0; }
-html[data-theme="dark"] .mecenat-early-payment { border-color: #2f5a42; border-left-color: #5fb483; background: #1f2a23; color: #e8e2d8; }
-html[data-theme="dark"] .mecenat-early-payment p strong { color: #8fd1a8; }
-html[data-theme="dark"] .mecenat-early-payment li { border-color: #33443a; background: #262f29; }
-html[data-theme="dark"] .colleague-week-legend .colleague-week-cell.partial.legend-half { border-color: #8f7bbd; background: #cdb9f5; }
+[data-theme="dark"] :is(.mecenat-regularisation, .mecenat-pending-preview, .mecenat-pending-note) { border-color: #33445a; border-left-color: #8fb0d6; background: #1c2430; color: #dde6f0; }
+[data-theme="dark"] .mecenat-regularisation-kicker { color: #a9c3e0; }
+[data-theme="dark"] .mecenat-rule-alert { border-color: #7a5d1c; border-left-color: #e0a63a; background: #33291a; color: #f3dca0; }
+[data-theme="dark"] .mecenat-early-payment { border-color: #2f5a42; border-left-color: #5fb483; background: #1f2a23; color: #e8e2d8; }
+[data-theme="dark"] .mecenat-early-payment p strong { color: #8fd1a8; }
+[data-theme="dark"] .mecenat-early-payment li { border-color: #33443a; background: #262f29; }
+[data-theme="dark"] .colleague-week-legend .colleague-week-cell.partial.legend-half { border-color: #8f7bbd; background: #cdb9f5; }
 /* Ma paie : la frise reprend les couleurs du mode clair, éclaircies — net
    terracotta, cotisations roses comme les retenues, impôt vert ; les
    cotisations, brun sombre sur brun sombre, ne se voyaient plus. Chaque
    groupe garde un voile de sa couleur. */
-html[data-theme="dark"] .pay-bulletin .pay-bulletin-bar { background: #2a2420; }
-html[data-theme="dark"] .pay-bulletin .pay-bulletin-bar .net,
-html[data-theme="dark"] .pay-bulletin .pay-bulletin-legend .net::before { background: #c0623d; }
-html[data-theme="dark"] .pay-bulletin .pay-bulletin-bar .contributions,
-html[data-theme="dark"] .pay-bulletin .pay-bulletin-legend .contributions::before,
-html[data-theme="dark"] .pay-bulletin .pay-bulletin-group.withheld .pay-bulletin-group-bar i { background: #d9849a; }
-html[data-theme="dark"] .pay-bulletin .pay-bulletin-group-bar { background: #3a322c; }
-html[data-theme="dark"] .pay-bulletin .pay-bulletin-group.fixed { background: color-mix(in srgb, #6a9ec9 11%, #22201d); }
-html[data-theme="dark"] .pay-bulletin .pay-bulletin-group.variable { background: color-mix(in srgb, #5fb28e 11%, #22201d); }
-html[data-theme="dark"] .pay-bulletin .pay-bulletin-group.withheld { background: color-mix(in srgb, #e88aa0 11%, #22201d); }
-html[data-theme="dark"] .pay-bulletin .pay-bulletin-bar .meal,
-html[data-theme="dark"] .pay-bulletin .pay-bulletin-legend .meal::before { background: #d9a27e; }
+[data-theme="dark"] .pay-bulletin .pay-bulletin-bar { background: #2a2420; }
+[data-theme="dark"] .pay-bulletin .pay-bulletin-bar .net,
+[data-theme="dark"] .pay-bulletin .pay-bulletin-legend .net::before { background: #c0623d; }
+[data-theme="dark"] .pay-bulletin .pay-bulletin-bar .contributions,
+[data-theme="dark"] .pay-bulletin .pay-bulletin-legend .contributions::before,
+[data-theme="dark"] .pay-bulletin .pay-bulletin-group.withheld .pay-bulletin-group-bar i { background: #d9849a; }
+[data-theme="dark"] .pay-bulletin .pay-bulletin-group-bar { background: #3a322c; }
+[data-theme="dark"] .pay-bulletin .pay-bulletin-group.fixed { background: color-mix(in srgb, #6a9ec9 11%, #22201d); }
+[data-theme="dark"] .pay-bulletin .pay-bulletin-group.variable { background: color-mix(in srgb, #5fb28e 11%, #22201d); }
+[data-theme="dark"] .pay-bulletin .pay-bulletin-group.withheld { background: color-mix(in srgb, #e88aa0 11%, #22201d); }
+[data-theme="dark"] .pay-bulletin .pay-bulletin-bar .meal,
+[data-theme="dark"] .pay-bulletin .pay-bulletin-legend .meal::before { background: #d9a27e; }
 /* Règles des congés. Chaque encadré garde sa couleur : pastilles, éphémérides et intitulé
    teintés de son accent, au lieu du même brun sombre partout. */
-html[data-theme="dark"] .leave-info-card > summary { background: linear-gradient(135deg, #2d221b, #231e1b 75%); }
-html[data-theme="dark"] .leave-info-copy small { color: #c7b5a6; }
-html[data-theme="dark"] .leave-info-card > summary > em { border-color: rgba(236, 169, 135, 0.32); background: #2d2520; color: #f1b698; }
-html[data-theme="dark"] .leave-info-content section {
-  --info-soft: color-mix(in srgb, var(--info-accent) 34%, #1f1d1b);
-  --info-ink: color-mix(in srgb, var(--info-accent) 42%, #fff);
+[data-theme="dark"] .leave-info-card > summary { background: linear-gradient(135deg, #2d221b, #231e1b 75%); }
+[data-theme="dark"] .leave-info-copy small { color: #c7b5a6; }
+[data-theme="dark"] .leave-info-card > summary > em { border-color: rgba(236, 169, 135, 0.32); background: #2d2520; color: #f1b698; }
+[data-theme="dark"] .leave-info-content section {
+  --info-soft:color-mix(in srgb,var(--info-accent) 34%,#1f1d1b);
+  --info-ink:color-mix(in srgb,var(--info-accent) 42%,#fff);
 }
-html[data-theme="dark"] .leave-info-quick { border-color: #352e28; background: #1e1a17; }
-html[data-theme="dark"] .leave-info-content section .leave-info-date { border-color: color-mix(in srgb, var(--info-accent) 60%, #1f1d1b); background: color-mix(in srgb, var(--info-accent) 14%, #1f1d1b); }
+[data-theme="dark"] .leave-info-quick { border-color: #352e28; background: #1e1a17; }
+[data-theme="dark"] .leave-info-content section .leave-info-date { border-color: color-mix(in srgb, var(--info-accent) 60%, #1f1d1b); background: color-mix(in srgb, var(--info-accent) 14%, #1f1d1b); }
 /* Fractionnement : la conversion automatique rendait les douze mois presque
    pareils (deux fonds sombres voisins, deux textes clairs). Les mois qui
    comptent gardent un fond vert franc ; les autres s'effacent. */
-html[data-theme="dark"] .leave-info-content section .leave-info-months li { background: rgba(255, 255, 255, 0.04); color: rgba(232, 226, 216, 0.34); }
-html[data-theme="dark"] .leave-info-content section .leave-info-months li.counts { background: #2b6b52; color: #e4f6ec; }
+[data-theme="dark"] .leave-info-content section .leave-info-months li { background: rgba(255, 255, 255, 0.04); color: rgba(232, 226, 216, 0.34); }
+[data-theme="dark"] .leave-info-content section .leave-info-months li.counts { background: #2b6b52; color: #e4f6ec; }
 /* Détails des dimanches et primes du mois : payé, forfait, reporté et non
    payé finissaient dans le même brun sombre. Chaque état reprend sa couleur ;
    le forfait et les primes à zéro, neutres, s'effacent. Un dimanche à venir
    garde son seul pointillé. */
-html[data-theme="dark"] .sunday-dates-panel { --s1: #25201c; --s2: #1a1714; --s3: #231f1b; --s4: #2f2923; --s5: #26211d; --s9: #776d62; --sa: #5eb886; --sb: #c96473; }
-html[data-theme="dark"] .sunday-done-group-pay.unpaid { color: #ee9ba7; }
-html[data-theme="dark"] .sunday-day.paid:not(.upcoming),
-html[data-theme="dark"] .sunday-done-group-amount.paid,
-html[data-theme="dark"] .variable-pay-card .variable-pay-pill.positive { background: #24543c; color: #cdeedb; }
-html[data-theme="dark"] .sunday-day.flat:not(.upcoming),
-html[data-theme="dark"] .sunday-done-group-amount.flat,
-html[data-theme="dark"] .variable-pay-card .variable-pay-pill.zero { background: rgba(255, 255, 255, 0.07); color: #a99d90; }
-html[data-theme="dark"] .sunday-day.carried:not(.upcoming),
-html[data-theme="dark"] .variable-pay-card .variable-pay-pill.pending { background: #5a3324; color: #f4c6a9; }
-html[data-theme="dark"] .sunday-day.unpaid { background: rgba(240, 147, 159, 0.09); color: #f0939f; }
-html[data-theme="dark"] .sunday-done-group-amount.unpaid,
-html[data-theme="dark"] .variable-pay-card .variable-pay-pill.negative { background: #4c232b; color: #f5b0ba; }
-html[data-theme="dark"] .sunday-done-group-amount.upcoming { background: none; color: #a8dcbf; box-shadow: inset 0 0 0 1.5px #4f9c75; }
-html[data-theme="dark"] .sunday-done-legend .carried::before { background: #c7774f; }
+[data-theme="dark"] .sunday-dates-panel { --s1:#25201c; --s2:#1a1714; --s3:#231f1b; --s4:#2f2923; --s5:#26211d; --s9:#776d62; --sa:#5eb886; --sb:#c96473; }
+[data-theme="dark"] .sunday-done-group-pay.unpaid { color: #ee9ba7; }
+[data-theme="dark"] .sunday-day.paid:not(.upcoming),
+[data-theme="dark"] .sunday-done-group-amount.paid,
+[data-theme="dark"] .variable-pay-card .variable-pay-pill.positive { background: #24543c; color: #cdeedb; }
+[data-theme="dark"] .sunday-day.flat:not(.upcoming),
+[data-theme="dark"] .sunday-done-group-amount.flat,
+[data-theme="dark"] .variable-pay-card .variable-pay-pill.zero { background: rgba(255, 255, 255, 0.07); color: #a99d90; }
+[data-theme="dark"] .sunday-day.carried:not(.upcoming),
+[data-theme="dark"] .variable-pay-card .variable-pay-pill.pending { background: #5a3324; color: #f4c6a9; }
+[data-theme="dark"] .sunday-day.unpaid { background: rgba(240, 147, 159, 0.09); color: #f0939f; }
+[data-theme="dark"] .sunday-done-group-amount.unpaid,
+[data-theme="dark"] .variable-pay-card .variable-pay-pill.negative { background: #4c232b; color: #f5b0ba; }
+[data-theme="dark"] .sunday-done-group-amount.upcoming { background: none; color: #a8dcbf; box-shadow: inset 0 0 0 1.5px #4f9c75; }
+[data-theme="dark"] .sunday-done-legend .carried::before { background: #c7774f; }
 /* Contacts GP-RMN : la couleur du thème, trop sombre sur fond sombre, est
    éclaircie pour l'intitulé, le compte et le liseré des cartes ; la barre
    d'appel se teinte sur le fond sombre (la couleur en var() n'est pas
    convertie), le numéro en clair, le combiné et le SMS sur la teinte
    éclaircie, le texte sombre dessus. */
-html[data-theme="dark"] .contact-theme-head :is(h3, small) { color: color-mix(in srgb, var(--tone) 45%, #fff); }
-html[data-theme="dark"] .contact-theme-row { border-left-color: color-mix(in srgb, var(--tone) 65%, #fff); }
-html[data-theme="dark"] .contact-theme-number { background: color-mix(in srgb, var(--tone) 18%, #1f1d1b); color: #f3ede6; }
-html[data-theme="dark"] .contact-copy-btn { border-color: color-mix(in srgb, var(--tone) 45%, #1f1d1b); background: color-mix(in srgb, var(--tone) 18%, #1f1d1b); color: color-mix(in srgb, var(--tone) 55%, #fff); }
-html[data-theme="dark"] .contact-copy-btn.copied { border-color: #5fb483; background: #1f4d35; color: #d8f5e3; }
-html[data-theme="dark"] .contact-theme-number > span,
-html[data-theme="dark"] .contact-theme-sms { background: color-mix(in srgb, var(--tone) 65%, #fff); color: #1d1916; }
+[data-theme="dark"] .contact-theme-head :is(h3, small) { color: color-mix(in srgb, var(--tone) 45%, #fff); }
+[data-theme="dark"] .contact-theme-row { border-left-color: color-mix(in srgb, var(--tone) 65%, #fff); }
+[data-theme="dark"] .contact-theme-number { background: color-mix(in srgb, var(--tone) 18%, #1f1d1b); color: #f3ede6; }
+[data-theme="dark"] .contact-copy-btn { border-color: color-mix(in srgb, var(--tone) 45%, #1f1d1b); background: color-mix(in srgb, var(--tone) 18%, #1f1d1b); color: color-mix(in srgb, var(--tone) 55%, #fff); }
+[data-theme="dark"] .contact-copy-btn.copied { border-color: #5fb483; background: #1f4d35; color: #d8f5e3; }
+[data-theme="dark"] .contact-theme-number > span,
+[data-theme="dark"] .contact-theme-sms { background: color-mix(in srgb, var(--tone) 65%, #fff); color: #1d1916; }
 /* Congé posé un jour de fermeture : sa nature (CA, RTT…) reste lisible
    par-dessus le tampon CLOSED, en clair détouré de sombre, sans encadré. */
 html[data-theme="dark"] .calendar-grid .day.exceptional-closure-day > .leave-calendar-marker { color: #f3ede6; text-shadow: 0 1px 0 #1d1916, 1px 0 0 #1d1916, -1px 0 0 #1d1916, 0 -1px 0 #1d1916; }
-html[data-theme="dark"] .today-galleries { --tg-bg: #28231d; --tg-bd: #594e43; --tg-dr: #191613; --tg-ln: #2e2822; --tg-ok: #86d6b0; --tg-sh: rgba(0, 0, 0, .6); }
-html[data-theme="dark"] .cm-bg { background: rgba(224, 107, 133, .24); color: #ffc0ce; }
+[data-theme="dark"] .today-galleries { --tg-bg:#28231d; --tg-bd:#594e43; --tg-dr:#191613; --tg-ln:#2e2822; --tg-ok:#86d6b0; --tg-sh:rgba(0,0,0,.6); }
+[data-theme="dark"] .cm-bg { background: rgba(224, 107, 133, .24); color: #ffc0ce; }
 html[data-theme="dark"] .cm-ch.active i { background: #fff; }
 html[data-theme="dark"] .colleague-sharing-page :is(.colleague-day, button.cm-c).work:not(.absent, .half-morning, .half-afternoon, .half-unknown) { background: #f5f2eb; border-color: #c9bda6; color: #211c18; }
 html[data-theme="dark"] .colleague-sharing-page :is(.colleague-day, button.cm-c).off:not(.absent, .half-morning, .half-afternoon, .half-unknown) { background: #0a0807; border-color: #7c6e62; color: #e2d8ce; }
 html[data-theme="dark"] .colleague-sharing-page :is(.colleague-day, button.cm-c).training:not(.absent, .half-morning, .half-afternoon, .half-unknown) { background: #969696; border-color: #7c7c7c; color: #1a1613; }
-html[data-theme="dark"] .colleague-sharing-page button.cm-c.is-selected { border-color: #f09267; box-shadow: inset 0 0 0 1.5px #f09267; }
-html[data-theme="dark"] .colleague-day.absent { background: #4a232d; border-color: #d65b77; color: #ffd0db; box-shadow: none; }
-html[data-theme="dark"] .colleague-day.half-morning { background: linear-gradient(135deg, #6b2d3c 0 49%, #f5f2eb 51%); border-color: #d65b77; }
-html[data-theme="dark"] .colleague-day.half-afternoon { background: linear-gradient(135deg, #f5f2eb 0 49%, #6b2d3c 51%); border-color: #d65b77; }
-html[data-theme="dark"] .gp-pill { --gb: rgba(110,145,175,.22); --gf: #b9d2e6; --gd: rgba(150,185,215,.32); }
-html[data-theme="dark"] .gp-pill.tone-g34 { --gb: rgba(50,111,168,.24); --gf: #9ccbf5; --gd: rgba(110,166,219,.34); }
-html[data-theme="dark"] .gp-pill.tone-g7 { --gb: rgba(168,82,97,.24); --gf: #f3aeb9; --gd: rgba(212,131,146,.34); }
-html[data-theme="dark"] .gp-pill.tone-g8 { --gb: rgba(115,83,157,.26); --gf: #d3b8f2; --gd: rgba(173,138,214,.34); }
-html[data-theme="dark"] .gp-pill.tone-g910 { --gb: rgba(164,92,50,.24); --gf: #f0b592; --gd: rgba(214,142,102,.34); }
-html[data-theme="dark"] .gp-pill.tone-pde { --gb: rgba(143,106,27,.26); --gf: #f2d580; --gd: rgba(213,182,96,.34); }
-html[data-theme="dark"] .gp-pill.tone-nef { --gb: rgba(53,116,90,.28); --gf: #93dfb8; --gd: rgba(116,194,156,.36); }
+[data-theme="dark"] .colleague-sharing-page button.cm-c.is-selected { border-color: #f09267; box-shadow: inset 0 0 0 1.5px #f09267; }
+[data-theme="dark"] .colleague-day.absent { background: #4a232d; border-color: #d65b77; color: #ffd0db; box-shadow: none; }
+[data-theme="dark"] .colleague-day.half-morning { background: linear-gradient(135deg, #6b2d3c 0 49%, #f5f2eb 51%); border-color: #d65b77; }
+[data-theme="dark"] .colleague-day.half-afternoon { background: linear-gradient(135deg, #f5f2eb 0 49%, #6b2d3c 51%); border-color: #d65b77; }
+[data-theme="dark"] .gp-pill { --gb:rgba(110,145,175,.22); --gf:#b9d2e6; --gd:rgba(150,185,215,.32); }
+[data-theme="dark"] .gp-pill.tone-g34 { --gb:rgba(50,111,168,.24); --gf:#9ccbf5; --gd:rgba(110,166,219,.34); }
+[data-theme="dark"] .gp-pill.tone-g7 { --gb:rgba(168,82,97,.24); --gf:#f3aeb9; --gd:rgba(212,131,146,.34); }
+[data-theme="dark"] .gp-pill.tone-g8 { --gb:rgba(115,83,157,.26); --gf:#d3b8f2; --gd:rgba(173,138,214,.34); }
+[data-theme="dark"] .gp-pill.tone-g910 { --gb:rgba(164,92,50,.24); --gf:#f0b592; --gd:rgba(214,142,102,.34); }
+[data-theme="dark"] .gp-pill.tone-pde { --gb:rgba(143,106,27,.26); --gf:#f2d580; --gd:rgba(213,182,96,.34); }
+[data-theme="dark"] .gp-pill.tone-nef { --gb:rgba(53,116,90,.28); --gf:#93dfb8; --gd:rgba(116,194,156,.36); }
 /* Les encadrés des lignes de la paie : liseré clair léger. */
-html[data-theme="dark"] .pay-bulletin .pay-bulletin-group { border-color: rgba(243, 237, 230, 0.38); }
+[data-theme="dark"] .pay-bulletin .pay-bulletin-group { border-color: rgba(243, 237, 230, 0.38); }
 /* Synthèse et cascade « Du brut au net » (Prop. A) en sombre. */
-html[data-theme="dark"] .pay-split-summary { border-color: #302a24; background: #231f1b; }
-html[data-theme="dark"] .pay-split-head strong { color: #93d6b0; }
-html[data-theme="dark"] .pay-calculation-totals { --p1: rgba(255,255,255,.06); --p4: #dcf6e7; --p6: rgba(15,13,11,.55); --p8: #9be0b9; --p9: #f093a2; --pa: #f3ede6; }
-html[data-theme="dark"] .pay-total-group { --ga: #6a9ec9; --gi: #93bee2; --gs: rgba(106,158,201,.16); --gd: rgba(110,162,206,.24); --gb: linear-gradient(180deg,rgba(106,158,201,.1),rgba(34,31,28,.85)); }
-html[data-theme="dark"] .pay-total-group.take { --ga: #e88aa0; --gi: #eba0b2; --gs: rgba(232,138,160,.16); --gd: rgba(232,138,160,.24); --gb: linear-gradient(180deg,rgba(232,138,160,.1),rgba(34,31,28,.85)); }
-html[data-theme="dark"] .pay-total-group.keep { --ga: #47a373; --gi: #8bd1ab; --gs: rgba(59,147,101,.18); --gd: rgba(88,179,130,.26); --gb: linear-gradient(180deg,rgba(71,163,115,.1),rgba(34,31,28,.85)); }
+[data-theme="dark"] .pay-split-summary { border-color: #302a24; background: #231f1b; }
+[data-theme="dark"] .pay-split-head strong { color: #93d6b0; }
+[data-theme="dark"] .pay-calculation-totals { --p1:rgba(255,255,255,.06); --p4:#dcf6e7; --p6:rgba(15,13,11,.55); --p8:#9be0b9; --p9:#f093a2; --pa:#f3ede6; }
+[data-theme="dark"] .pay-total-group { --ga:#6a9ec9; --gi:#93bee2; --gs:rgba(106,158,201,.16); --gd:rgba(110,162,206,.24); --gb:linear-gradient(180deg,rgba(106,158,201,.1),rgba(34,31,28,.85)); }
+[data-theme="dark"] .pay-total-group.take { --ga:#e88aa0; --gi:#eba0b2; --gs:rgba(232,138,160,.16); --gd:rgba(232,138,160,.24); --gb:linear-gradient(180deg,rgba(232,138,160,.1),rgba(34,31,28,.85)); }
+[data-theme="dark"] .pay-total-group.keep { --ga:#47a373; --gi:#8bd1ab; --gs:rgba(59,147,101,.18); --gd:rgba(88,179,130,.26); --gb:linear-gradient(180deg,rgba(71,163,115,.1),rgba(34,31,28,.85)); }
 /* « Pour aller plus loin » : la liste réunie, son liseré et ses filets. */
-html[data-theme="dark"] .pay-bulletin .pay-bulletin-links { border-color: rgba(243, 237, 230, 0.38); background: #221d1a; }
+[data-theme="dark"] .pay-bulletin .pay-bulletin-links { border-color: rgba(243, 237, 230, 0.38); background: #221d1a; }
 html[data-theme="dark"] .app-shell .pay-bulletin .pay-bulletin-shortcut + .pay-bulletin-shortcut { border-top-color: #3a322c; }
-html[data-theme="dark"] .pay-bulletin .pay-bulletin-shortcut em { background: #3d2a22; color: #f0c3ad; }
+[data-theme="dark"] .pay-bulletin .pay-bulletin-shortcut em { background: #3d2a22; color: #f0c3ad; }
 
 /* « Liste des raccourcis » : texte clair sur la surface sombre des commandes. */
 html[data-theme="dark"] .app-shell .top-header > .header-help-button { color: #f3eee8; }
-html[data-theme="dark"] .header-help-mark { background: #f3eee8; color: var(--header-a); }
+[data-theme="dark"] .header-help-mark { background: #f3eee8; color: var(--header-a); }
 /* Les bandeaux : le pan clair, à droite de la diagonale, perd de sa lumière
    sur la page sombre ; le filet entre les deux pans s'assombrit avec lui. */
 html[data-theme="dark"] .app-shell .top-header { background: linear-gradient(112deg, var(--header-a) 0 57%, color-mix(in srgb, var(--header-b) 72%, #fff) 57% 61%, color-mix(in srgb, var(--header-c) 52%, #16120f) 61% 100%) !important; }
 /* La fenêtre d'aide : chaque thème garde sa couleur, éclaircie, sur un fond
    à peine teinté. */
-html[data-theme="dark"] .group-docs { --g: #8fbce0; --g-line: rgba(143, 188, 224, 0.35); --g-bg: rgba(110, 160, 210, 0.08); --g-icon: rgba(110, 160, 210, 0.18); }
-html[data-theme="dark"] .group-expo { --g: #dcc07a; --g-line: rgba(220, 192, 122, 0.35); --g-bg: rgba(200, 165, 80, 0.08); --g-icon: rgba(200, 165, 80, 0.18); }
-html[data-theme="dark"] .group-planning { --g: #d6a3cf; --g-line: rgba(214, 163, 207, 0.35); --g-bg: rgba(180, 120, 170, 0.08); --g-icon: rgba(180, 120, 170, 0.18); }
-html[data-theme="dark"] .group-pay { --g: #93d0a8; --g-line: rgba(147, 208, 168, 0.35); --g-bg: rgba(90, 170, 120, 0.08); --g-icon: rgba(90, 170, 120, 0.18); }
-html[data-theme="dark"] .group-declare { --g: #e3a487; --g-line: rgba(227, 164, 135, 0.35); --g-bg: rgba(200, 120, 90, 0.08); --g-icon: rgba(200, 120, 90, 0.2); }
+[data-theme="dark"] .group-docs { --g:#8fbce0; --g-line:rgba(143,188,224,.35); --g-bg:rgba(110,160,210,.08); --g-icon:rgba(110,160,210,.18); }
+[data-theme="dark"] .group-expo { --g:#dcc07a; --g-line:rgba(220,192,122,.35); --g-bg:rgba(200,165,80,.08); --g-icon:rgba(200,165,80,.18); }
+[data-theme="dark"] .group-planning { --g:#d6a3cf; --g-line:rgba(214,163,207,.35); --g-bg:rgba(180,120,170,.08); --g-icon:rgba(180,120,170,.18); }
+[data-theme="dark"] .group-pay { --g:#93d0a8; --g-line:rgba(147,208,168,.35); --g-bg:rgba(90,170,120,.08); --g-icon:rgba(90,170,120,.18); }
+[data-theme="dark"] .group-declare { --g:#e3a487; --g-line:rgba(227,164,135,.35); --g-bg:rgba(200,120,90,.08); --g-icon:rgba(200,120,90,.2); }
 /* Le QR code reste noir sur blanc pour être scanné ; le code s'éclaircit. */
-html[data-theme="dark"] .help-sheet-qr img { border-color: #3a322c; background: #fff; }
+[data-theme="dark"] .help-sheet-qr img { border-color: #3a322c; background: #fff; }
 
 /* Contractuel / Fonctionnaire en sombre : le statut choisi ressort en clair. */
-html[data-theme="dark"] .work-accident-status { border-color: rgba(243, 238, 232, 0.2); background: rgba(255, 255, 255, 0.05); }
+[data-theme="dark"] .work-accident-status { border-color: rgba(243, 238, 232, 0.2); background: rgba(255, 255, 255, 0.05); }
 html[data-theme="dark"] .work-accident-status button.active { color: #f3eee8; background: #3a322c; box-shadow: 0 0 0 1.5px rgba(243, 238, 232, 0.55), 0 6px 14px -8px rgba(0, 0, 0, 0.7); }
 
 /* Titres repas en sombre : le modèle choisi garde une teinte terracotta et
    sa coche blanche, que la conversion automatique éteignait. */
 html[data-theme="dark"] .app-shell :is(.meal-vouchers-model, .meal-vouchers-custom)[aria-checked="true"] { background: color-mix(in srgb, #8a3d22 18%, #1f1a17); }
-html[data-theme="dark"] :is(.meal-vouchers-model, .meal-vouchers-custom)[aria-checked="true"] .meal-vouchers-check { border-color: #b8694b; background: #b8694b; }
-html[data-theme="dark"] :is(.meal-vouchers-model, .meal-vouchers-custom)[aria-checked="true"] .meal-vouchers-check::after { border-color: #fff; }
+[data-theme="dark"] :is(.meal-vouchers-model, .meal-vouchers-custom)[aria-checked="true"] .meal-vouchers-check { border-color: #b8694b; background: #b8694b; }
+[data-theme="dark"] :is(.meal-vouchers-model, .meal-vouchers-custom)[aria-checked="true"] .meal-vouchers-check::after { border-color: #fff; }
 /* La courbe « à remplir » de Sur mesure : des pointillés lisibles sur le fond sombre. */
-html[data-theme="dark"] .meal-vouchers-custom-curve i { border-color: #b8925a; }
+[data-theme="dark"] .meal-vouchers-custom-curve i { border-color: #b8925a; }
 
 /* Annulation partielle de congés et mini-calendrier des inscriptions mécénat. */
 html[data-theme="dark"] .delete-period-presets button.active { border-color: rgba(235, 114, 122, 0.58); background: rgba(224, 92, 102, 0.2); color: #ffb3b8; }
-html[data-theme="dark"] .delete-period-day.selected { border-color: rgba(235, 114, 122, 0.6); background: rgba(224, 92, 102, 0.22); color: #ffc2c6; }
-html[data-theme="dark"] .delete-period-day.selected i { color: #ff8e96; }
+[data-theme="dark"] .delete-period-day.selected { border-color: rgba(235, 114, 122, 0.6); background: rgba(224, 92, 102, 0.22); color: #ffc2c6; }
+[data-theme="dark"] .delete-period-day.selected i { color: #ff8e96; }
 html[data-theme="dark"] .mecenat-mini-cal-day.work:not(.sel) { border-color: transparent; background: #eae2d5; color: #1c1916; }
 html[data-theme="dark"] .mecenat-mini-cal-day.off:not(.sel) { border-color: rgba(255, 245, 235, 0.1); background: #0c0a08; color: #7c7268; }
 html[data-theme="dark"] .mecenat-mini-cal-day.training:not(.sel) { border-color: rgba(255, 245, 235, 0.12); background: #5b5650; color: #f3eee8; }
@@ -371,91 +371,91 @@ html[data-theme="dark"] .mecenat-mini-cal-day.holiday:not(.sel) { border-color: 
 html[data-theme="dark"] .mecenat-mini-cal-day.sel { background: #5574bd; }
 
 /* Congés souhaités : carte de décision et fenêtre de transformation. */
-html[data-theme="dark"] .wish-decision { border-color: rgba(98, 204, 145, 0.34); background: rgba(59, 141, 97, 0.12); }
-html[data-theme="dark"] .wish-decision-badge { color: #9be8bd; }
-html[data-theme="dark"] .wish-decision-badge i { background: #59c487; }
-html[data-theme="dark"] .wish-decision .wish-convert-one { background: #2f8a57; color: #fff; }
-html[data-theme="dark"] .wish-decision .wish-convert-all { border-color: rgba(126, 162, 245, 0.44); background: rgba(96, 134, 224, 0.16); color: #b9d0ff; }
-html[data-theme="dark"] .wish-decision .wish-cancel-link { border-color: rgba(235, 114, 122, 0.38); background: rgba(224, 92, 102, 0.14); color: #ffb3b8; }
-html[data-theme="dark"] .wish-balance-tile { border-color: color-mix(in srgb, var(--type-color) 32%, rgba(255, 244, 232, 0.1)); background: color-mix(in srgb, var(--type-color) 11%, #231f1b); color: #f4eee6; }
+[data-theme="dark"] .wish-decision { border-color: rgba(98, 204, 145, 0.34); background: rgba(59, 141, 97, 0.12); }
+[data-theme="dark"] .wish-decision-badge { color: #9be8bd; }
+[data-theme="dark"] .wish-decision-badge i { background: #59c487; }
+[data-theme="dark"] .wish-decision .wish-convert-one { background: #2f8a57; color: #fff; }
+[data-theme="dark"] .wish-decision .wish-convert-all { border-color: rgba(126, 162, 245, 0.44); background: rgba(96, 134, 224, 0.16); color: #b9d0ff; }
+[data-theme="dark"] .wish-decision .wish-cancel-link { border-color: rgba(235, 114, 122, 0.38); background: rgba(224, 92, 102, 0.14); color: #ffb3b8; }
+[data-theme="dark"] .wish-balance-tile { border-color: color-mix(in srgb, var(--type-color) 32%, rgba(255, 244, 232, 0.1)); background: color-mix(in srgb, var(--type-color) 11%, #231f1b); color: #f4eee6; }
 html[data-theme="dark"] :is(.wish-balance-tile, .wish-conversion-segment > button).active { border-color: transparent; background: color-mix(in srgb, var(--type-color) 72%, #0d0b0a); color: #fff; }
 html[data-theme="dark"] :is(.wish-balance-tile, .wish-conversion-segment > button).active i { background: #fff; }
 html[data-theme="dark"] .wish-balance-tile.is-over:not(.active) { border-color: rgba(235, 114, 122, 0.55); background: rgba(224, 92, 102, 0.14); }
 html[data-theme="dark"] .wish-balance-tile.is-over:not(.active) .wish-balance-value { color: #ff99a4; }
-html[data-theme="dark"] :is(.wish-balance-delta, .wish-row-status) { background: color-mix(in srgb, var(--type-color, var(--row-tone)) 22%, #1a1714); color: color-mix(in srgb, var(--type-color, var(--row-tone)) 65%, #fff); }
-html[data-theme="dark"] .wish-conversion-list li { border-color: rgba(255, 244, 232, 0.09); border-left-color: transparent; background: #24201c; }
-html[data-theme="dark"] .wish-conversion-list li.picked { border-color: color-mix(in srgb, var(--row-tone) 34%, rgba(255, 244, 232, 0.1)); border-left-color: var(--row-tone); background: color-mix(in srgb, var(--row-tone) 10%, #24201c); }
-html[data-theme="dark"] .wish-conversion-list li.cancelled { border-color: rgba(235, 114, 122, 0.34); border-left-color: #e27885; background: rgba(224, 92, 102, 0.09); }
-html[data-theme="dark"] .wish-row-status.is-cancel { background: rgba(224, 92, 102, 0.2); color: #ffb3bc; }
-html[data-theme="dark"] :is(.wish-conversion-segment, .wish-conversion-other) { border-color: rgba(255, 244, 232, 0.1); background: #191614; }
-html[data-theme="dark"] .wish-conversion-segment > button { color: #d9cfc4; }
-html[data-theme="dark"] .wish-conversion-other { color: #b5aaa0; }
+[data-theme="dark"] :is(.wish-balance-delta, .wish-row-status) { background: color-mix(in srgb, var(--type-color, var(--row-tone)) 22%, #1a1714); color: color-mix(in srgb, var(--type-color, var(--row-tone)) 65%, #fff); }
+[data-theme="dark"] .wish-conversion-list li { border-color: rgba(255, 244, 232, 0.09); border-left-color: transparent; background: #24201c; }
+[data-theme="dark"] .wish-conversion-list li.picked { border-color: color-mix(in srgb, var(--row-tone) 34%, rgba(255, 244, 232, 0.1)); border-left-color: var(--row-tone); background: color-mix(in srgb, var(--row-tone) 10%, #24201c); }
+[data-theme="dark"] .wish-conversion-list li.cancelled { border-color: rgba(235, 114, 122, 0.34); border-left-color: #e27885; background: rgba(224, 92, 102, 0.09); }
+[data-theme="dark"] .wish-row-status.is-cancel { background: rgba(224, 92, 102, 0.2); color: #ffb3bc; }
+[data-theme="dark"] :is(.wish-conversion-segment, .wish-conversion-other) { border-color: rgba(255, 244, 232, 0.1); background: #191614; }
+[data-theme="dark"] .wish-conversion-segment > button { color: #d9cfc4; }
+[data-theme="dark"] .wish-conversion-other { color: #b5aaa0; }
 html[data-theme="dark"] .wish-conversion-other.active.cancel { border-color: #e27885; background: rgba(217, 93, 108, 0.2); color: #ffb3bc; }
-html[data-theme="dark"] .wish-conversion-foot { border-top-color: rgba(255, 244, 232, 0.11); background: #1c1916; }
-html[data-theme="dark"] .wish-conversion .wish-conversion-continue { background: #5574bd; color: #fff; }
-html[data-theme="dark"] .wish-conversion .wish-conversion-continue.is-cancel { background: #c9475b; color: #fff; }
-html[data-theme="dark"] .wish-conversion .wish-conversion-continue:disabled { border-color: rgba(255, 244, 232, 0.11); background: #25211d; color: #a69b8e; }
+[data-theme="dark"] .wish-conversion-foot { border-top-color: rgba(255, 244, 232, 0.11); background: #1c1916; }
+[data-theme="dark"] .wish-conversion .wish-conversion-continue { background: #5574bd; color: #fff; }
+[data-theme="dark"] .wish-conversion .wish-conversion-continue.is-cancel { background: #c9475b; color: #fff; }
+[data-theme="dark"] .wish-conversion .wish-conversion-continue:disabled { border-color: rgba(255, 244, 232, 0.11); background: #25211d; color: #a69b8e; }
 
 /* Repères du mois dans Mon planning (3 mini-cartes centrées). */
-html[data-theme="dark"] .worked-days li { border-color: rgba(255, 244, 232, 0.12); background: #26221e; }
-html[data-theme="dark"] .worked-days li.worked-days-month b { color: #e8a787; }
-html[data-theme="dark"] .worked-days li.worked-days-leave b { color: #8fd6ae; }
-html[data-theme="dark"] .worked-days li.worked-days-year b { color: #95c5f7; }
+[data-theme="dark"] .worked-days li { border-color: rgba(255, 244, 232, 0.12); background: #26221e; }
+[data-theme="dark"] .worked-days li.worked-days-month b { color: #e8a787; }
+[data-theme="dark"] .worked-days li.worked-days-leave b { color: #8fd6ae; }
+[data-theme="dark"] .worked-days li.worked-days-year b { color: #95c5f7; }
 
 /* Plannings PDF en sombre : réglages sobres, groupes éclaircis et cartes lisibles. */
-html[data-theme="dark"] .pdf-quick-settings { border-color: rgba(255, 244, 232, 0.12); background: #24201d; }
-html[data-theme="dark"] :is(.pdf-quick-row, .pdf-quick-group, .pdf-quick-vacation) { border-color: rgba(255, 244, 232, .12); }
-html[data-theme="dark"] .pdf-year-pills button { border-color: rgba(255, 244, 232, 0.14); background: transparent; color: #f4eee6; }
+[data-theme="dark"] .pdf-quick-settings { border-color: rgba(255, 244, 232, 0.12); background: #24201d; }
+[data-theme="dark"] :is(.pdf-quick-row, .pdf-quick-group, .pdf-quick-vacation) { border-color: rgba(255, 244, 232, .12); }
+[data-theme="dark"] .pdf-year-pills button { border-color: rgba(255, 244, 232, 0.14); background: transparent; color: #f4eee6; }
 html[data-theme="dark"] .pdf-year-pills button.active,
 html[data-theme="dark"] .pdf-year-more.active .choice-picker-trigger { border-color: #f4eee6; background: #f4eee6; color: #1c1917; }
-html[data-theme="dark"] .pdf-year-more .choice-picker-trigger { border-color: rgba(255, 244, 232, 0.24); background: transparent; color: #b6aa9d; }
-html[data-theme="dark"] .pdf-group-pills button { border-color: rgba(255, 244, 232, 0.15); background: transparent; color: color-mix(in srgb, var(--pill-tone) 76%, #fff); }
+[data-theme="dark"] .pdf-year-more .choice-picker-trigger { border-color: rgba(255, 244, 232, 0.24); background: transparent; color: #b6aa9d; }
+[data-theme="dark"] .pdf-group-pills button { border-color: rgba(255, 244, 232, 0.15); background: transparent; color: color-mix(in srgb, var(--pill-tone) 76%, #fff); }
 html[data-theme="dark"] .pdf-group-pills button.active { border-color: var(--pill-tone); background: var(--pill-tone); color: #fff; }
-html[data-theme="dark"] .pdf-vac-track { background: rgba(255, 244, 232, 0.22); }
-html[data-theme="dark"] .pdf-vac-track i { background: #f4eee6; }
+[data-theme="dark"] .pdf-vac-track { background: rgba(255, 244, 232, 0.22); }
+[data-theme="dark"] .pdf-vac-track i { background: #f4eee6; }
 html[data-theme="dark"] .pdf-vac-switch.active .pdf-vac-track { background: #b6643f; }
-html[data-theme="dark"] .pdf-doc-group-meta-accent { color: #e29671; }
-html[data-theme="dark"] .pdf-doc { border-color: rgba(255, 244, 232, 0.11); background: #24201d; color: #f4eee6; }
-html[data-theme="dark"] .pdf-doc:hover:not(:disabled) { border-color: color-mix(in srgb, var(--doc-tone) 55%, rgba(255, 244, 232, 0.2)); background: #2b2622; }
-html[data-theme="dark"] .pdf-doc-icon,
-html[data-theme="dark"] .pdf-doc-download { background: color-mix(in srgb, var(--doc-tone) 22%, #1c1917); color: color-mix(in srgb, var(--doc-tone) 68%, #fff); }
-html[data-theme="dark"] .pdf-doc:hover:not(:disabled) .pdf-doc-download { background: color-mix(in srgb, var(--doc-tone) 32%, #1c1917); }
+[data-theme="dark"] .pdf-doc-group-meta-accent { color: #e29671; }
+[data-theme="dark"] .pdf-doc { border-color: rgba(255, 244, 232, 0.11); background: #24201d; color: #f4eee6; }
+[data-theme="dark"] .pdf-doc:hover:not(:disabled) { border-color: color-mix(in srgb, var(--doc-tone) 55%, rgba(255, 244, 232, 0.2)); background: #2b2622; }
+[data-theme="dark"] .pdf-doc-icon,
+[data-theme="dark"] .pdf-doc-download { background: color-mix(in srgb, var(--doc-tone) 22%, #1c1917); color: color-mix(in srgb, var(--doc-tone) 68%, #fff); }
+[data-theme="dark"] .pdf-doc:hover:not(:disabled) .pdf-doc-download { background: color-mix(in srgb, var(--doc-tone) 32%, #1c1917); }
 
 /* Accueil & pose de congé en sombre : groupe en pilule sobre, pastille note et CET/Jour exceptionnel éclaircis. */
 /* En un coup d'œil (Panneau scindé) en mode sombre : colonne gauche teintée
    feutrée et colonne droite sombre séparée par de fins filets. */
-html[data-theme="dark"] body .app-shell.app-shell .today-overview.today-overview > .today-overview-heading.today-status { border-right: 1px solid rgba(255, 244, 232, 0.12); background: var(--split-bg); }
-html[data-theme="dark"] .today-status { --split-bg: linear-gradient(160deg,#1d5340,#153c2f); --split-fg: #f3fbf7; }
-html[data-theme="dark"] .today-status.tone-off { --split-bg: linear-gradient(160deg,#35414e,#27313b); --split-fg: #f0f5fa; }
-html[data-theme="dark"] .today-status.tone-training { --split-bg: linear-gradient(160deg,#624b15,#48360e); --split-fg: #fdf9ee; }
-html[data-theme="dark"] .today-status.tone-exchange { --split-bg: linear-gradient(160deg,#1a525c,#133c44); --split-fg: #eefafc; }
-html[data-theme="dark"] .today-status.tone-leave-annual { --split-bg: linear-gradient(160deg,#1e5078,#153a58); --split-fg: #eef6fd; }
-html[data-theme="dark"] .today-status.tone-leave-rtt { --split-bg: linear-gradient(160deg,#245c55,#19433e); --split-fg: #eef9f7; }
-html[data-theme="dark"] .today-status.tone-leave-fraction { --split-bg: linear-gradient(160deg,#593a7d,#422a5e); --split-fg: #f6f0fc; }
-html[data-theme="dark"] .today-status.tone-recovery { --split-bg: linear-gradient(160deg,#853d2f,#662d22); --split-fg: #fff4f2; }
-html[data-theme="dark"] .today-status:is(.tone-leave, .tone-leave-sick) { --split-bg: linear-gradient(160deg,#722738,#541c29); --split-fg: #fff4f6; }
-html[data-theme="dark"] .today-status.tone-leave-childcare { --split-bg: linear-gradient(160deg,#324a75,#233657); --split-fg: #f0f5fc; }
-html[data-theme="dark"] .today-status.tone-leave-exceptional { --split-bg: linear-gradient(160deg,#3e456e,#2d3354); --split-fg: #f2f3fb; }
-html[data-theme="dark"] .today-status.tone-leave-strike { --split-bg: linear-gradient(160deg,#872323,#661919); --split-fg: #fff2f2; }
-html[data-theme="dark"] .today-status.tone-leave-other { --split-bg: linear-gradient(160deg,#6e5413,#523e0d); --split-fg: #fdf9ee; }
+html[data-theme="dark"] body .app-shell .today-overview > .today-overview-heading.today-status { border-color: rgba(255, 244, 232, .12); }
+html[data-theme="dark"] .today-status { --split-bd:1px solid rgba(255,244,232,.12); --split-bg:linear-gradient(160deg,#1d5340,#153c2f); --split-fg:#f3fbf7; }
+html[data-theme="dark"] .today-status.tone-off { --split-bg:linear-gradient(160deg,#35414e,#27313b); --split-fg:#f0f5fa; }
+html[data-theme="dark"] .today-status.tone-training { --split-bg:linear-gradient(160deg,#624b15,#48360e); --split-fg:#fdf9ee; }
+html[data-theme="dark"] .today-status.tone-exchange { --split-bg:linear-gradient(160deg,#1a525c,#133c44); --split-fg:#eefafc; }
+html[data-theme="dark"] .today-status.tone-leave-annual { --split-bg:linear-gradient(160deg,#1e5078,#153a58); --split-fg:#eef6fd; }
+html[data-theme="dark"] .today-status.tone-leave-rtt { --split-bg:linear-gradient(160deg,#245c55,#19433e); --split-fg:#eef9f7; }
+html[data-theme="dark"] .today-status.tone-leave-fraction { --split-bg:linear-gradient(160deg,#593a7d,#422a5e); --split-fg:#f6f0fc; }
+html[data-theme="dark"] .today-status.tone-recovery { --split-bg:linear-gradient(160deg,#853d2f,#662d22); --split-fg:#fff4f2; }
+html[data-theme="dark"] .today-status:is(.tone-leave, .tone-leave-sick) { --split-bg:linear-gradient(160deg,#722738,#541c29); --split-fg:#fff4f6; }
+html[data-theme="dark"] .today-status.tone-leave-childcare { --split-bg:linear-gradient(160deg,#324a75,#233657); --split-fg:#f0f5fc; }
+html[data-theme="dark"] .today-status.tone-leave-exceptional { --split-bg:linear-gradient(160deg,#3e456e,#2d3354); --split-fg:#f2f3fb; }
+html[data-theme="dark"] .today-status.tone-leave-strike { --split-bg:linear-gradient(160deg,#872323,#661919); --split-fg:#fff2f2; }
+html[data-theme="dark"] .today-status.tone-leave-other { --split-bg:linear-gradient(160deg,#6e5413,#523e0d); --split-fg:#fdf9ee; }
 html[data-theme="dark"] .app-shell .today-overview-heading h2.today-heading-date { color: color-mix(in srgb, var(--split-fg) 74%, transparent); }
-html[data-theme="dark"] .today-next-work { --block-ink: #95c5f7; }
-html[data-theme="dark"] .today-leave-balance { --block-ink: #eca987; }
-html[data-theme="dark"] .today-next-holiday { --block-ink: #d7a8e8; }
-html[data-theme="dark"] .today-next-extra { --block-ink: #8cd4c3; }
-html[data-theme="dark"] .today-next-note { --block-ink: #f29eb2; }
-html[data-theme="dark"] .today-block + .today-block { border-top-color: rgba(255, 244, 232, 0.1); }
-html[data-theme="dark"] .today-block:hover:not(:disabled) { background: rgba(255, 244, 232, 0.04); }
+[data-theme="dark"] .today-next-work { --block-ink:#95c5f7; }
+[data-theme="dark"] .today-leave-balance { --block-ink:#eca987; }
+[data-theme="dark"] .today-next-holiday { --block-ink:#d7a8e8; }
+[data-theme="dark"] .today-next-extra { --block-ink:#8cd4c3; }
+[data-theme="dark"] .today-next-note { --block-ink:#f29eb2; }
+[data-theme="dark"] .today-blocks { --today-line:rgba(255,244,232,.1); }
+[data-theme="dark"] .today-block:hover:not(:disabled) { background: rgba(255, 244, 232, 0.04); }
 html[data-theme="dark"] .today-overview-heading .soft-detail-button.group-heading-action { border-color: rgba(255, 244, 232, 0.24); background: rgba(255, 255, 255, 0.1); color: #f4eee6; }
-html[data-theme="dark"] .today-next-note .today-note-more { background: #322b25; color: #c9bdb0; }
-html[data-theme="dark"] .today-block-note.today-carry-hint { color: #e5a35d; }
-html[data-theme="dark"] .today-block-note.today-carry-hint.is-urgent { color: #ee93a0; }
-html[data-theme="dark"] .request-choice .request-choice-row.leave-choice-cet { --leave-choice-accent: #6c9cf0; }
-html[data-theme="dark"] .request-choice .request-choice-row.leave-choice-exceptional { --leave-choice-accent: #d89b4a; }
-html[data-theme="dark"] #request-panel .lrw-cal .month-card-picker .choice-picker-trigger { border-color: rgba(255, 244, 232, 0.22); background: #2d2722; color: #f8f3ec; }
-html[data-theme="dark"] .leave-reminder { --rem-accent: #e5a35d; border-color: color-mix(in srgb, var(--rem-accent) 28%, #332c26); background: linear-gradient(135deg, color-mix(in srgb, var(--rem-accent) 13%, #231e1b), #231e1b 72%); }
-html[data-theme="dark"] .leave-reminder.tone-urgent { --rem-accent: #ee93a0; }
-html[data-theme="dark"] .leave-reminder-badge { background: color-mix(in srgb, var(--rem-accent) 18%, #1d1916); }
+[data-theme="dark"] .today-next-note .today-note-more { background: #322b25; color: #c9bdb0; }
+[data-theme="dark"] .today-block-note.today-carry-hint { color: #e5a35d; }
+[data-theme="dark"] .today-block-note.today-carry-hint.is-urgent { color: #ee93a0; }
+[data-theme="dark"] .request-choice .request-choice-row.leave-choice-cet { --leave-choice-accent:#6c9cf0; }
+[data-theme="dark"] .request-choice .request-choice-row.leave-choice-exceptional { --leave-choice-accent:#d89b4a; }
+[data-theme="dark"] #request-panel .lrw-cal .month-card-picker .choice-picker-trigger { border-color: rgba(255, 244, 232, 0.22); background: #2d2722; color: #f8f3ec; }
+[data-theme="dark"] .leave-reminder { --rem-accent:#e5a35d; border-color: color-mix(in srgb, var(--rem-accent) 28%, #332c26); background: linear-gradient(135deg, color-mix(in srgb, var(--rem-accent) 13%, #231e1b), #231e1b 72%); }
+[data-theme="dark"] .leave-reminder.tone-urgent { --rem-accent:#ee93a0; }
+[data-theme="dark"] .leave-reminder-badge { background: color-mix(in srgb, var(--rem-accent) 18%, #1d1916); }
 html[data-theme="dark"] .app-shell .leave-reminder-action { border-color: color-mix(in srgb, var(--rem-accent) 34%, #332c26); background: color-mix(in srgb, var(--rem-accent) 14%, #1d1916); color: var(--rem-accent); }
-html[data-theme="dark"] .modal-card.manual-adjustments-modal { --ma-head: #26201b; --ma-head-bd: #362e27; --ma-sec: #221d19; --ma-sec-bd: #352e28; --ma-sun: #262018; --ma-sun-bd: #4a3a22; --ma-row: #1c1815; --ma-sun-tx: #e5b77a; --ma-help: #e5b77a; }
-html[data-theme="dark"] .manual-sunday-row { --row-accent: #e5a35d; }
+[data-theme="dark"] .modal-card.manual-adjustments-modal { --ma-head:#26201b; --ma-head-bd:#362e27; --ma-sec:#221d19; --ma-sec-bd:#352e28; --ma-sun:#262018; --ma-sun-bd:#4a3a22; --ma-row:#1c1815; --ma-sun-tx:#e5b77a; --ma-help:#e5b77a; }
+[data-theme="dark"] .manual-sunday-row { --row-accent:#e5a35d; }

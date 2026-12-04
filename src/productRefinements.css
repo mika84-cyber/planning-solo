@@ -144,7 +144,6 @@ html { scroll-padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
 }
 /* Les chapitres qui ont un en-tête prennent la marge commune. */
 .app-shell.app-shell :is(
-  .today-overview,
   .home-setup-alert,
   .planning-command-section,
   .leave-balances-direct,
@@ -157,7 +156,6 @@ html { scroll-padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
   .colleague-sharing-page .colleague-card:is(.colleague-day-board, .colleague-how-it-works, .colleague-profile-card, .colleague-received-card)
 ) { padding: var(--chapter-pad); }
 .app-shell.app-shell :is(
-  .today-overview > .today-overview-heading,
   .home-setup-alert > header,
   .leave-balances-direct > .leave-balances-heading,
   .pay-missing-guidance > .pay-import-heading,

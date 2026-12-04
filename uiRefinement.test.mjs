@@ -215,8 +215,8 @@ describe("finitions d’interface", () => {
     // Panneau scindé gauche / droite : colonne gauche teintée à la couleur du
     // jour, colonne droite empilant les repères séparés par de fins filets.
     expect(overview.declares("grid-template-areas", '"label label go" "note value go"')).toBe(true);
-    expect(overview.anyRuleDeclares(".today-blocks", { display: "flex", "flex-direction": "column" })).toBe(true);
-    expect(overview.anyRuleDeclares(".today-block + .today-block", { "border-top": "1px solid #ede5db" })).toBe(true);
+    expect(overview.anyRuleDeclares(".today-blocks", { display: "flex", "flex-direction": "column", "--today-line": "#ede5db" })).toBe(true);
+    expect(overview.anyRuleDeclares(".today-block + .today-block", { "border-top": "1px solid var(--today-line)" })).toBe(true);
     expect(overview.anyRuleDeclares(".today-status:is(.tone-leave, .tone-leave-sick)", { "--block-ink": "#9a2c40" })).toBe(true);
     expect(overview.anyRuleDeclares(".today-status.tone-leave-annual", { "--block-ink": "#215f8f" })).toBe(true);
     expect(overview.anyRuleDeclares(".today-status.tone-leave-rtt", { "--block-ink": "#2a6e65" })).toBe(true);

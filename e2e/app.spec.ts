@@ -446,10 +446,18 @@ test("les cartes intérieures restent légères avec des bordures visibles et un
     page.locator(".today-leave-balance").boundingBox(),
   ]);
   expect(statusBox && nextWorkBox && leaveBox).toBeTruthy();
-  expect(nextWorkBox!.x).toBeGreaterThanOrEqual(statusBox!.x + statusBox!.width - 1);
-  expect(leaveBox!.y).toBeGreaterThanOrEqual(nextWorkBox!.y + nextWorkBox!.height - 1);
-  expect(Math.abs(nextWorkBox!.width - leaveBox!.width)).toBeLessThanOrEqual(2);
-  await expect(page.locator(".today-leave-balance")).toHaveCSS("border-top-width", "1px");
+  if ((page.viewportSize()?.width || 0) > 720) {
+    expect(nextWorkBox!.x).toBeGreaterThanOrEqual(statusBox!.x + statusBox!.width - 1);
+    expect(leaveBox!.y).toBeGreaterThanOrEqual(nextWorkBox!.y + nextWorkBox!.height - 1);
+    expect(Math.abs(nextWorkBox!.width - leaveBox!.width)).toBeLessThanOrEqual(2);
+    await expect(page.locator(".today-leave-balance")).toHaveCSS("border-top-width", "1px");
+  } else {
+    expect(nextWorkBox!.y).toBeGreaterThanOrEqual(statusBox!.y + statusBox!.height - 1);
+    expect(Math.abs(nextWorkBox!.y - leaveBox!.y)).toBeLessThanOrEqual(2);
+    expect(leaveBox!.x).toBeGreaterThanOrEqual(nextWorkBox!.x + nextWorkBox!.width - 1);
+    expect(Math.abs(nextWorkBox!.width - leaveBox!.width)).toBeLessThanOrEqual(2);
+    await expect(page.locator(".today-leave-balance")).toHaveCSS("border-left-width", "1px");
+  }
   await card.scrollIntoViewIfNeeded();
   await page.screenshot({ path: `previews/light-cards-${testInfo.project.name}.png` });
   await goToSection(page, "pay");
@@ -5159,11 +5167,23 @@ test("l’en-tête et les années sont confortables", async ({ page }, testInfo)
   expect(statusBox).not.toBeNull();
   expect(nextWorkBox).not.toBeNull();
   expect(leaveBox).not.toBeNull();
-  // Panneau scindé : colonne gauche pour le statut du jour, colonne droite empilant
-  // Prochain travail, Congés restants, mécénat/heures sup, férié travaillé et note.
-  expect(nextWorkBox!.x).toBeGreaterThanOrEqual(statusBox!.x + statusBox!.width - 1);
-  expect(leaveBox!.y).toBeGreaterThanOrEqual(nextWorkBox!.y + nextWorkBox!.height - 1);
-  expect(Math.abs(nextWorkBox!.width - leaveBox!.width)).toBeLessThanOrEqual(2);
+  // Grand écran : panneau scindé ; téléphone : bandeau Aujourd'hui plein cadre
+  // au-dessus de deux tuiles côte à côte et des rappels pleine largeur.
+  if (viewportWidth > 720) {
+    expect(nextWorkBox!.x).toBeGreaterThanOrEqual(statusBox!.x + statusBox!.width - 1);
+    expect(leaveBox!.y).toBeGreaterThanOrEqual(nextWorkBox!.y + nextWorkBox!.height - 1);
+    expect(Math.abs(nextWorkBox!.width - leaveBox!.width)).toBeLessThanOrEqual(2);
+  } else {
+    expect(statusBox!.width).toBeGreaterThanOrEqual(todayOverviewBox!.width - 8);
+    expect(nextWorkBox!.y).toBeGreaterThanOrEqual(statusBox!.y + statusBox!.height - 1);
+    expect(Math.abs(nextWorkBox!.y - leaveBox!.y)).toBeLessThanOrEqual(2);
+    expect(leaveBox!.x).toBeGreaterThanOrEqual(nextWorkBox!.x + nextWorkBox!.width - 1);
+    expect(Math.abs(nextWorkBox!.width - leaveBox!.width)).toBeLessThanOrEqual(2);
+    const noteBox = await page.locator(".today-next-note").boundingBox();
+    expect(noteBox).not.toBeNull();
+    expect(noteBox!.y).toBeGreaterThanOrEqual(nextWorkBox!.y + nextWorkBox!.height - 1);
+    expect(noteBox!.width).toBeGreaterThanOrEqual(nextWorkBox!.width * 1.8);
+  }
   if (viewportWidth <= 720) {
     await expect(page.locator(".today-overview")).toHaveCSS("border-left-width", accentSpine(page));
     await expect(page.locator(".planning-workspace-shell.framed")).toHaveCSS("border-top-width", "0px");
