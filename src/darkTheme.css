@@ -100,7 +100,7 @@ html[data-theme="dark"] :is(.expo-price-group, .grand-palais-interexpo-open li b
 html[data-theme="dark"] .leave-tool-illustration { background: transparent; filter: brightness(.92); }
 
 /* Le dock se détache du fond : capsule en verre dépoli, rubrique ouverte en crème. */
-html[data-theme="dark"] .section-dock { border-color: rgba(255, 255, 255, .15); background: rgba(43, 36, 32, .82); }
+html[data-theme="dark"] .section-dock { border-color: rgba(255, 255, 255, .18); background: rgba(38, 32, 28, .96); }
 /* La rubrique ouverte prend sa couleur : toute la case sur grand écran ; sur
    téléphone, la pastille de l'icône, et le nom dans cette couleur éclaircie.
    Six teintes bien séparées : Accueil bordeaux, Collègues terracotta, Docs
