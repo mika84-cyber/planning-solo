@@ -301,7 +301,7 @@ html[data-theme="dark"] .note-month[open] > summary { background: #2a211c; }
 /* Congé posé un jour de fermeture : sa nature (CA, RTT…) reste lisible
    par-dessus le tampon CLOSED, en clair détouré de sombre, sans encadré. */
 html[data-theme="dark"] .calendar-grid .day.exceptional-closure-day > .leave-calendar-marker { color: #f3ede6; text-shadow: 0 1px 0 #1d1916, 1px 0 0 #1d1916, -1px 0 0 #1d1916, 0 -1px 0 #1d1916; }
-[data-theme="dark"] .today-galleries { --tg-bg:#28231d; --tg-bd:#594e43; --tg-dr:#191613; --tg-ln:#2e2822; --tg-ok:#86d6b0; --tg-sh:rgba(0,0,0,.6); }
+[data-theme="dark"] .today-galleries { --tg-bg:#221e1a; --tg-bd:rgba(255,244,232,.09); --tg-dr:#191613; --tg-ln:#2e2822; --tg-ok:#86d6b0; }
 [data-theme="dark"] .cm-bg { background: rgba(224, 107, 133, .24); color: #ffc0ce; }
 html[data-theme="dark"] .cm-ch.active i { background: #fff; }
 html[data-theme="dark"] .colleague-sharing-page :is(.colleague-day, button.cm-c).work:not(.absent, .half-morning, .half-afternoon, .half-unknown) { background: #f5f2eb; border-color: #c9bda6; color: #211c18; }
@@ -424,29 +424,28 @@ html[data-theme="dark"] .pdf-vac-switch.active .pdf-vac-track { background: #b66
 /* Accueil & pose de congé en sombre : groupe en pilule sobre, pastille note et CET/Jour exceptionnel éclaircis. */
 /* En un coup d'œil (Panneau scindé) en mode sombre : colonne gauche teintée
    feutrée et colonne droite sombre séparée par de fins filets. */
-html[data-theme="dark"] body .app-shell .today-overview > .today-overview-heading.today-status { border-color: rgba(255, 244, 232, .12); }
-html[data-theme="dark"] .today-status { --split-bd:1px solid rgba(255,244,232,.12); --split-bg:linear-gradient(145deg,#1d2e27,#1c211e); --split-fg:#c9ead8; --split-pill-bg:rgba(255,255,255,.07); --split-pill-bd:rgba(255,244,232,.2); }
-html[data-theme="dark"] .today-status.tone-off { --split-bg:linear-gradient(145deg,#242930,#1f2124); --split-fg:#d7e1ec; }
-html[data-theme="dark"] .today-status.tone-training { --split-bg:linear-gradient(145deg,#2e281b,#221e19); --split-fg:#f2e0ad; }
-html[data-theme="dark"] .today-status.tone-exchange { --split-bg:linear-gradient(145deg,#1c2c30,#1b2022); --split-fg:#c6e9ee; }
-html[data-theme="dark"] .today-status.tone-leave-annual { --split-bg:linear-gradient(145deg,#1e2a36,#1c2026); --split-fg:#c9e1f6; }
-html[data-theme="dark"] .today-status.tone-leave-rtt { --split-bg:linear-gradient(145deg,#1d2d2b,#1b2120); --split-fg:#c7eae4; }
-html[data-theme="dark"] .today-status.tone-leave-fraction { --split-bg:linear-gradient(145deg,#292234,#201c25); --split-fg:#e2d1f7; }
-html[data-theme="dark"] .today-status.tone-recovery { --split-bg:linear-gradient(145deg,#32231f,#231c1a); --split-fg:#f6cfc6; }
-html[data-theme="dark"] .today-status:is(.tone-leave, .tone-leave-sick) { --split-bg:linear-gradient(145deg,#322026,#231a1d); --split-fg:#f7ccd5; }
-html[data-theme="dark"] .today-status.tone-leave-childcare { --split-bg:linear-gradient(145deg,#212838,#1d2027); --split-fg:#d1dff7; }
-html[data-theme="dark"] .today-status.tone-leave-exceptional { --split-bg:linear-gradient(145deg,#242636,#1e1f26); --split-fg:#d7daf6; }
-html[data-theme="dark"] .today-status.tone-leave-strike { --split-bg:linear-gradient(145deg,#342020,#241a1a); --split-fg:#f8cdcd; }
-html[data-theme="dark"] .today-status.tone-leave-other { --split-bg:linear-gradient(145deg,#2f281b,#221e18); --split-fg:#f3e2b2; }
+html[data-theme="dark"] .today-status { --split-line:rgba(158,227,190,.14); --split-bg:linear-gradient(135deg,#1b382d,#1d2622); --split-fg:#a7e8c6; --split-pill-bg:rgba(255,255,255,.09); --split-pill-bd:transparent; }
+html[data-theme="dark"] .today-status.tone-off { --split-bg:linear-gradient(135deg,#262d36,#1f2328); --split-fg:#d2deeb; }
+html[data-theme="dark"] .today-status.tone-training { --split-bg:linear-gradient(135deg,#352c1b,#242019); --split-fg:#f2dc9b; }
+html[data-theme="dark"] .today-status.tone-exchange { --split-bg:linear-gradient(135deg,#1b353b,#1c2427); --split-fg:#b6e6ee; }
+html[data-theme="dark"] .today-status.tone-leave-annual { --split-bg:linear-gradient(135deg,#1d3142,#1d242b); --split-fg:#bddcf7; }
+html[data-theme="dark"] .today-status.tone-leave-rtt { --split-bg:linear-gradient(135deg,#1b3633,#1c2524); --split-fg:#b7e8df; }
+html[data-theme="dark"] .today-status.tone-leave-fraction { --split-bg:linear-gradient(135deg,#2f253d,#221e29); --split-fg:#dec6f8; }
+html[data-theme="dark"] .today-status.tone-recovery { --split-bg:linear-gradient(135deg,#3b2620,#261d1b); --split-fg:#f7c7bc; }
+html[data-theme="dark"] .today-status:is(.tone-leave, .tone-leave-sick) { --split-bg:linear-gradient(135deg,#3b222a,#261b1f); --split-fg:#f7c2ce; }
+html[data-theme="dark"] .today-status.tone-leave-childcare { --split-bg:linear-gradient(135deg,#222d42,#1e222b); --split-fg:#c8daf8; }
+html[data-theme="dark"] .today-status.tone-leave-exceptional { --split-bg:linear-gradient(135deg,#272a3f,#20212b); --split-fg:#d1d5f7; }
+html[data-theme="dark"] .today-status.tone-leave-strike { --split-bg:linear-gradient(135deg,#3d2222,#271b1b); --split-fg:#f8c4c4; }
+html[data-theme="dark"] .today-status.tone-leave-other { --split-bg:linear-gradient(135deg,#362d1b,#242018); --split-fg:#f3dea4; }
 html[data-theme="dark"] .app-shell .today-overview-heading h2.today-heading-date { color: color-mix(in srgb, var(--split-fg) 74%, transparent); }
 [data-theme="dark"] .today-next-work { --block-ink:#95c5f7; }
 [data-theme="dark"] .today-leave-balance { --block-ink:#eca987; }
 [data-theme="dark"] .today-next-holiday { --block-ink:#d7a8e8; }
 [data-theme="dark"] .today-next-extra { --block-ink:#8cd4c3; }
 [data-theme="dark"] .today-next-note { --block-ink:#f29eb2; }
-[data-theme="dark"] .today-blocks { --today-line:rgba(255,244,232,.1); }
+[data-theme="dark"] .today-blocks { --today-line:rgba(255,244,232,.07); }
 [data-theme="dark"] .today-block:hover:not(:disabled) { background: rgba(255, 244, 232, 0.04); }
-html[data-theme="dark"] .today-overview-heading .soft-detail-button.group-heading-action { border-color: rgba(255, 244, 232, 0.24); background: rgba(255, 255, 255, 0.1); color: #f4eee6; }
+html[data-theme="dark"] .today-overview-heading .soft-detail-button.group-heading-action { border-color: transparent; background: rgba(255, 255, 255, .07); color: #e9e2da; }
 [data-theme="dark"] .today-next-note .today-note-more { background: #322b25; color: #c9bdb0; }
 [data-theme="dark"] .today-block-note.today-carry-hint { color: #e5a35d; }
 [data-theme="dark"] .today-block-note.today-carry-hint.is-urgent { color: #ee93a0; }

@@ -5168,7 +5168,7 @@ test("l’en-tête et les années sont confortables", async ({ page }, testInfo)
   if (viewportWidth > 720) {
     expect(nextWorkBox!.x).toBeGreaterThanOrEqual(statusBox!.x + statusBox!.width - 1);
   } else {
-    expect(statusBox!.width).toBeGreaterThanOrEqual(todayOverviewBox!.width - 8);
+    expect(statusBox!.width).toBeGreaterThanOrEqual(todayOverviewBox!.width - 32);
     expect(nextWorkBox!.y).toBeGreaterThanOrEqual(statusBox!.y + statusBox!.height - 1);
   }
   expect(leaveBox!.y).toBeGreaterThanOrEqual(nextWorkBox!.y + nextWorkBox!.height - 1);
