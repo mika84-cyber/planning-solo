@@ -137,6 +137,14 @@ describe("composition du brut mensuel", () => {
     expect(avecMecenat.premiums - monthGross(moisType).premiums).toBeCloseTo(68.7, 2);
     expect(avecMecenat.gross - monthGross(moisType).gross).toBeCloseTo(68.7, 2);
   });
+
+  it("intègre une indemnisation CET dans la part variable, les primes et le brut", () => {
+    const avecCet = monthGross({ ...moisType, cetIndemnity: 415 });
+    expect(avecCet.grossFixed).toBeCloseTo(monthGross(moisType).grossFixed, 2);
+    expect(avecCet.grossVariable - monthGross(moisType).grossVariable).toBeCloseTo(415, 2);
+    expect(avecCet.premiums - monthGross(moisType).premiums).toBeCloseTo(415, 2);
+    expect(avecCet.gross - monthGross(moisType).gross).toBeCloseTo(415, 2);
+  });
 });
 
 describe("portée de la correction pour une personne contractuelle", () => {

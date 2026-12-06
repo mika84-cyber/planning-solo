@@ -7,6 +7,7 @@ import type {
   PayProfile,
 } from "./appModel";
 import { emptyEntry, euros } from "./appModel";
+import { cetIndemnityForPayMonth } from "./cet";
 import type { MecenatEntry } from "./mecenat";
 import { mecenatForPayMonth } from "./mecenat";
 import type { RecoveryUse } from "./overtime";
@@ -757,6 +758,7 @@ export function usePayActions(options: PayActionsOptions) {
       strikeDeduction: strikeDeduction(strike.totalDeduction),
       overtimeAmount: overtime.amount,
       mecenatGross: mecenat.grossAmountCents / 100,
+      cetIndemnity: cetIndemnityForPayMonth(formProfile?.cetAccount, payView.getFullYear(), index).amount,
     }).gross;
   }
 

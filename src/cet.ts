@@ -1,4 +1,5 @@
 import type { PayStatus } from "./appModel";
+import { isPayMonth, payMonthKey, payMonthLabel } from "./deductionPayMonth";
 
 /** Où envoyer les formulaires du CET : la boîte de la DRH prévue pour cela,
  *  et non une personne (indiqué par l'administrateur le 20 novembre 2026). */
@@ -42,6 +43,8 @@ export type CetOperation = {
   days: number;
   source?: CetDepositSource;
   note?: string;
+  /** Mois de paie (« AAAA-MM ») sur lequel une indemnisation est intégrée. */
+  payMonth?: string;
 };
 
 export type CetAccount = {
@@ -93,28 +96,15 @@ export type CetWorkRuleDetails = {
 
 /** Barème transmis par le Centre Pompidou. Les jours de fractionnement
  * s'ajoutent aux maxima CA/RTT indiqués dans le tableau. */
-export const CET_WORK_RULES: Record<CetWorkRule, CetWorkRuleDetails> = {
-  administrative: { label: "Horaires administratifs", minimumAnnualDaysTaken: 20, maximumAnnualDeposit: 12, maximumRttDeposit: 12 },
-  night_security: { label: "Sûreté de nuit", minimumAnnualDaysTaken: 15, maximumAnnualDeposit: 9, maximumRttDeposit: 9 },
-  day_security: { label: "Sûreté de jour", minimumAnnualDaysTaken: 15, maximumAnnualDeposit: 9, maximumRttDeposit: 3 },
-  fire_12h: { label: "Sécurité incendie - 12 heures", minimumAnnualDaysTaken: 12, maximumAnnualDeposit: 8, maximumRttDeposit: 0 },
-  fire_24h: { label: "Sécurité incendie - 24 heures", minimumAnnualDaysTaken: 6, maximumAnnualDeposit: 4, maximumRttDeposit: 0 },
-  visitor_service: { label: "Accueil et surveillance / accueil général", minimumAnnualDaysTaken: 18, maximumAnnualDeposit: 11, maximumRttDeposit: 15 },
-  gtb_day: { label: "GTB jour", minimumAnnualDaysTaken: 12, maximumAnnualDeposit: 7, maximumRttDeposit: 0 },
-  gtb_night: { label: "GTB nuit", minimumAnnualDaysTaken: 14, maximumAnnualDeposit: 9, maximumRttDeposit: 0 },
-  nurse: { label: "Infirmiers", minimumAnnualDaysTaken: 16, maximumAnnualDeposit: 11, maximumRttDeposit: 7 },
-  audiovisual_operations: { label: "Cellule exploitation audiovisuelle", minimumAnnualDaysTaken: 16, maximumAnnualDeposit: 11, maximumRttDeposit: 4 },
-  visitor_service_assistant: { label: "Assistants au chef du service accueil du public", minimumAnnualDaysTaken: 18, maximumAnnualDeposit: 12, maximumRttDeposit: 10 },
-  cashier: { label: "Agents de caisse", minimumAnnualDaysTaken: 15, maximumAnnualDeposit: 9, maximumRttDeposit: 10 },
-  pass_office: { label: "Bureau des laissez-passer", minimumAnnualDaysTaken: 16, maximumAnnualDeposit: 11, maximumRttDeposit: 4 },
-  room_management: { label: "Régie des salles", minimumAnnualDaysTaken: 20, maximumAnnualDeposit: 12, maximumRttDeposit: 0 },
-  president_driver: { label: "Chauffeurs du Président", minimumAnnualDaysTaken: 9, maximumAnnualDeposit: 6, maximumRttDeposit: 0 },
-  part_time_90: { label: "Temps partiel 90 % - 4,5 jours/semaine", minimumAnnualDaysTaken: 18, maximumAnnualDeposit: 11, maximumRttDeposit: 10 },
-  part_time_80: { label: "Temps partiel 80 % - 4 jours/semaine", minimumAnnualDaysTaken: 15, maximumAnnualDeposit: 10, maximumRttDeposit: 9 },
-  part_time_70: { label: "Temps partiel 70 % - 3,5 jours/semaine", minimumAnnualDaysTaken: 14, maximumAnnualDeposit: 8, maximumRttDeposit: 8 },
-  part_time_60: { label: "Temps partiel 60 % - 3 jours/semaine", minimumAnnualDaysTaken: 11, maximumAnnualDeposit: 8, maximumRttDeposit: 7 },
-  part_time_50: { label: "Temps partiel 50 % - 2,5 jours/semaine", minimumAnnualDaysTaken: 10, maximumAnnualDeposit: 6, maximumRttDeposit: 6 },
-};
+export const CET_WORK_RULES = Object.fromEntries(
+  "administrative:20,12,12;night_security:15,9,9;day_security:15,9,3;fire_12h:12,8,0;fire_24h:6,4,0;visitor_service:18,11,15;gtb_day:12,7,0;gtb_night:14,9,0;nurse:16,11,7;audiovisual_operations:16,11,4;visitor_service_assistant:18,12,10;cashier:15,9,10;pass_office:16,11,4;room_management:20,12,0;president_driver:9,6,0;part_time_90:18,11,10;part_time_80:15,10,9;part_time_70:14,8,8;part_time_60:11,8,7;part_time_50:10,6,6"
+    .split(";")
+    .map((e) => {
+      const [k, v] = e.split(":");
+      const [a, b, c] = v.split(",").map(Number);
+      return [k, { label: "", minimumAnnualDaysTaken: a, maximumAnnualDeposit: b, maximumRttDeposit: c }];
+    }),
+) as Record<CetWorkRule, CetWorkRuleDetails>;
 
 const kinds = new Set<CetOperationKind>([
   "deposit",
@@ -165,14 +155,8 @@ export function cetBalanceError(initialBalance: number) {
  *  Pompidou, catégorie C. Mon CET et le rappel de l'accueil l'enregistrent
  *  de la même façon. */
 export function openedCetAccount(account: CetAccount): CetAccount {
-  return {
-    ...account,
-    enabled: true,
-    employer: "public-establishment",
-    employerName: "Centre Pompidou",
-    category: "C",
-    workRule: "visitor_service",
-  };
+  const d = emptyCetAccount();
+  return { ...account, enabled: true, employer: d.employer, employerName: d.employerName, category: d.category, workRule: d.workRule };
 }
 
 export function cetAccountFromApi(value: unknown): CetAccount | undefined {
@@ -193,6 +177,8 @@ export function cetAccountFromApi(value: unknown): CetAccount | undefined {
         const source = sources.has(operation.source as CetDepositSource)
           ? (operation.source as CetDepositSource)
           : undefined;
+        const rawPayMonth = operation.pay_month ?? operation.payMonth;
+        const payMonth = operation.kind === "indemnity" && isPayMonth(rawPayMonth) ? rawPayMonth : undefined;
         return [{
           id: operation.id,
           date: operation.date,
@@ -200,17 +186,13 @@ export function cetAccountFromApi(value: unknown): CetAccount | undefined {
           days: operation.days,
           source,
           note: typeof operation.note === "string" ? operation.note : undefined,
+          ...(payMonth ? { payMonth } : {}),
         }];
       })
     : [];
   return {
+    ...emptyCetAccount(),
     enabled: raw.enabled !== false,
-    employer: "public-establishment",
-    employerName: "Centre Pompidou",
-    category: "C",
-    workRule: "visitor_service",
-    hasOneYearService: true,
-    isTrainee: false,
     openedOn: typeof raw.opened_on === "string" ? raw.opened_on : "",
     initialBalance:
       typeof raw.initial_balance === "number" &&
@@ -393,3 +375,29 @@ export const CET_SOURCE_LABELS: Record<CetDepositSource, string> = {
   rtt: "RTT",
   fraction: "Fractionnement",
 };
+
+export function cetPayMonthOptions(operationDate: string, current?: string) {
+  const m = /^(\d{4})-(\d{2})/.exec(operationDate);
+  const base = (m ? Number(m[1]) : new Date().getFullYear()) * 12 + (m ? Number(m[2]) - 1 : new Date().getMonth());
+  const mk = (value: string) => { const s = payMonthLabel(value); return { value, label: s[0].toUpperCase() + s.slice(1) }; };
+  const out = Array.from({ length: 15 }, (_, i) => mk(payMonthKey(Math.floor((base + i) / 12), (base + i) % 12)));
+  if (current && isPayMonth(current) && !out.some((x) => x.value === current)) out.unshift(mk(current));
+  return out;
+}
+
+export function cetIndemnityForPayMonth(account: CetAccount | undefined, year: number, monthIndex: number) {
+  const rate = CET_INDEMNITY_RATES[account?.category ?? "C"];
+  const key = payMonthKey(year, monthIndex);
+  const operations = account?.enabled ? account.operations.filter((o) => o.kind === "indemnity" && o.payMonth === key) : [];
+  const days = operations.reduce((s, o) => s + o.days, 0);
+  return { days, rate, amount: days * rate, operations };
+}
+
+export function cetPendingIndemnities(account: CetAccount | undefined) {
+  return account?.enabled ? account.operations.filter((o) => o.kind === "indemnity" && !o.payMonth).sort((a, b) => b.date.localeCompare(a.date)) : [];
+}
+
+export function withCetOperationPayMonth(account: CetAccount, id: string, payMonth: string | undefined): CetAccount {
+  const v = isPayMonth(payMonth) ? payMonth : undefined;
+  return { ...account, operations: account.operations.map((o) => (o.id === id && o.kind === "indemnity" ? { ...o, payMonth: v } : o)) };
+}

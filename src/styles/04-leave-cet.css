@@ -399,6 +399,13 @@
 .cet-operation-sign.deposit,
 .cet-operation-sign.adjustment { background: #2d8469; }
 .cet-history article > button { width: 34px; height: 34px; border: 1px solid #e1b1b8; border-radius: 12px; color: #b2273d; font-size: 1.25rem; background: #fff8f8; }
+.cet-hp{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px dashed rgba(130,108,86,.28)}
+.cet-hpp{display:inline-flex;align-items:center;border-radius:999px;padding:4px 10px;background:#fdf1dc;color:#8c4f18;font-size:11.5px;font-weight:800}
+.cet-hpp.ok{background:#e2f3e8;color:#1d6440}
+.cet-hpb{appearance:none;min-height:32px;border:1px solid #b86c4b;border-radius:999px;padding:4px 11px;background:#985438;color:#fff;font:inherit;font-size:11.5px;font-weight:800;cursor:pointer}
+.cet-hpb.s{border-color:var(--border-control);background:var(--surface);color:var(--muted)}
+.cet-hpk{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:var(--surface-high)}
+.cet-hpk select{flex:1 1 140px;min-height:36px;border:1px solid var(--border-control);border-radius:9px;padding:4px 9px;background:var(--surface);color:var(--text);font:inherit;font-size:12.5px;font-weight:700}
 
 @media (max-width: 720px) {
   .cet-section { border-radius: 18px; }

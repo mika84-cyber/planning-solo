@@ -118,6 +118,13 @@ describe("restauration d'une sauvegarde", () => {
               source: "rtt",
               note: " Relevé RH ",
             },
+            {
+              id: "cet-operation-5678",
+              date: "2026-12-02",
+              kind: "indemnity",
+              days: 2,
+              pay_month: "2027-02",
+            },
           ],
         },
       },
@@ -173,7 +180,10 @@ describe("restauration d'une sauvegarde", () => {
         has_one_year_service: true,
         is_trainee: false,
         initial_balance: 12,
-        operations: [{ kind: "deposit", source: "rtt", note: "Relevé RH" }],
+        operations: [
+          { kind: "deposit", source: "rtt", note: "Relevé RH" },
+          { kind: "indemnity", days: 2, pay_month: "2027-02" },
+        ],
       });
     }
   });

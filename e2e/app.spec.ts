@@ -9132,3 +9132,65 @@ test("l’onglet Mois de Team parcourt toute l’année, affiche un collègue (1
   await expect(board.locator("#colleague-tomorrow-title")).toHaveText("Septembre 2026");
   await expect(backNow).toHaveCount(0);
 });
+
+test("une indemnisation CET en attente s’intègre à la paie depuis Ma paie ou Mon CET", async ({ page }) => {
+  await prepareDemo(page);
+  await goToSection(page, "leave");
+  await openLeaveTool(page, "Mon CET");
+
+  // 1. Configurer un CET à 22 jours et enregistrer une indemnisation de 5 jours sans mois de paie.
+  await page.getByLabel("Solde officiel actuel").fill("22");
+  await page.getByRole("button", { name: "Mes droits sont déjà ouverts" }).click();
+  await page.getByRole("button", { name: "Ajouter une opération" }).click();
+  await page.getByLabel("Opération").selectOption("indemnity");
+  await page.getByLabel("Nombre de jours").fill("5");
+  await expect(page.getByLabel("Mois de paie (si connu)")).toHaveValue("");
+  await page.getByRole("button", { name: "Enregistrer l’opération" }).click();
+
+  const history = page.locator(".cet-history");
+  await expect(history).toContainText("415 € brut (83 €/j)");
+  await expect(history).toContainText("En attente de versement");
+  await expect(history.getByRole("button", { name: "+ Intégrer à une paie" })).toBeVisible();
+  await closeLeaveTool(page);
+
+  // 2. Dans Ma paie, l’encart discret propose d’intégrer l’indemnisation en 1 clic.
+  await goToSection(page, "pay");
+  const banner = page.getByRole("complementary", { name: "Indemnisation CET en attente" });
+  await expect(banner).toBeVisible();
+  await expect(banner).toContainText("5 jours à intégrer sur une paie");
+  await expect(banner).toContainText("+ 415 € brut");
+  await banner.getByRole("button", { name: /^Intégrer sur / }).click();
+
+  // 3. L’encart disparaît ; la ligne Indemnisation CET apparaît dans Primes du mois et Détail du calcul.
+  await expect(banner).toHaveCount(0);
+  const bulletin = page.locator(".pay-bulletin-lines");
+  await expect(bulletin).toContainText("Indemnisation CET");
+  await expect(bulletin).toContainText("5 jours × 83,00 €");
+  await expect(bulletin).toContainText("+ 415,00");
+
+  await page.locator(".pay-bulletin-shortcut", { hasText: "Détail du calcul" }).click();
+  await expect(page.locator(".pay-detail-sticky-header h2")).toHaveText("Détail du calcul");
+  await page.getByRole("button", { name: /Dont primes du mois/ }).click();
+  const detailView = page.locator(".pay-dedicated-content");
+  await expect(detailView).toContainText("Indemnisation CET");
+  await expect(detailView).toContainText("415,00 €");
+  await page.getByRole("button", { name: "Revenir au tableau de bord de paie" }).click();
+
+  // 4. Le raccourci Mon CET ramène sur Congés › Mon CET avec le statut ✓ Sur la paie, modifiable ou retirable.
+  await bulletin.getByRole("button", { name: "Mon CET" }).click();
+  const cetDialog = page.locator(".leave-tool-window");
+  await expect(cetDialog).toBeVisible();
+  await expect(cetDialog.locator(".cet-history")).toContainText("✓ Sur la paie");
+  await cetDialog.locator(".cet-history").getByRole("button", { name: "Modifier le mois" }).click();
+  await cetDialog.locator(".cet-history").getByRole("button", { name: "Retirer" }).click();
+  await expect(cetDialog.locator(".cet-history")).toContainText("En attente de versement");
+  await closeLeaveTool(page);
+
+  // 5. Retour sur Ma paie : choisir un autre mois depuis l’encart en attente.
+  await goToSection(page, "pay");
+  await expect(banner).toBeVisible();
+  await banner.getByRole("button", { name: "Choisir un autre mois" }).click();
+  await banner.getByLabel("Choisir le mois de versement CET").selectOption({ index: 1 });
+  await banner.getByRole("button", { name: "Valider" }).click();
+  await expect(banner).toHaveCount(0);
+});

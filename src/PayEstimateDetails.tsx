@@ -249,7 +249,7 @@ type ExplainStep = {
 };
 
 /** Lignes qui changent d'un mois à l'autre (forfait des dimanches compris). */
-const VARIABLE_KEYS = ["sunday-flat", "sundays", "holidays", "compensated", "overtime", "mecenat", "cia"];
+const VARIABLE_KEYS = ["sunday-flat", "sundays", "holidays", "compensated", "overtime", "mecenat", "cia", "cet-indemnity"];
 const percent = (value: number) => `${value.toLocaleString("fr-FR")} %`;
 
 /**

@@ -54,6 +54,7 @@ type PayPageProps = {
   verificationContent: ReactNode;
   settingsContent: ReactNode;
   onScreenChange: (screen: PayScreen) => void;
+  onOpenCet?: () => void;
   onToggleProfile: () => void;
   onProfileFocused: () => void;
   onToggleSettings: () => void;
@@ -74,7 +75,7 @@ export function PayPage({
   missingFields, onCompleteEstimate,
   reliability, variables, calculation, allowancesPending, verification, savedVerification, acceptedGap, verificationRequested, onVerificationShown,
   deductionContent, monthSlide, allowancesContent, estimateContent, yearContent, mealContent, mealVoucherSummary,
-  verificationContent, settingsContent, onScreenChange, onToggleProfile, onProfileFocused,
+  verificationContent, settingsContent, onScreenChange, onOpenCet, onToggleProfile, onProfileFocused,
   onToggleSettings, onWorkQuotaChange, onWorkScheduleChange, onStatusChange, onPreviousMonth,
   onSaveProfile, onNextMonth, onToday, onTouchStart, onTouchEnd,
 }: PayPageProps) {
@@ -175,6 +176,7 @@ export function PayPage({
             onOpenAllowances={() => onScreenChange("allowances")}
             onOpenYear={() => onScreenChange("year")}
             onOpenMealVouchers={() => onScreenChange("meal")}
+            onOpenCet={onOpenCet}
             mealVoucherSummary={mealVoucherSummary}
           />
         </div>

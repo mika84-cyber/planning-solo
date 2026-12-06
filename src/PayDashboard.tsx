@@ -74,6 +74,8 @@ type PayDashboardProps = {
   onOpenYear?: () => void;
   /** Les titres repas : valeur du titre et nombre par mois. */
   onOpenMealVouchers?: () => void;
+  /** Ouvre Mon CET depuis une ligne d'indemnisation CET. */
+  onOpenCet?: () => void;
   mealVoucherSummary?: string;
   /** « Profil et réglages » s'ouvre : le profil de paie et ses éléments se
    *  déplient avec, d'un seul geste. */
@@ -108,7 +110,7 @@ const INDEMNITY_NAMES: Record<string, string> = {
   ifse: "IFSE",
   "other-fixed": "autres",
 };
-const PRIME_KEYS = ["sundays", "holidays", "compensated", "cia", "overtime", "mecenat"];
+const PRIME_KEYS = ["sundays", "holidays", "compensated", "cia", "overtime", "mecenat", "cet-indemnity"];
 /** Les lignes du bulletin sans place dans l'estimation (rappel, retenue
  *  ponctuelle), ajoutées quand l'écart est accepté. */
 const isPayslipLine = (key: string) => key.startsWith("payslip-");
@@ -205,6 +207,7 @@ export function PayDashboard({
   onOpenAllowances,
   onOpenYear,
   onOpenMealVouchers,
+  onOpenCet,
   mealVoucherSummary,
   onOpenTools,
   onCloseTools,
@@ -338,7 +341,11 @@ export function PayDashboard({
         sign: (item.amount ?? 0) < 0 ? "minus" as const : "plus" as const,
         pending: pendingOf(item),
         // Une ligne reprise du bulletin n'a pas de page à elle.
-        go: isPayslipLine(item.key) ? undefined : allowancesLink,
+        go: isPayslipLine(item.key)
+          ? undefined
+          : item.key === "cet-indemnity" && onOpenCet
+            ? { label: "Mon CET", open: onOpenCet }
+            : allowancesLink,
       })),
   ];
 

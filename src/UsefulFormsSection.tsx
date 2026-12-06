@@ -75,28 +75,28 @@ export function getUsefulFormAction(format: UsefulFormDocument["format"], secure
   return !secureContext && format === "PDF" ? "preview" : "download";
 }
 
+const formDoc = (title: string, file: string, extra?: Partial<UsefulFormDocument>): UsefulFormDocument => ({
+  title,
+  file,
+  format: file.endsWith(".docx") ? "DOCX" : "PDF",
+  ...extra,
+});
+
 export const USEFUL_FORM_FOLDERS: UsefulFormsFolder[] = [
   {
     key: "expo",
     title: "Formulaire Expo",
     description: "Consignes et documents d’exposition",
-    documents: [
-      {
-        title: "Hilma Af Klint",
-        file: "hilma-af-klint.pdf",
-        format: "PDF",
-        programEntryTitle: "Hilma af Klint - Les peintures du Temple (1906-1915)",
-      },
-    ],
+    documents: [formDoc("Hilma Af Klint", "hilma-af-klint.pdf", { programEntryTitle: "Hilma af Klint - Les peintures du Temple (1906-1915)" })],
   },
   {
     key: "sap",
     title: "Formulaire SAP",
     description: "Congés, récupérations, annulations",
     documents: [
-      { title: "Demande de congés", file: "demande-conges.pdf", format: "PDF" },
-      { title: "Demande de récupérations", file: "demande-recuperations.pdf", format: "PDF" },
-      { title: "Demande d’annulation de congés", file: "demande-annulation-conges.pdf", format: "PDF" },
+      formDoc("Demande de congés", "demande-conges.pdf"),
+      formDoc("Demande de récupérations", "demande-recuperations.pdf"),
+      formDoc("Demande d’annulation de congés", "demande-annulation-conges.pdf"),
     ],
   },
   {
@@ -104,14 +104,14 @@ export const USEFUL_FORM_FOLDERS: UsefulFormsFolder[] = [
     title: "Formulaire Brantôme",
     description: "Coordonnées, cartes, restauration, CET",
     documents: [
-      { title: "Formulaire de changement de coordonnées", file: "formulaire-changement-coordonnees.pdf", format: "PDF" },
-      { title: "Changement de coordonnées bancaires", file: "changement-coordonnees-bancaires.docx", format: "DOCX" },
-      { title: "Demande de carte de restauration BIMPLI", file: "demande-carte-restauration-bimpli.pdf", format: "PDF" },
-      { title: "Procuration pour le retrait des titres repas", file: "procuration-retrait-titres-repas.pdf", format: "PDF" },
-      { title: "Demande de Carte Culture A", file: "demande-carte-culture-a.pdf", format: "PDF" },
-      { title: "Formulaire d’adhésion carte POP", file: "adhesion-carte-pop.pdf", format: "PDF", sendTo: "collectivites@centrepompidou.fr" },
-      { title: "CET - Demande d’ouverture", file: "cet-demande-ouverture.pdf", format: "PDF" },
-      { title: "CET - Alimentation et indemnisation", file: "cet-alimentation-indemnisation.pdf", format: "PDF" },
+      formDoc("Formulaire de changement de coordonnées", "formulaire-changement-coordonnees.pdf"),
+      formDoc("Changement de coordonnées bancaires", "changement-coordonnees-bancaires.docx"),
+      formDoc("Demande de carte de restauration BIMPLI", "demande-carte-restauration-bimpli.pdf"),
+      formDoc("Procuration pour le retrait des titres repas", "procuration-retrait-titres-repas.pdf"),
+      formDoc("Demande de Carte Culture A", "demande-carte-culture-a.pdf"),
+      formDoc("Formulaire d’adhésion carte POP", "adhesion-carte-pop.pdf", { sendTo: "collectivites@centrepompidou.fr" }),
+      formDoc("CET - Demande d’ouverture", "cet-demande-ouverture.pdf"),
+      formDoc("CET - Alimentation et indemnisation", "cet-alimentation-indemnisation.pdf"),
     ],
   },
   {

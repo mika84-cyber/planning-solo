@@ -24,6 +24,7 @@ import { useNoteLists } from "./useNoteLists";
 import { usePayMonthNavigation } from "./usePayMonthNavigation";
 import { useWorkProfileActions } from "./useWorkProfileActions";
 import { usePartnerNoteActions } from "./usePartnerNoteActions";
+import { requestHelpTarget } from "./helpTargets";
 import { useSectionNavigation } from "./useSectionNavigation";
 import { useApplicationStartup } from "./useApplicationStartup";
 import { useShellEffects } from "./useShellEffects";
@@ -1063,9 +1064,12 @@ export default function Home() {
           navigation={payMonthNavigation}
           holidayChoiceEditing={holidayChoiceEditing}
           onEditHolidayChoice={setHolidayChoiceEditing}
+          savingCet={savingCet}
           actions={{
             markMecenatsPaidEarly, deferMecenats, markOvertimePaidEarly,
             changeWorkQuota, changeWorkSchedule, changeStatus, saveCalculationProfile, openWorkExchange,
+            saveCetAccount,
+            onOpenCet: () => { requestHelpTarget("cet"); navigateFromShell("leave"); },
           }}
         />
         </Suspense>

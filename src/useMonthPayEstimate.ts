@@ -2,6 +2,7 @@ import { mealVoucherRetention } from "./mealVouchers";
 import { useMemo } from "react";
 import type { Entries, FormProfile, LeavePeriod, PayProfile } from "./appModel";
 import { roundCurrency } from "./appModel";
+import { cetIndemnityForPayMonth } from "./cet";
 import { mecenatForPayMonth, type MecenatEntry } from "./mecenat";
 import {
   allocateRecoveryUses,
@@ -231,6 +232,7 @@ export function useMonthPayEstimate({
     const sunday = month?.sunday || 0;
     const holiday = month?.holiday || 0;
     const compensated = month?.compensated || 0;
+    const cet = cetIndemnityForPayMonth(formProfile?.cetAccount, payView.getFullYear(), index);
     return {
       index,
       flat: SUNDAY_ALLOWANCE.monthlyFlat,
@@ -255,6 +257,9 @@ export function useMonthPayEstimate({
       strikeAutomaticDays: strikeForCurrentPayMonth.automaticAdditionalDays.length,
       strikePotentialDays: strikeForCurrentPayMonth.potentialAdditionalDays.length,
       cia: index === ciaMonth ? cia : 0,
+      cetIndemnity: cet.amount,
+      cetIndemnityDays: cet.days,
+      cetIndemnityRate: cet.rate,
       ...monthGross({
         baseSalary,
         ifse,
@@ -268,12 +273,14 @@ export function useMonthPayEstimate({
         strikeDeduction: strikeMonthDeduction,
         overtimeAmount: overtimeForPayMonth.amount,
         mecenatGross: mecenatForCurrentPayMonth.grossAmountCents / 100,
+        cetIndemnity: cet.amount,
       }),
     };
   }, [
     allowances,
     sickLeaves,
     payView,
+    formProfile?.cetAccount,
     baseSalary,
     ifse,
     otherFixed,

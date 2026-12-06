@@ -31,17 +31,7 @@
   margin: 0 auto;
   padding: 30px var(--page-gutter) 48px;
 }
-.top-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 20px;
-  border: 1px solid var(--border-control);
-}
-.top-header-title {
-  position: relative;
-  min-width: 0;
-}
+.top-header { margin-bottom: 20px; }
 .header-actions {
   display: flex;
   align-items: center;

@@ -1716,6 +1716,12 @@ describe("API principale du calendrier", () => {
           days: 3,
           source: "rtt",
           note: "Relevé RH",
+        }, {
+          id: "cet-indemnity-2026",
+          date: "2026-12-02",
+          kind: "indemnity",
+          days: 5,
+          payMonth: "2027-02",
         }],
       },
     }));
@@ -1732,8 +1738,37 @@ describe("API principale du calendrier", () => {
     expect(stored.manual_adjustments["2026"].annual_used).toBe(4.5);
     expect(stored.cet_account).toMatchObject({
       employer_name: "Centre Pompidou",
-      operations: [{ kind: "deposit", source: "rtt" }],
+      operations: [
+        { kind: "deposit", source: "rtt" },
+        { kind: "indemnity", days: 5, pay_month: "2027-02" },
+      ],
     });
+    const invalidPayMonth = await calendarHandler(request({
+      action: "save-form-profile",
+      fullName: "Agent",
+      group: "2",
+      signature: "",
+      cetAccount: {
+        enabled: true,
+        employer: "public-establishment",
+        employerName: "Centre Pompidou",
+        category: "C",
+        workRule: "visitor_service",
+        hasOneYearService: true,
+        isTrainee: false,
+        openedOn: "",
+        initialBalance: 20,
+        legacyCap70: false,
+        operations: [{
+          id: "cet-indemnity-bad",
+          date: "2026-12-02",
+          kind: "indemnity",
+          days: 2,
+          payMonth: "2027-13",
+        }],
+      },
+    }));
+    expect(invalidPayMonth.status).toBe(400);
 
     const partial = await calendarHandler(request({
       action: "save-form-profile",

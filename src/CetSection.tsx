@@ -6,7 +6,9 @@ import { useHelpTarget } from "./helpTargets";
 // La saisie des formulaires CET ne sert qu'à l'ouverture d'un formulaire :
 // elle est chargée à ce moment-là, pour alléger l'ouverture de l'application.
 const CetFormDialog = lazy(() => import("./CetFormDialog").then((module) => ({ default: module.CetFormDialog })));
+import { ofPayMonth } from "./deductionPayMonth";
 import {
+  CET_INDEMNITY_RATES,
   CET_OPERATION_LABELS,
   CET_SOURCE_LABELS,
   CET_WORK_RULES,
@@ -18,12 +20,14 @@ import {
   cetDepositsForYear,
   cetDepositWindow,
   cetOptionCapacity,
+  cetPayMonthOptions,
   cetSourceDepositCapacity,
   cetYearEndSummary,
   CET_RECIPIENT,
   emptyCetAccount,
   openedCetAccount,
   rememberCetDeclined,
+  withCetOperationPayMonth,
   withPlannedCetLeave,
   type CetAccount,
   type CetDepositSource,
@@ -80,6 +84,9 @@ export function CetSection({
   );
   const [operationDays, setOperationDays] = useState("1");
   const [operationNote, setOperationNote] = useState("");
+  const [operationPayMonth, setOperationPayMonth] = useState("");
+  const [payPickerId, setPayPickerId] = useState<string | null>(null);
+  const [payPickerMonth, setPayPickerMonth] = useState("");
   const [error, setError] = useState("");
   const [formKind, setFormKind] = useState<CetFormKind | null>(null);
   const [disableConfirmOpen, setDisableConfirmOpen] = useState(false);
@@ -222,6 +229,7 @@ export function CetSection({
           days: parsed,
           source: operationKind === "deposit" ? operationSource : undefined,
           note: operationNote.trim() || undefined,
+          ...(operationKind === "indemnity" && operationPayMonth ? { payMonth: operationPayMonth } : {}),
         },
       ],
     };
@@ -234,6 +242,7 @@ export function CetSection({
       setOperationOpen(false);
       setOperationDays("1");
       setOperationNote("");
+      setOperationPayMonth("");
       setError("");
     }
   }
@@ -282,6 +291,12 @@ export function CetSection({
       ...active,
       operations: active.operations.filter((operation) => operation.id !== id),
     });
+  }
+
+  async function saveOperationPayMonth(id: string, payMonth: string | undefined) {
+    if (!active) return;
+    const saved = await onSave(withCetOperationPayMonth(active, id, payMonth));
+    if (saved) setPayPickerId(null);
   }
 
   return (
@@ -421,6 +436,17 @@ export function CetSection({
                   {operationKind === "deposit" ? <label><span>Origine</span><select value={operationSource} onChange={(event) => setOperationSource(event.target.value as CetDepositSource)}>{Object.entries(CET_SOURCE_LABELS).map(([source, label]) => <option key={source} value={source}>{label}</option>)}</select></label> : null}
                   <label><span>Date</span><input type="date" value={operationDate} onChange={(event) => setOperationDate(event.target.value)} /></label>
                   <label><span>Nombre de jours</span><input type="number" step="1" value={operationDays} onChange={(event) => setOperationDays(event.target.value)} /></label>
+                  {operationKind === "indemnity" ? (
+                    <label>
+                      <span>Mois de paie (si connu)</span>
+                      <select value={operationPayMonth} onChange={(event) => setOperationPayMonth(event.target.value)}>
+                        <option value="">Pas encore connu</option>
+                        {cetPayMonthOptions(operationDate, operationPayMonth).map((option) => (
+                          <option key={option.value} value={option.value}>{option.label}</option>
+                        ))}
+                      </select>
+                    </label>
+                  ) : null}
                   {operationKind === "deposit" ? <p className="cet-operation-help">Demande annuelle unique (15 novembre – 31 décembre), aussitôt déduite de vos soldes {simulationYear}. Si plusieurs origines sont utilisées, gardez la même date.</p> : null}
                   {operationKind === "adjustment" ? <p className="cet-operation-help">Nombre positif ou négatif (ex. −3) pour corriger le solde CET sans modifier vos soldes de congés.</p> : null}
                   <label className="cet-operation-note"><span>Note (facultatif)</span><input value={operationNote} onChange={(event) => setOperationNote(event.target.value)} maxLength={120} /></label>
@@ -433,14 +459,34 @@ export function CetSection({
 
               <div className="cet-history">
                 <h4>Historique{history.length ? ` · ${history.length}` : ""}</h4>
-                {history.length ? history.map((operation) => (
-                  <article key={operation.id}>
-                    <span className={`cet-operation-sign ${operation.kind}`}>{operation.kind === "deposit" || (operation.kind === "adjustment" && operation.days > 0) ? "+" : "−"}</span>
-                    <span><strong>{CET_OPERATION_LABELS[operation.kind]}</strong><small>{frDate.format(new Date(`${operation.date}T12:00:00`))}{operation.source ? ` · ${CET_SOURCE_LABELS[operation.source]}` : ""}{operation.note ? ` · ${operation.note}` : ""}</small></span>
-                    <b>{numberLabel(Math.abs(operation.days))} j</b>
-                    <button type="button" onClick={() => void removeOperation(operation.id)} disabled={saving} aria-label={`Supprimer l’opération du ${operation.date}`}>×</button>
-                  </article>
-                )) : <p>Aucune opération enregistrée. Ajoutez les mouvements figurant sur votre relevé RH.</p>}
+                {history.length ? history.map((op) => {
+                  const ind = op.kind === "indemnity";
+                  const rate = CET_INDEMNITY_RATES[active.category];
+                  const opts = ind ? cetPayMonthOptions(op.date, op.payMonth) : [];
+                  const open = ind && payPickerId === op.id;
+                  return (
+                    <article key={op.id}>
+                      <span className={`cet-operation-sign ${op.kind}`}>{op.kind === "deposit" || (op.kind === "adjustment" && op.days > 0) ? "+" : "−"}</span>
+                      <span>
+                        <strong>{CET_OPERATION_LABELS[op.kind]}</strong>
+                        <small>{frDate.format(new Date(`${op.date}T12:00:00`))}{ind ? ` · ${(Math.abs(op.days) * rate).toLocaleString("fr-FR")} € brut (${rate} €/j)` : ""}{op.source ? ` · ${CET_SOURCE_LABELS[op.source]}` : ""}{op.note ? ` · ${op.note}` : ""}</small>
+                      </span>
+                      <b>{numberLabel(Math.abs(op.days))} j</b>
+                      <button type="button" onClick={() => void removeOperation(op.id)} disabled={saving} aria-label={`Supprimer l’opération du ${op.date}`}>×</button>
+                      {ind ? <div className="cet-hp">
+                        <span className={op.payMonth ? "cet-hpp ok" : "cet-hpp"}>{op.payMonth ? `✓ Sur la paie ${ofPayMonth(op.payMonth)}` : "En attente de versement"}</span>
+                        <button type="button" className={op.payMonth ? "cet-hpb s" : "cet-hpb"} disabled={saving} onClick={() => { if (open) setPayPickerId(null); else { setPayPickerId(op.id); setPayPickerMonth(op.payMonth || opts[0]?.value || ""); } }}>{open ? "Fermer" : op.payMonth ? "Modifier le mois" : "+ Intégrer à une paie"}</button>
+                      </div> : null}
+                      {open ? <div className="cet-hpk">
+                        <select aria-label="Mois de paie de l’indemnisation CET" value={payPickerMonth} onChange={(e) => setPayPickerMonth(e.target.value)}>
+                          {opts.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                        </select>
+                        <button type="button" className="cet-hpb" disabled={saving || !payPickerMonth} onClick={() => void saveOperationPayMonth(op.id, payPickerMonth)}>Valider</button>
+                        {op.payMonth ? <button type="button" className="cet-hpb s" disabled={saving} onClick={() => void saveOperationPayMonth(op.id, undefined)}>Retirer</button> : null}
+                      </div> : null}
+                    </article>
+                  );
+                }) : <p>Aucune opération enregistrée. Ajoutez les mouvements figurant sur votre relevé RH.</p>}
               </div>
 
               <div className="cet-footer-action">

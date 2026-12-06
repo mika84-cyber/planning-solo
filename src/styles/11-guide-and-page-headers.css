@@ -410,18 +410,7 @@
 .top-header {
   --section-accent: #b96850;
   position: relative;
-  top: auto;
-  gap: 30px;
-  border-width: 2px;
-  border-color: var(--border-card);
   border-radius: 28px;
-  padding: 24px 28px;
-  box-shadow: 0 20px 46px rgba(66, 48, 32, 0.18);
-}
-.top-header-title { padding-left: 18px; }
-.top-header-title h1 {
-  font-size: clamp(30px, 3.2vw, 43px);
-  letter-spacing: -0.045em;
 }
 .header-command-area {
   display: grid;
@@ -517,14 +506,6 @@
     border-radius: 18px;
     padding: 15px 14px;
   }
-  .top-header-title {
-    grid-column: 1;
-    grid-row: 1;
-    width: 100%;
-    padding-left: 14px;
-  }
-  .top-header-title h1 { font-size: 24px; }
-  .top-header-title .eyebrow { margin-bottom: 4px; }
   .header-command-area {
     display: contents;
     min-width: 0;

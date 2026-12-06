@@ -110,6 +110,7 @@ export type CetStoredAccount = {
     days: number;
     source?: "annual" | "rtt" | "fraction";
     note?: string;
+    pay_month?: string;
   }>;
 };
 
@@ -249,6 +250,14 @@ export function sanitizeCetAccount(value: unknown): CetStoredAccount | null {
         ? operation.source
         : undefined;
     if (kind === "deposit" && !source) return null;
+    const rawPayMonth =
+      typeof operation.payMonth === "string"
+        ? operation.payMonth
+        : typeof operation.pay_month === "string"
+          ? operation.pay_month
+          : "";
+    if (kind === "indemnity" && rawPayMonth && !/^\d{4}-(0[1-9]|1[0-2])$/.test(rawPayMonth))
+      return null;
     ids.add(id);
     operations.push({
       id,
@@ -260,6 +269,7 @@ export function sanitizeCetAccount(value: unknown): CetStoredAccount | null {
         typeof operation.note === "string"
           ? operation.note.trim().slice(0, 120) || undefined
           : undefined,
+      ...(kind === "indemnity" && rawPayMonth ? { pay_month: rawPayMonth } : {}),
     });
   }
   return {

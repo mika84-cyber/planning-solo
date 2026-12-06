@@ -49,6 +49,8 @@ export type MonthGrossInputs = {
   overtimeAmount: number;
   /** Mécénats du mois, déjà convertis en euros. */
   mecenatGross: number;
+  /** Indemnisation de jours CET intégrée sur cette paie, en euros brut. */
+  cetIndemnity?: number;
 };
 
 /**
@@ -60,6 +62,7 @@ export type MonthGrossInputs = {
  * pension civile, les primes n'y sont pas soumises et en gardent bien plus.
  */
 export function monthGross(inputs: MonthGrossInputs) {
+  const cet = inputs.cetIndemnity || 0;
   return {
     premiums:
       inputs.monthlyFlat +
@@ -68,7 +71,8 @@ export function monthGross(inputs: MonthGrossInputs) {
       inputs.compensated -
       inputs.sickTotal -
       inputs.strikeDeduction +
-      inputs.mecenatGross,
+      inputs.mecenatGross +
+      cet,
     grossFixed:
       inputs.baseSalary +
       inputs.ifse +
@@ -82,7 +86,8 @@ export function monthGross(inputs: MonthGrossInputs) {
       inputs.holiday +
       inputs.compensated +
       inputs.overtimeAmount +
-      inputs.mecenatGross,
+      inputs.mecenatGross +
+      cet,
     gross:
       inputs.baseSalary +
       inputs.ifse +
@@ -95,6 +100,7 @@ export function monthGross(inputs: MonthGrossInputs) {
       inputs.sickTotal -
       inputs.strikeDeduction +
       inputs.overtimeAmount +
-      inputs.mecenatGross,
+      inputs.mecenatGross +
+      cet,
   };
 }

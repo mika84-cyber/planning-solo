@@ -452,6 +452,14 @@ function sanitizeCetStoredAccount(value: unknown) {
       (kind !== "adjustment" && days < 0) || (kind === "deposit" && !source)
     )
       return null;
+    const rawPayMonth =
+      typeof operation.pay_month === "string"
+        ? operation.pay_month
+        : typeof operation.payMonth === "string"
+          ? operation.payMonth
+          : "";
+    if (kind === "indemnity" && rawPayMonth && !/^\d{4}-(0[1-9]|1[0-2])$/.test(rawPayMonth))
+      return null;
     ids.add(id);
     operations.push({
       id,
@@ -460,6 +468,7 @@ function sanitizeCetStoredAccount(value: unknown) {
       days,
       source: kind === "deposit" ? source : undefined,
       note: typeof operation.note === "string" ? operation.note.trim().slice(0, 120) || undefined : undefined,
+      ...(kind === "indemnity" && rawPayMonth ? { pay_month: rawPayMonth } : {}),
     });
   }
   return {

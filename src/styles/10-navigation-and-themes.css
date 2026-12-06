@@ -126,11 +126,6 @@
 }
 .native-back-button span { font-size: 1.45rem; }
 @media (max-width: 720px) {
-  .top-header {
-    padding-top: 11px;
-    padding-bottom: 11px;
-  }
-  .top-header-title .eyebrow { font-size: 9px; }
   .pay-app-screen,
   .pdf-download-screen {
     min-height: calc(100dvh - 112px);
@@ -223,13 +218,6 @@
 }
 
 @media (max-width: 720px) {
-  .top-header {
-    flex-wrap: nowrap;
-  }
-  .top-header-title { flex: 1 1 auto; }
-  .top-header-title h1 {
-    line-height: 1.05;
-  }
   .header-control-cluster {
     flex: 0 0 auto;
     gap: 6px;

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  cetAccountFromApi,
   cetAllocateDeposit,
   cetAvailableWholeDays,
   cetBalance,
@@ -8,13 +9,17 @@ import {
   cetDepositEligibility,
   cetDepositsForYear,
   cetDepositWindow,
+  cetIndemnityForPayMonth,
   cetOptionCapacity,
+  cetPayMonthOptions,
+  cetPendingIndemnities,
   cetSourceDepositCapacity,
   CET_WORK_RULES,
   cetYearEndSummary,
   cetBalanceError,
   emptyCetAccount,
   openedCetAccount,
+  withCetOperationPayMonth,
   withPlannedCetLeave,
 } from "./cet";
 
@@ -133,5 +138,65 @@ describe("le solde du relevé RH, depuis Mon CET ou le rappel de l'accueil", () 
   it("ouvre le suivi du compte avec les règles de l'accueil et de la surveillance", () => {
     const disabled = { ...emptyCetAccount(), enabled: false, category: "A" as const, initialBalance: 12, legacyCap70: true };
     expect(openedCetAccount(disabled)).toEqual({ ...disabled, enabled: true, employer: "public-establishment", employerName: "Centre Pompidou", category: "C", workRule: "visitor_service" });
+  });
+});
+
+describe("intégration d’une indemnisation CET sur la paie", () => {
+  it("repère les indemnisations en attente et somme celles d’un mois donné", () => {
+    const account = {
+      ...emptyCetAccount(),
+      initialBalance: 25,
+      operations: [
+        { id: "ind-pending", date: "2026-12-02", kind: "indemnity" as const, days: 5 },
+        { id: "ind-assigned", date: "2026-11-20", kind: "indemnity" as const, days: 3, payMonth: "2027-02" },
+        { id: "dep-1", date: "2026-11-20", kind: "deposit" as const, days: 4, source: "rtt" as const },
+      ],
+    };
+    expect(cetPendingIndemnities(account).map((o) => o.id)).toEqual(["ind-pending"]);
+    expect(cetIndemnityForPayMonth(account, 2027, 1)).toMatchObject({ days: 3, rate: 83, amount: 249 });
+    expect(cetIndemnityForPayMonth(account, 2026, 11)).toMatchObject({ days: 0, rate: 83, amount: 0 });
+    expect(cetIndemnityForPayMonth({ ...account, enabled: false }, 2027, 1).amount).toBe(0);
+  });
+
+  it("rattache puis retire un mois de paie sur une indemnisation seulement", () => {
+    const account = {
+      ...emptyCetAccount(),
+      operations: [
+        { id: "ind-1", date: "2026-12-02", kind: "indemnity" as const, days: 5 },
+        { id: "leave-1", date: "2026-12-03", kind: "leave" as const, days: 1 },
+      ],
+    };
+    const linked = withCetOperationPayMonth(account, "ind-1", "2027-03");
+    expect(linked.operations[0].payMonth).toBe("2027-03");
+    expect(cetPendingIndemnities(linked)).toHaveLength(0);
+    expect(cetIndemnityForPayMonth(linked, 2027, 2)).toMatchObject({ days: 5, amount: 415 });
+    expect(withCetOperationPayMonth(linked, "leave-1", "2027-03").operations[1].payMonth).toBeUndefined();
+    const unlinked = withCetOperationPayMonth(linked, "ind-1", undefined);
+    expect(unlinked.operations[0].payMonth).toBeUndefined();
+    expect(cetPendingIndemnities(unlinked)).toHaveLength(1);
+  });
+
+  it("propose 15 mois à partir de la demande et conserve un mois choisi hors plage", () => {
+    const opts = cetPayMonthOptions("2026-12-06");
+    expect(opts).toHaveLength(15);
+    expect(opts[0]).toEqual({ value: "2026-12", label: "Décembre 2026" });
+    expect(opts[14]).toEqual({ value: "2028-02", label: "Février 2028" });
+    const withEarlier = cetPayMonthOptions("2026-12-06", "2026-09");
+    expect(withEarlier[0]).toEqual({ value: "2026-09", label: "Septembre 2026" });
+  });
+
+  it("relit pay_month depuis le serveur uniquement sur une indemnisation valide", () => {
+    const parsed = cetAccountFromApi({
+      enabled: true,
+      initial_balance: 20,
+      operations: [
+        { id: "a", date: "2026-12-02", kind: "indemnity", days: 4, pay_month: "2027-01" },
+        { id: "b", date: "2026-12-02", kind: "indemnity", days: 2, pay_month: "2027-13" },
+        { id: "c", date: "2026-12-02", kind: "leave", days: 1, pay_month: "2027-01" },
+      ],
+    });
+    expect(parsed?.operations[0].payMonth).toBe("2027-01");
+    expect(parsed?.operations[1].payMonth).toBeUndefined();
+    expect(parsed?.operations[2].payMonth).toBeUndefined();
   });
 });

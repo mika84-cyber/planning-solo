@@ -246,19 +246,21 @@ export const COUNTED_ONLY_TYPES = [
   "work_accident",
 ] as const satisfies readonly LeaveType[];
 export type CountedOnlyType = (typeof COUNTED_ONLY_TYPES)[number];
-export const LEAVE_TYPE_OPTIONS: Array<{ value: LeaveType; label: string }> = [
-  { value: "annual", label: "Congé annuel" },
-  { value: "rtt", label: "RTT" },
-  { value: "fraction", label: "Fractionnement" },
-  { value: "half", label: "Demi-journée" },
-  { value: "recovery", label: "Récupération" },
-  { value: "sick", label: "Maladie" },
-  { value: "strike", label: "Grève" },
-  { value: "cet", label: "Congé CET" },
-  { value: "other", label: "Divers" },
-  { value: "childcare", label: "Garde d’enfant" },
-  { value: "exceptional", label: "Jour exceptionnel" },
-];
+export const LEAVE_TYPE_OPTIONS: Array<{ value: LeaveType; label: string }> = (
+  [
+    ["annual", "Congé annuel"],
+    ["rtt", "RTT"],
+    ["fraction", "Fractionnement"],
+    ["half", "Demi-journée"],
+    ["recovery", "Récupération"],
+    ["sick", "Maladie"],
+    ["strike", "Grève"],
+    ["cet", "Congé CET"],
+    ["other", "Divers"],
+    ["childcare", "Garde d’enfant"],
+    ["exceptional", "Jour exceptionnel"],
+  ] as const
+).map(([value, label]) => ({ value, label }));
 export const GROUP_OPTIONS = [1, 2, 3].map((value) => ({
   value,
   label: `Groupe ${value}`,
@@ -290,40 +292,46 @@ export const SCHOOL_ZONE_OPTIONS: Array<{ value: SchoolZone; label: string }> =
  *  vérifiées le 16 août 2026) : la date de fin indiquée par les calendriers
  *  scolaires est celle de la reprise des cours, pas un jour de vacances —
  *  chaque période est donc bornée à la veille de la reprise. */
+const sv = (name: string, from: string, to: string): SchoolVacation => ({ name, from, to });
+const VAC_N = "Vacances de Noël";
+const VAC_E = "Vacances d’été";
+const VAC_T = "Vacances de la Toussaint";
+const VAC_H = "Vacances d’hiver";
+const VAC_P = "Vacances de printemps";
 const SCHOOL_VACATIONS_SHARED: SchoolVacation[] = [
-  { name: "Vacances de Noël", from: "2025-12-20", to: "2026-01-04" },
-  { name: "Vacances d’été", from: "2026-07-04", to: "2026-08-31" },
-  { name: "Vacances de la Toussaint", from: "2026-10-17", to: "2026-11-01" },
-  { name: "Vacances de Noël", from: "2026-12-19", to: "2027-01-03" },
-  { name: "Vacances d’été", from: "2027-07-03", to: "2027-09-01" },
-  { name: "Vacances de la Toussaint", from: "2027-10-23", to: "2027-11-07" },
-  { name: "Vacances de Noël", from: "2027-12-18", to: "2028-01-02" },
-  { name: "Vacances d’été", from: "2028-07-04", to: "2028-08-31" },
+  sv(VAC_N, "2025-12-20", "2026-01-04"),
+  sv(VAC_E, "2026-07-04", "2026-08-31"),
+  sv(VAC_T, "2026-10-17", "2026-11-01"),
+  sv(VAC_N, "2026-12-19", "2027-01-03"),
+  sv(VAC_E, "2027-07-03", "2027-09-01"),
+  sv(VAC_T, "2027-10-23", "2027-11-07"),
+  sv(VAC_N, "2027-12-18", "2028-01-02"),
+  sv(VAC_E, "2028-07-04", "2028-08-31"),
 ];
 const SCHOOL_VACATIONS_BY_ZONE: Record<SchoolZone, SchoolVacation[]> = {
   A: [
-    { name: "Vacances d’hiver", from: "2026-02-07", to: "2026-02-22" },
-    { name: "Vacances de printemps", from: "2026-04-04", to: "2026-04-19" },
-    { name: "Vacances d’hiver", from: "2027-02-13", to: "2027-02-28" },
-    { name: "Vacances de printemps", from: "2027-04-10", to: "2027-04-25" },
-    { name: "Vacances d’hiver", from: "2028-02-19", to: "2028-03-05" },
-    { name: "Vacances de printemps", from: "2028-04-22", to: "2028-05-08" },
+    sv(VAC_H, "2026-02-07", "2026-02-22"),
+    sv(VAC_P, "2026-04-04", "2026-04-19"),
+    sv(VAC_H, "2027-02-13", "2027-02-28"),
+    sv(VAC_P, "2027-04-10", "2027-04-25"),
+    sv(VAC_H, "2028-02-19", "2028-03-05"),
+    sv(VAC_P, "2028-04-22", "2028-05-08"),
   ],
   B: [
-    { name: "Vacances d’hiver", from: "2026-02-14", to: "2026-03-01" },
-    { name: "Vacances de printemps", from: "2026-04-11", to: "2026-04-26" },
-    { name: "Vacances d’hiver", from: "2027-02-20", to: "2027-03-07" },
-    { name: "Vacances de printemps", from: "2027-04-17", to: "2027-05-02" },
-    { name: "Vacances d’hiver", from: "2028-02-05", to: "2028-02-20" },
-    { name: "Vacances de printemps", from: "2028-04-08", to: "2028-04-23" },
+    sv(VAC_H, "2026-02-14", "2026-03-01"),
+    sv(VAC_P, "2026-04-11", "2026-04-26"),
+    sv(VAC_H, "2027-02-20", "2027-03-07"),
+    sv(VAC_P, "2027-04-17", "2027-05-02"),
+    sv(VAC_H, "2028-02-05", "2028-02-20"),
+    sv(VAC_P, "2028-04-08", "2028-04-23"),
   ],
   C: [
-    { name: "Vacances d’hiver", from: "2026-02-21", to: "2026-03-08" },
-    { name: "Vacances de printemps", from: "2026-04-18", to: "2026-05-03" },
-    { name: "Vacances d’hiver", from: "2027-02-06", to: "2027-02-21" },
-    { name: "Vacances de printemps", from: "2027-04-03", to: "2027-04-18" },
-    { name: "Vacances d’hiver", from: "2028-02-12", to: "2028-02-27" },
-    { name: "Vacances de printemps", from: "2028-04-15", to: "2028-05-01" },
+    sv(VAC_H, "2026-02-21", "2026-03-08"),
+    sv(VAC_P, "2026-04-18", "2026-05-03"),
+    sv(VAC_H, "2027-02-06", "2027-02-21"),
+    sv(VAC_P, "2027-04-03", "2027-04-18"),
+    sv(VAC_H, "2028-02-12", "2028-02-27"),
+    sv(VAC_P, "2028-04-15", "2028-05-01"),
   ],
 };
 

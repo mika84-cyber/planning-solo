@@ -228,3 +228,14 @@
 .payslip-page-step .payslip-import-actions .text-button { justify-self: start; padding: 4px 0; }
 /* Devant un écart du bulletin : la phrase, l'explication probable et le
    geste qui va avec, dans l'encadré des indications. */
+/* Indemnisation CET en attente : encart d'intégration directe sur le mois affiché. */
+.cet-pb{display:grid;gap:10px;margin-top:12px;border:1px solid #e5cda8;border-left:4px solid #b86c2f;border-radius:14px;padding:12px 13px;background:#fdf8ef}
+.cet-pb-h{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.cet-pb-k{display:block;color:#8f4e1c;font-size:11px;font-weight:850;letter-spacing:.07em;text-transform:uppercase}
+.cet-pb strong{display:block;margin-top:2px;color:var(--text);font-size:13.5px;line-height:1.25}
+.cet-pb small{display:block;margin-top:2px;color:var(--muted);font-size:11.5px}
+.cet-pb-a{flex:none;border-radius:999px;padding:4px 9px;background:#f5e5cc;color:#7c4215;font-size:12px;font-weight:850;white-space:nowrap}
+.cet-pb-act,.cet-pb-pk{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.app-shell .cet-pb-p{min-height:36px;border:0;border-radius:999px;padding:0 13px;background:#985438;color:#fff;font:inherit;font-size:12px;font-weight:800;box-shadow:none;cursor:pointer}
+.app-shell .cet-pb-s{min-height:36px;border:1px solid #d4bfa4;border-radius:999px;padding:0 12px;background:#fff;color:#7a4229;font:inherit;font-size:12px;font-weight:750;box-shadow:none;cursor:pointer}
+.cet-pb-pk select{flex:1 1 150px;min-height:36px;border:1px solid #d4bfa4;border-radius:9px;padding:4px 9px;background:#fff;color:var(--text);font:inherit;font-size:12.5px;font-weight:700}

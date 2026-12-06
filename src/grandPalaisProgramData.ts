@@ -53,18 +53,19 @@ export type GrandPalaisProgramEntry = {
  *  n'affichent que les tarifs payants : la gratuité (moins de 18 ans,
  *  demandeurs d'emploi…) n'y est pas reprise, et la carte la tait aussi si
  *  la veille la relit (PAID_ONLY_VENUES). La Nef, elle, la dit. */
-const CEZANNE_PRICES: GrandPalaisPrice[] = [
-  { label: "Plein", amount: 19 },
-  { label: "Réduit", amount: 16 },
-  { label: "Billet Liberté", amount: 24 },
-];
+const GP = "https://www.grandpalais.fr/fr/programme/";
+const p = (label: string, amount: number, group?: string, until?: string): GrandPalaisPrice => ({
+  label,
+  amount,
+  ...(group ? { group } : {}),
+  ...(until ? { until } : {}),
+});
+
+const CEZANNE_PRICES: GrandPalaisPrice[] = [p("Plein", 19), p("Réduit", 16), p("Billet Liberté", 24)];
 
 const EXTRA_CHILD = "Enfant supplémentaire de moins de 12 ans (avec un billet famille)";
 
-const TRANSPARENCE_PRICES: GrandPalaisPrice[] = [
-  { label: "Plein", amount: 13 },
-  { label: "Abonné", amount: 8 },
-];
+const TRANSPARENCE_PRICES: GrandPalaisPrice[] = [p("Plein", 13), p("Abonné", 8)];
 
 /** La patinoire de la Nef : trois grilles sur la fiche officielle (matin,
  *  après-midi, nocturne), gratuite pour les moins de 3 ans. Le titre, les
@@ -75,18 +76,18 @@ const GRAND_PALAIS_DE_GLACE_2026: GrandPalaisProgramEntry = {
   period: "Du 12 décembre 2026 au 6 janvier 2027",
   startsOn: "2026-12-12",
   endsOn: "2027-01-06",
-  officialUrl: "https://www.grandpalais.fr/fr/programme/le-grand-palais-de-glace-2026",
+  officialUrl: `${GP}le-grand-palais-de-glace-2026`,
   ticketingUrl: "https://legrandpalaisdeglace.fr/billetterie/",
   prices: [
-    { group: "Session du matin", label: "Adultes", amount: 27 },
-    { group: "Session du matin", label: "Enfants", amount: 15 },
-    { group: "Session du matin", label: "Seniors (65 ans et +)", amount: 22 },
-    { group: "Session de l’après-midi", label: "Adultes", amount: 32 },
-    { group: "Session de l’après-midi", label: "Enfants", amount: 18 },
-    { group: "Session de l’après-midi", label: "Seniors (65 ans et +)", amount: 26 },
-    { group: "Nocturne", label: "De 20h à 2h", amount: 39 },
-    { group: "Nocturne", label: "De minuit à 2h", amount: 27 },
-    { label: "Moins de 3 ans", amount: 0 },
+    p("Adultes", 27, "Session du matin"),
+    p("Enfants", 15, "Session du matin"),
+    p("Seniors (65 ans et +)", 22, "Session du matin"),
+    p("Adultes", 32, "Session de l’après-midi"),
+    p("Enfants", 18, "Session de l’après-midi"),
+    p("Seniors (65 ans et +)", 26, "Session de l’après-midi"),
+    p("De 20h à 2h", 39, "Nocturne"),
+    p("De minuit à 2h", 27, "Nocturne"),
+    p("Moins de 3 ans", 0),
   ],
   priceNote: "Location des patins à glace incluse (tailles 25 à 50)",
   priceGroupHours: { "Session du matin": "10h – 13h", "Session de l’après-midi": "14h – 19h" },
@@ -128,7 +129,7 @@ const CEZANNE: GrandPalaisProgramEntry = {
   title: "Cezanne et nous",
   period: "Du 23 septembre 2026 au 17 janvier 2027",
   details: "J-R Touzet · X. Rey · C. Bernardi · M. Gauthier",
-  officialUrl: "https://www.grandpalais.fr/fr/programme/cezanne-et-nous",
+  officialUrl: `${GP}cezanne-et-nous`,
   prices: CEZANNE_PRICES,
   startsOn: "2026-09-23",
   endsOn: "2027-01-17",
@@ -217,18 +218,15 @@ export const GRAND_PALAIS_PROGRAM: Record<GrandPalaisVenueKey, GrandPalaisVenue>
         {
           title: "Hilma af Klint - Les peintures du Temple (1906-1915)",
           period: "Du 6 mai au 30 août 2026",
-          officialUrl: "https://www.grandpalais.fr/fr/programme/hilma-af-klint",
+          officialUrl: `${GP}hilma-af-klint`,
           startsOn: "2026-05-06",
           endsOn: "2026-08-30",
         },
         {
           title: "Girls - Adolescence, mode et rébellion",
           period: "Du 9 décembre 2026 au 21 mars 2027",
-          officialUrl: "https://www.grandpalais.fr/fr/programme/girls-adolescence-mode-rebellion",
-          prices: [
-            { label: "Plein", amount: 15 },
-            { label: "Réduit", amount: 12 },
-          ],
+          officialUrl: `${GP}girls-adolescence-mode-rebellion`,
+          prices: [p("Plein", 15), p("Réduit", 12)],
           startsOn: "2026-12-09",
           endsOn: "2027-03-21",
         },
@@ -243,19 +241,13 @@ export const GRAND_PALAIS_PROGRAM: Record<GrandPalaisVenueKey, GrandPalaisVenue>
         {
           title: "Le Musée Imaginaire d’Oli",
           period: "Du 2 décembre 2026 au 21 février 2027",
-          officialUrl: "https://www.grandpalais.fr/fr/programme/le-musee-imaginaire-doli",
+          officialUrl: `${GP}le-musee-imaginaire-doli`,
           // La fiche officielle n'annonce pas de tarif : relevés sur la
           // billetterie du site de l'exposition, ouverte le 26 octobre 2026,
           // qui vend le billet des moins de 5 ans à 0 € : il se lit comme
           // les autres, à la demande de l'administrateur.
           ticketingUrl: "https://lemuseeimaginairedoli.com",
-          prices: [
-            { label: "Plein", amount: 22 },
-            { label: "Réduit", amount: 17 },
-            { label: "12-17 ans", amount: 13 },
-            { label: "5-11 ans", amount: 10 },
-            { label: "Moins de 5 ans", amount: 0 },
-          ],
+          prices: [p("Plein", 22), p("Réduit", 17), p("12-17 ans", 13), p("5-11 ans", 10), p("Moins de 5 ans", 0)],
           showFreePrices: true,
           startsOn: "2026-12-02",
           endsOn: "2027-02-21",
@@ -270,39 +262,34 @@ export const GRAND_PALAIS_PROGRAM: Record<GrandPalaisVenueKey, GrandPalaisVenue>
       2026: [
         { title: "SIBCA - Salon de l’Immobilier Bas Carbone", period: "Du 1er au 3 septembre 2026", startsOn: "2026-09-01", endsOn: "2026-09-03" },
         { title: "Sommet international sur l’espace", period: "Les 9 et 10 septembre 2026", startsOn: "2026-09-09", endsOn: "2026-09-10" },
-        { title: "Fine Arts Paris", period: "Du 19 au 23 septembre 2026", startsOn: "2026-09-19", endsOn: "2026-09-23", officialUrl: "https://www.grandpalais.fr/fr/programme/fine-arts-paris-2026", prices: [{ label: "Plein", amount: 30 }, { label: "Réduit", amount: 25 }, { label: "Demi-tarif", amount: 15 }] },
-        { title: "Art Basel", period: "Du 23 au 25 octobre 2026", startsOn: "2026-10-23", endsOn: "2026-10-25", officialUrl: "https://www.grandpalais.fr/fr/programme/art-basel-paris-2026", ticketingUrl: "https://www.artbasel.com/paris/tickets", prices: [{ label: "Billet jour", amount: 47 }, { label: "Billet jour, réduit", amount: 30 }, { label: "Billet soirée", amount: 40, until: "2026-10-23" }, { label: "Vernissage", amount: 120, until: "2026-10-22" }] },
+        { title: "Fine Arts Paris", period: "Du 19 au 23 septembre 2026", startsOn: "2026-09-19", endsOn: "2026-09-23", officialUrl: `${GP}fine-arts-paris-2026`, prices: [p("Plein", 30), p("Réduit", 25), p("Demi-tarif", 15)] },
+        { title: "Art Basel", period: "Du 23 au 25 octobre 2026", startsOn: "2026-10-23", endsOn: "2026-10-25", officialUrl: `${GP}art-basel-paris-2026`, ticketingUrl: "https://www.artbasel.com/paris/tickets", prices: [p("Billet jour", 47), p("Billet jour, réduit", 30), p("Billet soirée", 40, undefined, "2026-10-23"), p("Vernissage", 120, undefined, "2026-10-22")] },
         {
           title: "Paris Photo World Supreme",
           period: "Du 12 au 15 novembre 2026",
           startsOn: "2026-11-12",
           endsOn: "2026-11-15",
-          officialUrl: "https://www.grandpalais.fr/fr/programme/paris-photo-2026",
+          officialUrl: `${GP}paris-photo-2026`,
           ticketingUrl: "https://www.parisphoto.com/fr-fr.html",
-          prices: [
-            { label: "Semaine", amount: 36 },
-            { label: "Week-end", amount: 41 },
-            { label: "Soirée", amount: 26 },
-            { label: "Réduit étudiant", amount: 26 },
-          ],
+          prices: [p("Semaine", 36), p("Week-end", 41), p("Soirée", 26), p("Réduit étudiant", 26)],
         },
         {
           title: "Arabian Horse Championship",
           period: "Du 25 au 27 novembre 2026",
           startsOn: "2026-11-25",
           endsOn: "2026-11-27",
-          officialUrl: "https://www.grandpalais.fr/fr/programme/championnat-du-monde-du-cheval-arabe",
+          officialUrl: `${GP}championnat-du-monde-du-cheval-arabe`,
           ticketingUrl: "https://gcarabianstour.com/",
           prices: [
-            { label: "Adulte · journée", amount: 15 },
-            { label: "Adulte · 3 jours", amount: 35 },
-            { label: "Enfant · journée", amount: 5 },
-            { label: "Enfant · 3 jours", amount: 12 },
-            { label: "Famille · journée", amount: 30 },
-            { label: "Famille · 3 jours", amount: 75 },
-            { label: `${EXTRA_CHILD} · journée`, amount: 5 },
-            { label: `${EXTRA_CHILD} · 3 jours`, amount: 12 },
-            { label: "Moins de 3 ans", amount: 0 },
+            p("Adulte · journée", 15),
+            p("Adulte · 3 jours", 35),
+            p("Enfant · journée", 5),
+            p("Enfant · 3 jours", 12),
+            p("Famille · journée", 30),
+            p("Famille · 3 jours", 75),
+            p(`${EXTRA_CHILD} · journée`, 5),
+            p(`${EXTRA_CHILD} · 3 jours`, 12),
+            p("Moins de 3 ans", 0),
           ],
         },
         // La fiche officielle n'annonce pas de tarif : « Informations et
@@ -314,16 +301,16 @@ export const GRAND_PALAIS_PROGRAM: Record<GrandPalaisVenueKey, GrandPalaisVenue>
           period: "Les 3 et 4 décembre 2026",
           startsOn: "2026-12-03",
           endsOn: "2026-12-04",
-          officialUrl: "https://www.grandpalais.fr/fr/programme/adopt-ai-2026",
+          officialUrl: `${GP}adopt-ai-2026`,
           ticketingUrl: "https://adoptai.artefact.com/content/inscription",
           prices: [
-            { label: "Accès 2 jours", amount: 510 },
-            { label: "Accès 1 jour (jeudi 3 ou vendredi 4)", amount: 349 },
-            { label: "VIP · 2 jours", amount: 2049 },
-            { label: "CEO Pass · 2 jours", amount: 5000 },
-            { label: "Corporate Lab · 2 jours", amount: 990 },
-            { label: "Corporate Lab · équipe de 6, 2 jours", amount: 5940 },
-            { label: "Adopt AI Tour · 15 pass et visite de 2 h", amount: 9600 },
+            p("Accès 2 jours", 510),
+            p("Accès 1 jour (jeudi 3 ou vendredi 4)", 349),
+            p("VIP · 2 jours", 2049),
+            p("CEO Pass · 2 jours", 5000),
+            p("Corporate Lab · 2 jours", 990),
+            p("Corporate Lab · équipe de 6, 2 jours", 5940),
+            p("Adopt AI Tour · 15 pass et visite de 2 h", 9600),
           ],
           priceNote: "Tarifs « Last Chance », TTC ; ensuite 690 € les 2 jours, 500 € la journée",
         },
@@ -349,18 +336,15 @@ export const GRAND_PALAIS_PROGRAM: Record<GrandPalaisVenueKey, GrandPalaisVenue>
         {
           title: "Leandro Erlich",
           period: "Du 2 juin au 6 septembre 2026",
-          officialUrl: "https://www.grandpalais.fr/fr/programme/leandro-erlich",
+          officialUrl: `${GP}leandro-erlich`,
           startsOn: "2026-06-02",
           endsOn: "2026-09-06",
         },
         {
           title: "Mika Ninagawa with EiM - Alive with Shadows",
           period: "Du 16 décembre 2026 au 21 mars 2027",
-          officialUrl: "https://www.grandpalais.fr/fr/programme/mika-ninagawa-eim-alive-shadows",
-          prices: [
-            { label: "Plein", amount: 15 },
-            { label: "Réduit", amount: 12 },
-          ],
+          officialUrl: `${GP}mika-ninagawa-eim-alive-shadows`,
+          prices: [p("Plein", 15), p("Réduit", 12)],
           startsOn: "2026-12-16",
           endsOn: "2027-03-21",
         },
@@ -377,7 +361,7 @@ export const GRAND_PALAIS_PROGRAM: Record<GrandPalaisVenueKey, GrandPalaisVenue>
         {
           title: "Transparence",
           period: "Du 20 juin 2025 au 29 août 2027",
-          officialUrl: "https://www.grandpalais.fr/fr/programme/transparence",
+          officialUrl: `${GP}transparence`,
           prices: TRANSPARENCE_PRICES,
           startsOn: "2025-06-20",
           endsOn: "2027-08-29",
@@ -387,7 +371,7 @@ export const GRAND_PALAIS_PROGRAM: Record<GrandPalaisVenueKey, GrandPalaisVenue>
         {
           title: "Transparence",
           period: "Jusqu’au 29 août 2027",
-          officialUrl: "https://www.grandpalais.fr/fr/programme/transparence",
+          officialUrl: `${GP}transparence`,
           prices: TRANSPARENCE_PRICES,
           startsOn: "2025-06-20",
           endsOn: "2027-08-29",

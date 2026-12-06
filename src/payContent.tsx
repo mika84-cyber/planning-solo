@@ -1,7 +1,14 @@
 import { mealVoucherAgentPart, mealVoucherWaived, type MealVoucherPlan } from "./mealVouchers";
 import { payslipVerificationFor } from "./payslipVerificationRecords";
 import type { usePayslipVerifications } from "./usePayslipVerifications";
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
+import {
+  CET_INDEMNITY_RATES,
+  cetPayMonthOptions,
+  cetPendingIndemnities,
+  withCetOperationPayMonth,
+  type CetAccount,
+} from "./cet";
 import { DeferredSection } from "./DeferredSection";
 import { PayEstimateDetails, PayslipCheckSection } from "./appSections";
 import type { PayslipCheckSectionProps } from "./PayslipCheckSection";
@@ -15,7 +22,7 @@ import { minutesLabel } from "./overtime";
 import type { MecenatEntry, mecenatForPayMonth } from "./mecenat";
 import type { StrikePayEstimate } from "./strike";
 import { DeductionSources, type DeductionSourceLine } from "./DeductionSources";
-import { ofPayMonth, payMonthKey } from "./deductionPayMonth";
+import { ofPayMonth, payMonthKey, payMonthLabel } from "./deductionPayMonth";
 import type { sickLeaveSummaryForYear } from "./sickLeaveSummary";
 import { isMecenatLabel, isOvertimeLabel, oneOffExtraLines, oneOffExtraTotal, usesAverageNetRatios, type inspectNetRatioCalibration } from "./payslip";
 import { auditPayslip } from "./payslipAudit";
@@ -54,6 +61,9 @@ type MonthPaySummary = {
   strikeAutomaticDays: number;
   strikePotentialDays: number;
   cia: number;
+  cetIndemnity: number;
+  cetIndemnityDays: number;
+  cetIndemnityRate: number;
 } & ReturnType<typeof monthGross>;
 
 type PaidOvertimeSummary = { performedMonth: number; performedYear: number } & ReturnType<
@@ -127,7 +137,54 @@ export type PayContentInput = {
   signature?: string;
   changePayMonth: (delta: 1 | -1) => void;
   goPayToday: () => void;
+  cetAccount?: CetAccount;
+  savingCet?: boolean;
+  onSaveCetAccount?: (account: CetAccount) => Promise<boolean>;
 };
+
+const cetOpDate = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+
+/** Encart discret dans Ma paie tant qu'une indemnisation CET attend son mois de versement. */
+function CetPendingPayBanner({ account, saving, currentPayMonth, onSave }: {
+  account: CetAccount; saving: boolean; currentPayMonth: string; onSave: (next: CetAccount) => Promise<boolean>;
+}) {
+  const [pickingId, setPickingId] = useState<string | null>(null);
+  const [pickedMonth, setPickedMonth] = useState(currentPayMonth);
+  const pending = cetPendingIndemnities(account);
+  if (!pending.length) return null;
+  const rate = CET_INDEMNITY_RATES[account.category];
+  const cur = payMonthLabel(currentPayMonth);
+  const assign = async (id: string, m: string) => { if (await onSave(withCetOperationPayMonth(account, id, m))) setPickingId(null); };
+  return (
+    <>
+      {pending.map((op) => {
+        const open = pickingId === op.id;
+        return (
+          <aside key={op.id} className="cet-pb" aria-label="Indemnisation CET en attente">
+            <div className="cet-pb-h">
+              <div>
+                <span className="cet-pb-k">Indemnisation CET en attente</span>
+                <strong>{op.days} jour{s(op.days)} à intégrer sur une paie</strong>
+                <small>Demande du {cetOpDate.format(new Date(`${op.date}T12:00:00`))} · {rate} € brut / jour</small>
+              </div>
+              <span className="cet-pb-a">+ {(op.days * rate).toLocaleString("fr-FR")} € brut</span>
+            </div>
+            <div className="cet-pb-act">
+              <button type="button" className="cet-pb-p" disabled={saving} onClick={() => void assign(op.id, currentPayMonth)}>Intégrer sur {cur}</button>
+              <button type="button" className="cet-pb-s" disabled={saving} onClick={() => { if (open) setPickingId(null); else { setPickingId(op.id); setPickedMonth(currentPayMonth); } }}>{open ? "Fermer" : "Choisir un autre mois"}</button>
+            </div>
+            {open ? <div className="cet-pb-pk">
+              <select aria-label="Choisir le mois de versement CET" value={pickedMonth} onChange={(e) => setPickedMonth(e.target.value)}>
+                {cetPayMonthOptions(op.date, currentPayMonth).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+              </select>
+              <button type="button" className="cet-pb-p" disabled={saving || !pickedMonth} onClick={() => void assign(op.id, pickedMonth)}>Valider</button>
+            </div> : null}
+          </aside>
+        );
+      })}
+    </>
+  );
+}
 
 /** Assemble l'écran de paie du mois : estimation, vérification, réglages. */
 export function buildPayContent({
@@ -184,6 +241,9 @@ export function buildPayContent({
   signature,
   changePayMonth,
   goPayToday,
+  cetAccount,
+  savingCet = false,
+  onSaveCetAccount,
 }: PayContentInput) {
   const {
     payView,
@@ -302,6 +362,14 @@ export function buildPayContent({
             ? `${minutesLabel(mecenatForCurrentPayMonth.totalMinutes)} · majoration de 22 h à minuit en attente (${euros(mecenatForCurrentPayMonth.pendingCents / 100)})`
             : `${minutesLabel(mecenatForCurrentPayMonth.totalMinutes)} · tarifs réglementaires fixes`,
           amount: mecenatForCurrentPayMonth.grossAmountCents / 100,
+        }
+      : null,
+    monthPay.cetIndemnity
+      ? {
+          key: "cet-indemnity",
+          label: "Indemnisation CET",
+          detail: `${monthPay.cetIndemnityDays} jour${s(monthPay.cetIndemnityDays)} × ${euros(monthPay.cetIndemnityRate)}`,
+          amount: monthPay.cetIndemnity,
         }
       : null,
     monthPay.sickDays
@@ -755,6 +823,9 @@ export function buildPayContent({
       mecenatForCurrentPayMonth.lines.length
         ? { key: "mecenat", label: "Mécénats", detail: minutesLabel(mecenatForCurrentPayMonth.totalMinutes), amount: mecenatForCurrentPayMonth.grossAmountCents / 100 }
         : null,
+      monthPay.cetIndemnity
+        ? { key: "cet-indemnity", label: "Indemnisation CET", detail: `${monthPay.cetIndemnityDays} jour${s(monthPay.cetIndemnityDays)} × ${euros(monthPay.cetIndemnityRate)}`, amount: monthPay.cetIndemnity }
+        : null,
     ].filter((row): row is NonNullable<typeof row> => Boolean(row)),
     grossDeductions: grossDeductionRows,
     grossBeforeDeductions: monthPay.gross + monthPay.sick + monthPay.strike,
@@ -927,12 +998,23 @@ export function buildPayContent({
           ) / 100,
     })),
   ].sort((left, right) => left.slice.from.localeCompare(right.slice.from));
+  const currentPayMonth = payMonthKey(payView.getFullYear(), payView.getMonth());
   const deductionContent = (
-    <DeductionSources
-      payMonth={payMonthKey(payView.getFullYear(), payView.getMonth())}
-      sources={deductionSources}
-      onMove={(slice, month) => void moveDeduction(slice, month)}
-    />
+    <>
+      <DeductionSources
+        payMonth={payMonthKey(payView.getFullYear(), payView.getMonth())}
+        sources={deductionSources}
+        onMove={(slice, month) => void moveDeduction(slice, month)}
+      />
+      {cetAccount && onSaveCetAccount ? (
+        <CetPendingPayBanner
+          account={cetAccount}
+          saving={savingCet}
+          currentPayMonth={currentPayMonth}
+          onSave={onSaveCetAccount}
+        />
+      ) : null}
+    </>
   );
 
   return {

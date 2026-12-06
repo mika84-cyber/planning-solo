@@ -350,19 +350,7 @@ dialog.confirm-dialog .modal-card {
      descend, sur toute la largeur, pour rester facile à viser au doigt.
      `display: contents` sort les trois groupes de leur conteneur pour
      qu'ils se répartissent directement dans l'en-tête. */
-.top-header {
-    align-items: center;
-    flex-direction: row;
-    margin-bottom: 14px;
-  }
-  .top-header h1 {
-    font-size: 23px;
-  }
-  /* Base 0 : le titre cède la largeur aux boutons et passe sur deux
-     lignes plutôt que de les repousser en dessous. */
-.top-header-title {
-    min-width: 0;
-  }
+.top-header { margin-bottom: 14px; }
   .account-menu {
     order: 3;
   }  .primary-action {

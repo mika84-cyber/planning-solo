@@ -13,26 +13,27 @@ export type HelpChoice =
   | "overtime-mecenat" | "work-accident" | "request-form" | "cet";
 
 const icon = (path: ReactNode) => <svg viewBox="0 0 24 24" aria-hidden="true">{path}</svg>;
+const ip = (d: string) => icon(<path d={d} />);
 const ICONS: Record<string, ReactNode> = {
-  phone: icon(<path d="M6.5 3.5h3l1.5 4-2 1.3a11 11 0 0 0 6.2 6.2l1.3-2 4 1.5v3a2 2 0 0 1-2.2 2A16 16 0 0 1 4.5 5.7a2 2 0 0 1 2-2.2Z" />),
-  form: icon(<><path d="M7 3h7l4 4v14H7z" /><path d="M14 3v4h4M10 12h5M10 16h5" /></>),
-  download: icon(<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14" />),
-  expo: icon(<path d={NAVIGATION_ICON_PATHS.program} />),
+  phone: ip("M6.5 3.5h3l1.5 4-2 1.3a11 11 0 0 0 6.2 6.2l1.3-2 4 1.5v3a2 2 0 0 1-2.2 2A16 16 0 0 1 4.5 5.7a2 2 0 0 1 2-2.2Z"),
+  form: ip("M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5"),
+  download: ip("M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"),
+  expo: ip(NAVIGATION_ICON_PATHS.program),
   picture: icon(<><rect x="4" y="4" width="16" height="16" rx="2" /><path d="m4 15 4-4 4 4 3-3 5 5" /><circle cx="15.5" cy="8.5" r="1.3" /></>),
   inter: icon(<><rect x="3" y="7" width="7" height="10" rx="1" /><rect x="14" y="7" width="7" height="10" rx="1" /><path d="M10 12h4" /></>),
   radio: icon(<><rect x="7" y="7" width="10" height="14" rx="2" /><path d="M14 7V3M10 11h4M10 14.5h4" /></>),
   prime: icon(<><circle cx="12" cy="12" r="8" /><path d="M14.8 9a3.4 3.4 0 1 0 0 6M8 11h5M8 13.2h5" /></>),
-  check: icon(<><path d="M7 3h10v18l-2.5-1.6L12 21l-2.5-1.6L7 21z" /><path d="m9.5 11 1.8 1.8 3.4-3.6" /></>),
+  check: ip("M7 3h10v18l-2.5-1.6L12 21l-2.5-1.6L7 21zm2.5 8 1.8 1.8 3.4-3.6"),
   calc: icon(<><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M8 7h8M8.5 12h1M12 12h1M15 12h.5M8.5 16h1M12 16h1M15 16h.5" /></>),
   clock: icon(<><circle cx="12" cy="12" r="8" /><path d="M12 8v4l3 2" /></>),
-  accident: icon(<><path d="M12 4 3 20h18z" /><path d="M12 10v4.5M12 17.2v.3" /></>),
+  accident: ip("M12 4 3 20h18zM12 10v4.5M12 17.2v.3"),
   leave: icon(<><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4" /></>),
   team: icon(<><circle cx="9" cy="8" r="3" /><path d="M3.5 19a5.5 5.5 0 0 1 11 0" /><circle cx="17" cy="9" r="2.4" /><path d="M16 14.1a4.5 4.5 0 0 1 4.5 4.9" /></>),
-  share: icon(<path d="M10 14 21 3M21 3l-6.5 18-3.5-7-7-3.5z" />),
-  sun: icon(<path d={NAVIGATION_ICON_PATHS.leave} />),
-  swap: icon(<path d="M7 7h12l-3.5-3.5M17 17H5l3.5 3.5" />),
-  piggy: icon(<><path d="M5 11a7 6 0 0 1 12.5-3.3L20 7l-.6 3.3A6 6 0 0 1 18 15v4h-3v-2h-4v2H8v-3.4A6 6 0 0 1 5 11Z" /><path d="M10 8h3" /></>),
-  meal: icon(<path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 21V3c-2.5 1.5-4 4.5-4 9h4" />),
+  share: ip("M10 14 21 3M21 3l-6.5 18-3.5-7-7-3.5z"),
+  sun: ip(NAVIGATION_ICON_PATHS.leave),
+  swap: ip("M7 7h12l-3.5-3.5M17 17H5l3.5 3.5"),
+  piggy: ip("M5 11a7 6 0 0 1 12.5-3.3L20 7l-.6 3.3A6 6 0 0 1 18 15v4h-3v-2h-4v2H8v-3.4A6 6 0 0 1 5 11ZM10 8h3"),
+  meal: ip("M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 21V3c-2.5 1.5-4 4.5-4 9h4"),
   headphones: icon(<><path d="M4 15v-3a8 8 0 0 1 16 0v3" /><rect x="3.5" y="14" width="4" height="6" rx="1.5" /><rect x="16.5" y="14" width="4" height="6" rx="1.5" /></>),
 };
 
@@ -47,41 +48,41 @@ type Theme = { key: "docs" | "expo" | "planning" | "pay" | "declare"; title: str
  *  Documents et Expositions à gauche ; Ma paie, Déclarer puis Mon planning à
  *  droite. Sur téléphone, une seule colonne : Documents, Expositions, Mon
  *  planning, Ma paie, Déclarer (l'ordre est rétabli par le style). */
+const q = (id: HelpChoice, icon: string, question: string, where: string): Question => ({ id, icon, question, where });
+
 const THEME_COLUMNS: Theme[][] = [
   [
     { key: "docs", title: "Documents", items: [
-      { id: "phone", icon: "phone", question: "Un numéro de téléphone", where: "Docs · Contacts" },
-      { id: "form", icon: "form", question: "Un formulaire administratif", where: "Docs · Formulaires" },
-      // Un contraste avec « Poser un congé », qui prépare la demande depuis le
-      // planning, et avec « Un formulaire administratif », les documents à télécharger.
-      { id: "request-form", icon: "leave", question: "Un formulaire de congé", where: "Demande de congés, vierge" },
-      { id: "colleague-groups", icon: "team", question: "Les 3 groupes de collègues", where: "Planning partagé · Liste des 3 groupes" },
-      { id: "radio", icon: "radio", question: "Un code radio d’urgence", where: "Docs · Contacts · Codes urgences radio" },
+      q("phone", "phone", "Un numéro de téléphone", "Docs · Contacts"),
+      q("form", "form", "Un formulaire administratif", "Docs · Formulaires"),
+      q("request-form", "leave", "Un formulaire de congé", "Demande de congés, vierge"),
+      q("colleague-groups", "team", "Les 3 groupes de collègues", "Planning partagé · Liste des 3 groupes"),
+      q("radio", "radio", "Un code radio d’urgence", "Docs · Contacts · Codes urgences radio"),
     ] },
     { key: "expo", title: "Expositions", items: [
       "expo-sheet",
-      { id: "expo-dates", icon: "expo", question: "Les dates d’une exposition", where: "Expos · Par espace" },
+      q("expo-dates", "expo", "Les dates d’une exposition", "Expos · Par espace"),
       "audioguide",
-      { id: "interexpo", icon: "inter", question: "Les dates d’inter-expos", where: "Expos · Inter-expos" },
+      q("interexpo", "inter", "Les dates d’inter-expos", "Expos · Inter-expos"),
     ] },
   ],
   [
     { key: "pay", title: "Ma paie", items: [
-      { id: "payslip-check", icon: "check", question: "Vérifier un bulletin", where: "Ma paie · Vérifier le bulletin" },
-      { id: "allowances", icon: "prime", question: "Le détail de mes primes", where: "Ma paie · Primes et jours fériés" },
-      { id: "pay-detail", icon: "calc", question: "Comprendre ma paie", where: "Ma paie · Détail du calcul" },
-      { id: "meal-vouchers", icon: "meal", question: "Mes titres repas", where: "Ma paie · Titres repas" },
+      q("payslip-check", "check", "Vérifier un bulletin", "Ma paie · Vérifier le bulletin"),
+      q("allowances", "prime", "Le détail de mes primes", "Ma paie · Primes et jours fériés"),
+      q("pay-detail", "calc", "Comprendre ma paie", "Ma paie · Détail du calcul"),
+      q("meal-vouchers", "meal", "Mes titres repas", "Ma paie · Titres repas"),
     ] },
     { key: "declare", title: "Déclarer", items: [
-      { id: "request-leave", icon: "sun", question: "Poser un congé", where: "Accueil · Choix des dates" },
-      { id: "exchange", icon: "swap", question: "Échanger un jour avec un collègue", where: "Accueil · Faire un échange" },
-      { id: "overtime-mecenat", icon: "clock", question: "Un mécénat ou des heures supp", where: "Congés · Heures et mécénats" },
-      { id: "cet", icon: "piggy", question: "Ouvrir ou alimenter mon CET", where: "Congés · CET" },
-      { id: "work-accident", icon: "accident", question: "Un accident de travail", where: "Docs · Accident de travail" },
+      q("request-leave", "sun", "Poser un congé", "Accueil · Choix des dates"),
+      q("exchange", "swap", "Échanger un jour avec un collègue", "Accueil · Faire un échange"),
+      q("overtime-mecenat", "clock", "Un mécénat ou des heures supp", "Congés · Heures et mécénats"),
+      q("cet", "piggy", "Ouvrir ou alimenter mon CET", "Congés · CET"),
+      q("work-accident", "accident", "Un accident de travail", "Docs · Accident de travail"),
     ] },
     { key: "planning", title: "Mon planning", items: [
-      { id: "planning-pdf", icon: "download", question: "Télécharger un planning", where: "Plannings en PDF" },
-      { id: "share-planning", icon: "share", question: "Partager mon planning avec un(e) collègue", where: "Planning partagé · Choisir un collègue" },
+      q("planning-pdf", "download", "Télécharger un planning", "Plannings en PDF"),
+      q("share-planning", "share", "Partager mon planning avec un(e) collègue", "Planning partagé · Choisir un collègue"),
     ] },
   ],
 ];

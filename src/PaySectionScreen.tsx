@@ -14,6 +14,7 @@ import type { usePayMonthNavigation } from "./usePayMonthNavigation";
 import type { usePayProfileValues } from "./usePayProfileValues";
 import type { usePayslipVerifications } from "./usePayslipVerifications";
 import type { usePayUiState } from "./usePayUiState";
+import type { useProfileAdjustmentActions } from "./useProfileAdjustmentActions";
 import type { useWorkExchangeActions } from "./useWorkExchangeActions";
 import type { useWorkProfileActions } from "./useWorkProfileActions";
 import type { useWorkTimeActions } from "./useWorkTimeActions";
@@ -37,9 +38,11 @@ type Props = {
   /** Férié dont le choix prime ou récupération est en cours de modification. */
   holidayChoiceEditing: string | null;
   onEditHolidayChoice: (key: string | null) => void;
+  savingCet?: boolean;
   actions: Pick<ReturnType<typeof useWorkTimeActions>, "markMecenatsPaidEarly" | "deferMecenats" | "markOvertimePaidEarly">
     & Pick<ReturnType<typeof useWorkProfileActions>, "changeWorkQuota" | "changeWorkSchedule" | "changeStatus" | "saveCalculationProfile">
-    & { openWorkExchange: ReturnType<typeof useWorkExchangeActions>["openNew"] };
+    & Pick<ReturnType<typeof useProfileAdjustmentActions>, "saveCetAccount">
+    & { openWorkExchange: ReturnType<typeof useWorkExchangeActions>["openNew"]; onOpenCet: () => void };
 };
 
 /**
@@ -49,7 +52,7 @@ type Props = {
  */
 export function PaySectionScreen({
   now, group, payUi, payActions, profile, estimate, allowances, calendar, payslipVerifications, navigation,
-  holidayChoiceEditing, onEditHolidayChoice, actions,
+  holidayChoiceEditing, onEditHolidayChoice, savingCet = false, actions,
 }: Props) {
   const { formProfile, payProfiles, mecenatEntries, entries, periods, recoveryUses } = calendar;
   const {
@@ -74,6 +77,7 @@ export function PaySectionScreen({
   const {
     markMecenatsPaidEarly, deferMecenats, markOvertimePaidEarly,
     changeWorkQuota, changeWorkSchedule, changeStatus, saveCalculationProfile, openWorkExchange,
+    saveCetAccount, onOpenCet,
   } = actions;
   const { chooseHolidayPay } = payActions;
   // L'année en un coup d'œil : celle du mois affiché, changeable sur place.
@@ -155,6 +159,9 @@ export function PaySectionScreen({
             signature: formProfile?.signature,
             changePayMonth,
             goPayToday,
+            cetAccount: formProfile?.cetAccount,
+            savingCet,
+            onSaveCetAccount: saveCetAccount,
           }}
           allowances={allowances}
           holidayChoiceEditing={holidayChoiceEditing}
@@ -196,6 +203,7 @@ export function PaySectionScreen({
             onVerificationShown: () => setPayVerificationRequested(false),
             monthSlide: payMonthSlide,
             onScreenChange: setPayScreen,
+            onOpenCet,
             onToggleProfile: () => setPayProfileOpen((current) => !current),
             onProfileFocused: () => setPayProfileFocusRequested(false),
             onToggleSettings: () => {

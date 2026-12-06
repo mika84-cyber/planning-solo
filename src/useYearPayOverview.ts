@@ -1,4 +1,5 @@
 import { mealVoucherPlanFor, mealVoucherRetention } from "./mealVouchers";
+import { cetIndemnityForPayMonth } from "./cet";
 import { useMemo } from "react";
 import type { Entries, FormProfile, LeavePeriod, PayProfile } from "./appModel";
 import { mecenatForPayMonth, type MecenatEntry } from "./mecenat";
@@ -79,6 +80,7 @@ export function useYearPayOverview({
       const holiday = slot?.holiday || 0;
       const compensated = slot?.compensated || 0;
       const mecenat = mecenatForPayMonth(mecenatEntries, year, month).grossAmountCents / 100;
+      const cet = cetIndemnityForPayMonth(formProfile?.cetAccount, year, month).amount;
       const gross = baseSalary > 0
         ? monthGross({
             baseSalary,
@@ -93,6 +95,7 @@ export function useYearPayOverview({
             strikeDeduction: strikeDeduction(strike.totalDeduction),
             overtimeAmount: paidOvertimeForPayPeriod(year, month).amount,
             mecenatGross: mecenat,
+            cetIndemnity: cet,
           })
         : null;
       // Les taux du mois : ceux du profil s'ils sont du même régime, sinon ceux du statut.
@@ -106,7 +109,7 @@ export function useYearPayOverview({
       return {
         index: month,
         estimate: gross
-          ? { gross: gross.gross, grossFixed: gross.grossFixed, grossVariable: gross.grossVariable, premiums: SUNDAY_ALLOWANCE.monthlyFlat + sunday + holiday + compensated, mecenat, exempt: paidOvertimeForPayPeriod(year, month).amount + mecenat }
+          ? { gross: gross.gross, grossFixed: gross.grossFixed, grossVariable: gross.grossVariable, premiums: SUNDAY_ALLOWANCE.monthlyFlat + sunday + holiday + compensated + cet, mecenat, exempt: paidOvertimeForPayPeriod(year, month).amount + mecenat }
           : null,
         ratios: netRatioFixed > 0 && netRatioVariable > 0
           ? {
