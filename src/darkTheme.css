@@ -36,9 +36,9 @@ html[data-theme="dark"] .choice-picker-menu.month-card-picker .month-period-year
    coquille d'œuf, jour travaillé impossible en beige éteint sous sa croix,
    repos noir cerné, formation grise ; la légende suit. */
 [data-theme="dark"] .work-exchange-cycle-calendar :is(.exchange-cycle-day, .work-exchange-cycle-legend span) { border: 1px solid #9d8b7b; background: #0a0807; color: #c6b8ab; box-shadow: none; }
-html[data-theme="dark"] .work-exchange-cycle-calendar :is(.exchange-cycle-day.selectable, .work-exchange-cycle-legend .work) { border-color: #c9bda6; background: #ece2cd; color: #2c2621; }
+[data-theme="dark"] .work-exchange-cycle-calendar :is(.exchange-cycle-day.selectable, .work-exchange-cycle-legend .work) { border-color: #c9bda6; background: #ece2cd; color: #2c2621; }
 [data-theme="dark"] .work-exchange-cycle-calendar .exchange-cycle-day.incompatible { border-color: #4a423b; background: #6d655b; color: #2c2621; }
-html[data-theme="dark"] .work-exchange-cycle-calendar :is(.exchange-cycle-day.training:not(.selectable), .work-exchange-cycle-legend .training) { border-color: #8d8d8d; background: #9e9e9e; color: #211c18; }
+[data-theme="dark"] .work-exchange-cycle-calendar :is(.exchange-cycle-day.training:not(.selectable), .work-exchange-cycle-legend .training) { border-color: #8d8d8d; background: #9e9e9e; color: #211c18; }
 [data-theme="dark"] .work-exchange-cycle-calendar .exchange-cycle-day.selectable:hover { border-color: var(--accent); }
 [data-theme="dark"] .work-exchange-cycle-calendar .exchange-cycle-day.selected { border-color: var(--accent); background: var(--accent); color: #fff; }
 
@@ -155,18 +155,25 @@ html[data-theme="dark"] .work-exchange-list li.exchange-given b { background: #0
 [data-theme="dark"] .colleague-week-table :is(th, td):not(:first-child) { border-left-color: rgba(255, 255, 255, .07); }
 [data-theme="dark"] .colleague-week-table tbody tr:not(.colleague-tomorrow-group):hover > * { background-color: rgba(255, 255, 255, .04); }
 [data-theme="dark"] .colleague-week-table tbody tr:not(.colleague-tomorrow-group):hover > th[scope="row"] { background: #25201d; }
-[data-theme="dark"] .colleague-week-table .colleague-tomorrow-group.group-1 th { background: #3a241e; color: #f0b3a1; }
-[data-theme="dark"] .colleague-week-table .colleague-tomorrow-group.group-2 th { background: #3a2b1b; color: #f0c48f; }
-[data-theme="dark"] .colleague-week-table .colleague-tomorrow-group.group-3 th { background: #22321d; color: #b4dca5; }
-[data-theme="dark"] .colleague-week-table .colleague-tomorrow-group th .colleague-tomorrow-group-label b { border-color: #1b1715; }
+[data-theme="dark"] :is(.colleague-week-table, .colleague-tomorrow-table) .colleague-tomorrow-group.group-1 th { background: #3a241e; color: #f0b3a1; }
+[data-theme="dark"] :is(.colleague-week-table, .colleague-tomorrow-table) .colleague-tomorrow-group.group-2 th { background: #3a2b1b; color: #f0c48f; }
+[data-theme="dark"] :is(.colleague-week-table, .colleague-tomorrow-table) .colleague-tomorrow-group.group-3 th { background: #22321d; color: #b4dca5; }
+[data-theme="dark"] :is(.colleague-week-table, .colleague-tomorrow-table) .colleague-tomorrow-group th .colleague-tomorrow-group-label b { border-color: #1b1715; }
+[data-theme="dark"] .colleague-tomorrow-table .colleague-tomorrow-group th { border-top-color: #1b1715; }
+[data-theme="dark"] .colleague-tomorrow-status.work { border-color: #36694e; background: #1b3428; color: #9be0b9; }
+[data-theme="dark"] .colleague-tomorrow-status.work.on-post { border: 2px solid #8fd1a8; background: #1f4d35; color: #d8f5e3; }
+[data-theme="dark"] .colleague-tomorrow-status.training { border-color: #826d22; background: #383016; color: #f2dc80; }
+[data-theme="dark"] .colleague-tomorrow-status.rest { border-color: #464e5e; background: #252932; color: #c2cad8; }
+[data-theme="dark"] .colleague-tomorrow-status.absence { border-color: #8d4354; background: #3f1f28; color: #f7b5c3; }
+[data-theme="dark"] .colleague-tomorrow-status.partial { border-color: #6b5299; background: #2d2240; color: #d6c3f7; }
 [data-theme="dark"] .colleague-week-table .colleague-tomorrow-group th.colleague-week-day { color: #bfb1a4; }
 [data-theme="dark"] .colleague-week-table .colleague-tomorrow-group th { border-color: rgba(255, 255, 255, .32); }
 [data-theme="dark"] .colleague-week-legend .colleague-week-cell.on-post { border-color: #5fb483 #5fb483 #5fb483 rgba(44, 38, 33, .16); background: #1f4d35; color: #d8f5e3; }
 [data-theme="dark"] .colleague-week-legend .on-post::after { border-color: #8fd1a8; }
 [data-theme="dark"] .colleague-week-table .colleague-tomorrow-group th.is-today { color: #ff8a80; }
 [data-theme="dark"] .colleague-week-cell { box-shadow: none; }
-html[data-theme="dark"] .colleague-week-cell.work { border-color: #5fb483; background: #8fd1a8; color: #10301d; }
-html[data-theme="dark"] .colleague-week-cell.training { border-color: #c9ad2f; background: #e6cf62; color: #3a2f02; }
+[data-theme="dark"] .colleague-week-cell.work { border-color: #5fb483; background: #8fd1a8; color: #10301d; }
+[data-theme="dark"] .colleague-week-cell.training { border-color: #c9ad2f; background: #e6cf62; color: #3a2f02; }
 [data-theme="dark"] .colleague-week-cell.rest { border-color: #8791a6; background: #aeb7c9; color: #1f2633; }
 [data-theme="dark"] .colleague-week-cell.absence { border-color: #cf7688; background: #eea3b1; color: #4a1420; }
 /* AC et BI : en sombre, un contour foncé se perdait dans le fond ; la case
@@ -311,13 +318,13 @@ html[data-theme="dark"] .colleague-sharing-page :is(.colleague-day, button.cm-c)
 [data-theme="dark"] .colleague-day.absent { background: #4a232d; border-color: #d65b77; color: #ffd0db; box-shadow: none; }
 [data-theme="dark"] .colleague-day.half-morning { background: linear-gradient(135deg, #6b2d3c 0 49%, #f5f2eb 51%); border-color: #d65b77; }
 [data-theme="dark"] .colleague-day.half-afternoon { background: linear-gradient(135deg, #f5f2eb 0 49%, #6b2d3c 51%); border-color: #d65b77; }
-[data-theme="dark"] .gp-pill { --gb:rgba(110,145,175,.22); --gf:#b9d2e6; --gd:rgba(150,185,215,.32); }
-[data-theme="dark"] .gp-pill.tone-g34 { --gb:rgba(50,111,168,.24); --gf:#9ccbf5; --gd:rgba(110,166,219,.34); }
-[data-theme="dark"] .gp-pill.tone-g7 { --gb:rgba(168,82,97,.24); --gf:#f3aeb9; --gd:rgba(212,131,146,.34); }
-[data-theme="dark"] .gp-pill.tone-g8 { --gb:rgba(115,83,157,.26); --gf:#d3b8f2; --gd:rgba(173,138,214,.34); }
-[data-theme="dark"] .gp-pill.tone-g910 { --gb:rgba(164,92,50,.24); --gf:#f0b592; --gd:rgba(214,142,102,.34); }
-[data-theme="dark"] .gp-pill.tone-pde { --gb:rgba(143,106,27,.26); --gf:#f2d580; --gd:rgba(213,182,96,.34); }
-[data-theme="dark"] .gp-pill.tone-nef { --gb:rgba(53,116,90,.28); --gf:#93dfb8; --gd:rgba(116,194,156,.36); }
+[data-theme="dark"] .gp-pill { --gb:rgba(110,145,175,.22); --gf:#b9d2e6; }
+[data-theme="dark"] .gp-pill.tone-g34 { --gb:rgba(50,111,168,.24); --gf:#9ccbf5; }
+[data-theme="dark"] .gp-pill.tone-g7 { --gb:rgba(168,82,97,.24); --gf:#f3aeb9; }
+[data-theme="dark"] .gp-pill.tone-g8 { --gb:rgba(115,83,157,.26); --gf:#d3b8f2; }
+[data-theme="dark"] .gp-pill.tone-g910 { --gb:rgba(164,92,50,.24); --gf:#f0b592; }
+[data-theme="dark"] .gp-pill.tone-pde { --gb:rgba(143,106,27,.26); --gf:#f2d580; }
+[data-theme="dark"] .gp-pill.tone-nef { --gb:rgba(53,116,90,.28); --gf:#93dfb8; }
 /* Les encadrés des lignes de la paie : liseré clair léger. */
 [data-theme="dark"] .pay-bulletin .pay-bulletin-group { border-color: rgba(243, 237, 230, 0.38); }
 /* Synthèse et cascade « Du brut au net » (Prop. A) en sombre. */
@@ -445,7 +452,7 @@ html[data-theme="dark"] .app-shell .today-overview-heading h2.today-heading-date
 [data-theme="dark"] .today-next-note { --block-ink:#f29eb2; }
 [data-theme="dark"] .today-blocks { --today-line:rgba(255,244,232,.07); }
 [data-theme="dark"] .today-block:hover:not(:disabled) { background: rgba(255, 244, 232, 0.04); }
-html[data-theme="dark"] .today-overview-heading .soft-detail-button.group-heading-action { border-color: transparent; background: rgba(255, 255, 255, .07); color: #e9e2da; }
+html[data-theme="dark"] .today-overview-heading .soft-detail-button.group-heading-action { border-color: color-mix(in srgb, var(--split-fg) 28%, transparent); background: rgba(255, 255, 255, .13); color: #f7f4ef; }
 [data-theme="dark"] .today-next-note .today-note-more { background: #322b25; color: #c9bdb0; }
 [data-theme="dark"] .today-block-note.today-carry-hint { color: #e5a35d; }
 [data-theme="dark"] .today-block-note.today-carry-hint.is-urgent { color: #ee93a0; }

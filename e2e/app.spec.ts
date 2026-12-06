@@ -1514,8 +1514,11 @@ test("l’aide au partage reste dépliée, puis les réglages s’ouvrent depuis
   await goToSection(page, "home");
   await goToSection(page, "colleagues");
 
-  // Une fois inscrit, votre nom reste en tête de page, avec sa visibilité ;
+  // Une fois inscrit, votre nom reste en tête de page, en bandeau compact d'une ligne ;
   // l'aide et le profil s'ouvrent dans une fenêtre, depuis « Modifier ».
+  const compactIntro = page.locator(".colleague-sharing-intro");
+  await expect(compactIntro).toHaveClass(/is-compact/);
+  expect((await compactIntro.boundingBox())!.height).toBeLessThan(80);
   const identity = page.locator(".colleague-identity");
   await expect(identity).toContainText("Votre nom dans l’annuaire");
   await expect(identity).toContainText("Mika");
@@ -2555,6 +2558,36 @@ test("le mode sombre s’applique à toute l’application et se mémorise", asy
   const weekCell = await colorsOf(".colleague-week-cell.work");
   expect(luminance(weekCell.background)).toBeGreaterThan(0.4);
   expect(luminance(weekCell.color)).toBeLessThan(0.4);
+  // AC et BI gardent leur case inversée vert profond + encadré vert clair (non écrasée par .work).
+  const onPostCell = await page.locator(".colleague-week-table").evaluate((table) => {
+    const probe = document.createElement("span");
+    probe.className = "colleague-week-cell work two-letters on-post";
+    table.append(probe);
+    const style = getComputedStyle(probe);
+    const result = { background: style.backgroundColor, color: style.color, borderColor: style.borderTopColor, borderWidth: style.borderTopWidth };
+    probe.remove();
+    return result;
+  });
+  expect(luminance(onPostCell.background)).toBeLessThan(0.32);
+  expect(luminance(onPostCell.color)).toBeGreaterThan(0.6);
+  expect(luminance(onPostCell.borderColor)).toBeGreaterThan(0.4);
+  expect(onPostCell.borderWidth).toBe("2px");
+  // En vue Jour sombre, les pastilles quittent le fond clair et Accueil/Billetterie gardent leur encadré vert.
+  const dayPills = await page.locator(".colleague-week-table").evaluate((table) => {
+    const measure = (cls: string) => {
+      const probe = document.createElement("span");
+      probe.className = cls;
+      table.append(probe);
+      const style = getComputedStyle(probe);
+      const result = { background: style.backgroundColor, color: style.color, borderColor: style.borderTopColor, borderWidth: style.borderTopWidth };
+      probe.remove();
+      return result;
+    };
+    return { work: measure("colleague-tomorrow-status work"), onPost: measure("colleague-tomorrow-status work on-post") };
+  });
+  expect(luminance(dayPills.work.background)).toBeLessThan(0.25);
+  expect(luminance(dayPills.onPost.borderColor)).toBeGreaterThan(0.4);
+  expect(dayPills.onPost.borderWidth).toBe("2px");
   await goToSection(page, "home");
   for (const section of ["leave", "pay", "program", "colleagues"] as const) {
     await goToSection(page, section);

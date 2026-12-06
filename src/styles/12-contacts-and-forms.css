@@ -22,38 +22,6 @@
     url("/pdf-header-art-fast.webp") center 70% / cover no-repeat;
 }
 
-.top-header-title h1 {
-  color: #2c2621;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.72);
-}
-
-.top-header-title .eyebrow {
-  color: var(--accent-strong);
-  text-shadow:
-    0 1px 0 rgba(253, 250, 244, 0.95),
-    0 0 6px rgba(253, 250, 244, 0.9),
-    0 0 12px rgba(253, 250, 244, 0.75);
-}
-
-@media (max-width: 720px) {
-  .top-header {
-    background:
-      linear-gradient(
-        180deg,
-        rgba(255, 249, 232, 0.62) 0%,
-        rgba(251, 245, 234, 0.22) 54%,
-        rgba(87, 78, 66, 0.05) 100%
-      ),
-      url("/header-art-fast.webp") center 42% / cover no-repeat;
-  }
-
-  .top-header.top-header-pdf {
-    background:
-      linear-gradient(180deg, rgba(253, 250, 244, 0.56), rgba(122, 111, 95, 0.04)),
-      url("/pdf-header-art-fast.webp") center 44% / cover no-repeat;
-  }
-}
-
 /* Planning : la pose de congé précède clairement le mois et l’année. */
 
 .planning-leave-panel {
@@ -73,21 +41,6 @@
   width: 100% !important;
   min-height: 46px !important;
   text-align: center;
-}
-
-/* Toutes les rubriques reprennent exactement le gabarit de l'en-tête
-   Formulaires utiles, sans modifier l'illustration propre à chacune. */
-.top-header {
-  box-sizing: border-box;
-  height: 205px;
-  min-height: 205px;
-}
-
-@media (max-width: 720px) {
-  .top-header {
-    height: 215px;
-    min-height: 215px;
-  }
 }
 
 /* Formulaires utiles : uniquement sur les grands écrans, l'introduction

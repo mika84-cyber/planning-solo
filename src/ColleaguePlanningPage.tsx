@@ -895,7 +895,7 @@ export function ColleaguePlanningPage({ demoMode, initialName, accountId = "", g
     <section className={`colleague-sharing-page${boardVisible ? " has-board" : ""}`}>
       {error ? <p className="colleague-error" role="alert">{error}</p> : null}
 
-      <header className="colleague-sharing-intro colleague-share-disclosure">
+      <header className={`colleague-sharing-intro colleague-share-disclosure${settingsCollapsed ? " is-compact" : ""}`}>
         <p className="eyebrow">Partage privé</p>
         <h2>Planning des collègues</h2>
         <div className="colleague-intro-body">
@@ -1009,12 +1009,12 @@ export function ColleaguePlanningPage({ demoMode, initialName, accountId = "", g
                 if (!groupCount) return null;
                 return <Fragment key={group}>
                   <tr className={`colleague-tomorrow-group group-${group}`}><th scope="rowgroup" colSpan={2}><span className="colleague-tomorrow-group-label"><b aria-hidden="true">{group}</b>Groupe {group}</span><small>{groupCount} collègue{groupCount > 1 ? "s" : ""}</small></th></tr>
-                  {selfHere && selfTomorrow ? <tr className={`colleague-tomorrow-row is-self status-${tomorrowStatusTone(selfTomorrow.status)}`}><td><strong>{shortNames.self}</strong></td><td><span className={`colleague-tomorrow-status ${tomorrowStatusTone(selfTomorrow.status)}`}><i aria-hidden="true" />{dayStatusLabel(selfTomorrow.status, selfTomorrow.post)}</span></td></tr> : null}
+                  {selfHere && selfTomorrow ? <tr className={`colleague-tomorrow-row is-self status-${tomorrowStatusTone(selfTomorrow.status)}`}><td><strong>{shortNames.self}</strong></td><td><span className={`colleague-tomorrow-status ${tomorrowStatusTone(selfTomorrow.status)}${selfTomorrow.status === "Travail" && selfTomorrow.post ? " on-post" : ""}`}><i aria-hidden="true" />{dayStatusLabel(selfTomorrow.status, selfTomorrow.post)}</span></td></tr> : null}
                   {groupShares.map((share) => {
                     const summary = tomorrowSummaries[share.ownerId]!;
                     return <tr className={`colleague-tomorrow-row status-${tomorrowStatusTone(summary.status)}`} key={share.ownerId}>
                       <td><strong><button type="button" className="colleague-row-open" onClick={() => openFromBoard(share.ownerId, boardDate)} aria-label={`Voir le planning de ${shortNames[share.ownerId]}`}>{shortNames[share.ownerId]}</button></strong></td>
-                      <td><span className={`colleague-tomorrow-status ${tomorrowStatusTone(summary.status)}`}><i aria-hidden="true" />{dayStatusLabel(summary.status, summary.post)}</span></td>
+                      <td><span className={`colleague-tomorrow-status ${tomorrowStatusTone(summary.status)}${summary.status === "Travail" && summary.post ? " on-post" : ""}`}><i aria-hidden="true" />{dayStatusLabel(summary.status, summary.post)}</span></td>
                     </tr>;
                   })}
                 </Fragment>;
