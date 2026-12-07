@@ -460,16 +460,19 @@ export function HomeDashboard({
               <span className="today-galleries-meta">
                 {openGalleryPills.length
                   ? galleriesOpen
-                    ? "Masquer ⌃"
-                    : `${openGalleryPills.length} espace${openGalleryPills.length > 1 ? "s" : ""} ⌄`
-                  : "Programme ›"}
+                    ? "Masquer"
+                    : `${openGalleryPills.length} espace${openGalleryPills.length > 1 ? "s" : ""}`
+                  : "Programme"}
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d={openGalleryPills.length ? "m6 9 6 6 6-6" : "m9 18 6-6-6-6"} />
+                </svg>
               </span>
             </span>
             {openGalleryPills.length ? (
               <span className="today-galleries-chips">
                 {openGalleryPills.map((venue) => (
                   <span key={venue.venueKey} className={`gp-pill tone-${venue.tone}`}>
-                    {venue.shortLabel}
+                    {venue.venueLabel.replace(" et ", "/")}
                   </span>
                 ))}
               </span>

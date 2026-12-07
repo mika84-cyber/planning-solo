@@ -308,7 +308,7 @@ html[data-theme="dark"] .note-month[open] > summary { background: #2a211c; }
 /* Congé posé un jour de fermeture : sa nature (CA, RTT…) reste lisible
    par-dessus le tampon CLOSED, en clair détouré de sombre, sans encadré. */
 html[data-theme="dark"] .calendar-grid .day.exceptional-closure-day > .leave-calendar-marker { color: #f3ede6; text-shadow: 0 1px 0 #1d1916, 1px 0 0 #1d1916, -1px 0 0 #1d1916, 0 -1px 0 #1d1916; }
-[data-theme="dark"] .today-galleries { --tg-bg:#221e1a; --tg-bd:rgba(255,244,232,.09); --tg-dr:#191613; --tg-ln:#2e2822; --tg-ok:#86d6b0; }
+[data-theme="dark"] .today-galleries { --tg-bg:#201c18; --tg-bd:rgba(255,244,232,.1); --tg-dr:#191613; --tg-ln:#2e2822; --tg-ok:#7ee2b0; --tg-pb:rgba(255,244,232,.07); --tg-pc:rgba(255,244,232,.13); }
 [data-theme="dark"] .cm-bg { background: rgba(224, 107, 133, .24); color: #ffc0ce; }
 html[data-theme="dark"] .cm-ch.active i { background: #fff; }
 html[data-theme="dark"] .colleague-sharing-page :is(.colleague-day, button.cm-c).work:not(.absent, .half-morning, .half-afternoon, .half-unknown) { background: #f5f2eb; border-color: #c9bda6; color: #211c18; }
@@ -318,13 +318,13 @@ html[data-theme="dark"] .colleague-sharing-page :is(.colleague-day, button.cm-c)
 [data-theme="dark"] .colleague-day.absent { background: #4a232d; border-color: #d65b77; color: #ffd0db; box-shadow: none; }
 [data-theme="dark"] .colleague-day.half-morning { background: linear-gradient(135deg, #6b2d3c 0 49%, #f5f2eb 51%); border-color: #d65b77; }
 [data-theme="dark"] .colleague-day.half-afternoon { background: linear-gradient(135deg, #f5f2eb 0 49%, #6b2d3c 51%); border-color: #d65b77; }
-[data-theme="dark"] .gp-pill { --gb:rgba(110,145,175,.22); --gf:#b9d2e6; }
-[data-theme="dark"] .gp-pill.tone-g34 { --gb:rgba(50,111,168,.24); --gf:#9ccbf5; }
-[data-theme="dark"] .gp-pill.tone-g7 { --gb:rgba(168,82,97,.24); --gf:#f3aeb9; }
-[data-theme="dark"] .gp-pill.tone-g8 { --gb:rgba(115,83,157,.26); --gf:#d3b8f2; }
-[data-theme="dark"] .gp-pill.tone-g910 { --gb:rgba(164,92,50,.24); --gf:#f0b592; }
-[data-theme="dark"] .gp-pill.tone-pde { --gb:rgba(143,106,27,.26); --gf:#f2d580; }
-[data-theme="dark"] .gp-pill.tone-nef { --gb:rgba(53,116,90,.28); --gf:#93dfb8; }
+[data-theme="dark"] .gp-pill { --gb:rgba(110,145,175,.18); --gf:#b9d2e6; }
+[data-theme="dark"] .gp-pill.tone-g34 { --gb:rgba(58,125,192,.18); --gf:#b4d8fc; }
+[data-theme="dark"] .gp-pill.tone-g7 { --gb:rgba(186,85,105,.18); --gf:#f8bfc9; }
+[data-theme="dark"] .gp-pill.tone-g8 { --gb:rgba(130,96,184,.2); --gf:#d9c0f7; }
+[data-theme="dark"] .gp-pill.tone-g910 { --gb:rgba(184,104,58,.2); --gf:#f5bfa0; }
+[data-theme="dark"] .gp-pill.tone-pde { --gb:rgba(180,136,36,.18); --gf:#f7de94; }
+[data-theme="dark"] .gp-pill.tone-nef { --gb:rgba(53,130,96,.22); --gf:#9ee6c2; }
 /* Les encadrés des lignes de la paie : liseré clair léger. */
 [data-theme="dark"] .pay-bulletin .pay-bulletin-group { border-color: rgba(243, 237, 230, 0.38); }
 /* Synthèse et cascade « Du brut au net » (Prop. A) en sombre. */
@@ -431,19 +431,19 @@ html[data-theme="dark"] .pdf-vac-switch.active .pdf-vac-track { background: #b66
 /* Accueil & pose de congé en sombre : groupe en pilule sobre, pastille note et CET/Jour exceptionnel éclaircis. */
 /* En un coup d'œil (Panneau scindé) en mode sombre : colonne gauche teintée
    feutrée et colonne droite sombre séparée par de fins filets. */
-html[data-theme="dark"] .today-status { --split-line:rgba(158,227,190,.14); --split-bg:linear-gradient(135deg,#1b382d,#1d2622); --split-fg:#a7e8c6; --split-pill-bg:rgba(255,255,255,.09); --split-pill-bd:transparent; }
-html[data-theme="dark"] .today-status.tone-off { --split-bg:linear-gradient(135deg,#262d36,#1f2328); --split-fg:#d2deeb; }
-html[data-theme="dark"] .today-status.tone-training { --split-bg:linear-gradient(135deg,#352c1b,#242019); --split-fg:#f2dc9b; }
-html[data-theme="dark"] .today-status.tone-exchange { --split-bg:linear-gradient(135deg,#1b353b,#1c2427); --split-fg:#b6e6ee; }
-html[data-theme="dark"] .today-status.tone-leave-annual { --split-bg:linear-gradient(135deg,#1d3142,#1d242b); --split-fg:#bddcf7; }
-html[data-theme="dark"] .today-status.tone-leave-rtt { --split-bg:linear-gradient(135deg,#1b3633,#1c2524); --split-fg:#b7e8df; }
-html[data-theme="dark"] .today-status.tone-leave-fraction { --split-bg:linear-gradient(135deg,#2f253d,#221e29); --split-fg:#dec6f8; }
-html[data-theme="dark"] .today-status.tone-recovery { --split-bg:linear-gradient(135deg,#3b2620,#261d1b); --split-fg:#f7c7bc; }
-html[data-theme="dark"] .today-status:is(.tone-leave, .tone-leave-sick) { --split-bg:linear-gradient(135deg,#3b222a,#261b1f); --split-fg:#f7c2ce; }
-html[data-theme="dark"] .today-status.tone-leave-childcare { --split-bg:linear-gradient(135deg,#222d42,#1e222b); --split-fg:#c8daf8; }
-html[data-theme="dark"] .today-status.tone-leave-exceptional { --split-bg:linear-gradient(135deg,#272a3f,#20212b); --split-fg:#d1d5f7; }
-html[data-theme="dark"] .today-status.tone-leave-strike { --split-bg:linear-gradient(135deg,#3d2222,#271b1b); --split-fg:#f8c4c4; }
-html[data-theme="dark"] .today-status.tone-leave-other { --split-bg:linear-gradient(135deg,#362d1b,#242018); --split-fg:#f3dea4; }
+html[data-theme="dark"] .today-status { --split-line:rgba(158,227,190,.14); --s1:#1b382d; --s2:#1d2622; --split-fg:#a7e8c6; --split-pill-bg:rgba(255,255,255,.09); --split-pill-bd:transparent; }
+html[data-theme="dark"] .today-status.tone-off { --s1:#262d36; --s2:#1f2328; --split-fg:#d2deeb; }
+html[data-theme="dark"] .today-status.tone-training { --s1:#352c1b; --s2:#242019; --split-fg:#f2dc9b; }
+html[data-theme="dark"] .today-status.tone-exchange { --s1:#1b353b; --s2:#1c2427; --split-fg:#b6e6ee; }
+html[data-theme="dark"] .today-status.tone-leave-annual { --s1:#1d3142; --s2:#1d242b; --split-fg:#bddcf7; }
+html[data-theme="dark"] .today-status.tone-leave-rtt { --s1:#1b3633; --s2:#1c2524; --split-fg:#b7e8df; }
+html[data-theme="dark"] .today-status.tone-leave-fraction { --s1:#2f253d; --s2:#221e29; --split-fg:#dec6f8; }
+html[data-theme="dark"] .today-status.tone-recovery { --s1:#3b2620; --s2:#261d1b; --split-fg:#f7c7bc; }
+html[data-theme="dark"] .today-status:is(.tone-leave, .tone-leave-sick) { --s1:#3b222a; --s2:#261b1f; --split-fg:#f7c2ce; }
+html[data-theme="dark"] .today-status.tone-leave-childcare { --s1:#222d42; --s2:#1e222b; --split-fg:#c8daf8; }
+html[data-theme="dark"] .today-status.tone-leave-exceptional { --s1:#272a3f; --s2:#20212b; --split-fg:#d1d5f7; }
+html[data-theme="dark"] .today-status.tone-leave-strike { --s1:#3d2222; --s2:#271b1b; --split-fg:#f8c4c4; }
+html[data-theme="dark"] .today-status.tone-leave-other { --s1:#362d1b; --s2:#242018; --split-fg:#f3dea4; }
 html[data-theme="dark"] .app-shell .today-overview-heading h2.today-heading-date { color: color-mix(in srgb, var(--split-fg) 74%, transparent); }
 [data-theme="dark"] .today-next-work { --block-ink:#95c5f7; }
 [data-theme="dark"] .today-leave-balance { --block-ink:#eca987; }
