@@ -132,7 +132,6 @@ h1 {
   letter-spacing: -0.04em;
 }
 .primary-action,
-.validate-button,
 .save-button,
 .warning-button {
   min-height: 46px;
@@ -272,18 +271,6 @@ h1 {
   border-radius: 18px;
   background: var(--surface);
 }
-.request-heading,
-.request-bottom {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-}
-.request-heading h2 {
-  margin: 0;
-  font-size: 22px;
-  letter-spacing: -0.02em;
-}
 .text-button {
   border: 0;
   padding: 6px;
@@ -295,58 +282,6 @@ h1 {
 .text-button.danger {
   color: #b33545;
 }
-.type-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 17px 0;
-}
-.type-tabs button {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 40px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 0 12px;
-  background: var(--surface-high);
-  color: var(--text);
-  font-size: 13px;
-  font-weight: 750;
-  cursor: pointer;
-}
-.type-tabs button i {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--type-color);
-}
-.type-tabs button b {
-  display: grid;
-  place-items: center;
-  min-width: 20px;
-  height: 20px;
-  border-radius: 12px;
-  background: var(--type-color);
-  color: #fff;
-  font-size: 11px;
-}
-.type-tabs button.active {
-  border-color: var(--type-color);
-  box-shadow: inset 0 0 0 1px var(--type-color);
-  background: color-mix(in srgb, var(--type-color) 7%, white);
-}
-.request-help {
-  margin: -7px 0 16px;
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.45;
-}
-.validate-button {
-  min-height: 42px;
-  box-shadow: none;
-}
-.validate-button:disabled,
 .save-button:disabled {
   opacity: 0.45;
   cursor: default;

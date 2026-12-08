@@ -25,7 +25,6 @@ import {
 } from "./planningLogic";
 import type { useAppShellUiState } from "./useAppShellUiState";
 import type { usePlanningUiState } from "./usePlanningUiState";
-import type { useWorkTimeUiState } from "./useWorkTimeUiState";
 
 /** Fait défiler jusqu'à l'élément dès qu'il est affiché : le panneau de la
  *  demande se charge à la demande et n'existe pas encore au premier usage. */
@@ -41,7 +40,6 @@ function scrollWhenShown(find: () => Element | null | undefined, frames = 90) {
 
 type PlanningUiState = ReturnType<typeof usePlanningUiState>;
 type AppShellUiState = ReturnType<typeof useAppShellUiState>;
-type WorkTimeUiState = ReturnType<typeof useWorkTimeUiState>;
 
 /** Bascule une date sans modifier la collection reçue. Le tri garantit que
  * les lots et leur récapitulatif restent stables quel que soit l'ordre des
@@ -127,7 +125,6 @@ export function buildPlanningRequestStart({
 type PlanningInteractionActionsOptions = {
   planningUi: PlanningUiState;
   appShellUi: AppShellUiState;
-  workTimeUi: WorkTimeUiState;
   entries: Entries;
   group: number;
   view: Date;
@@ -154,7 +151,6 @@ type PlanningInteractionActionsOptions = {
 export function usePlanningInteractionActions({
   planningUi,
   appShellUi,
-  workTimeUi,
   entries,
   group,
   view,
@@ -193,9 +189,6 @@ export function usePlanningInteractionActions({
     setLeaveRangeEnabled,
     setLeaveRangeFrom,
     setLeaveRangeTo,
-    setRangeOpen,
-    rangePrefillDate,
-    setRangePrefillDate,
     setRangeLeaveType,
     setRangeHalfMoment,
     setRangeHalfBalance,
@@ -203,7 +196,6 @@ export function usePlanningInteractionActions({
     setSeparateDates,
     setSeparatePeople,
     setEditingPeriodId,
-    setEditingLegacyPeriod,
     setRequestChooser,
     setRequestSeedDate,
     setDirectDurationSave,
@@ -215,10 +207,6 @@ export function usePlanningInteractionActions({
     setActiveType,
     selections,
     setSelections,
-    requestRangeMode,
-    setRequestRangeMode,
-    requestRangeAnchor,
-    setRequestRangeAnchor,
     timeDate,
     setTimeDate,
     timeStart,
@@ -229,8 +217,6 @@ export function usePlanningInteractionActions({
     setTimeHalfBalance,
     warningDate,
     setWarningDate,
-    recoveryRangeSelecting,
-    setRecoveryRangeDates,
     rangeSelecting,
   } = planningUi;
   const {
@@ -240,13 +226,6 @@ export function usePlanningInteractionActions({
     setCalendarSlide,
     monthSwipeStart,
   } = appShellUi;
-  const {
-    recoveryDatePicking,
-    setRecoveryDatePicking,
-    setRecoveryDraft,
-    setRecoveryCalendarVisible,
-    setRecoveryDialogOpen,
-  } = workTimeUi;
 
   function openDay(date: Date) {
     const key = dateKey(date);
@@ -294,20 +273,6 @@ export function usePlanningInteractionActions({
     setRequestChooser(false);
   }
 
-  function beginRangeSelection() {
-    setSeparatePeople(["leave"]);
-    setSeparateDates(rangePrefillDate ? [rangePrefillDate] : []);
-    setRangePrefillDate(null);
-    setRangeOpen(false);
-    setRangeSelecting(true);
-    setTimeout(
-      () =>
-        document
-          .getElementById("range-selection-panel")
-          ?.scrollIntoView({ behavior: "smooth", block: "start" }),
-      80,
-    );
-  }
   /** Les souhaits à venir deviennent une demande de congé, en CA par défaut :
    *  chaque date peut ensuite changer de nature avant l'enregistrement. */
   /** La sélection d'une date transformée : une journée de la nature
@@ -346,8 +311,6 @@ export function usePlanningInteractionActions({
     setSeparateDates([]);
     setSeparatePeople([]);
     setEditingPeriodId(null);
-    setEditingLegacyPeriod(null);
-    setRangePrefillDate(null);
   }
   function beginMultipleDateSelectionFromDay() {
     if (!dayDate) return;
@@ -417,8 +380,6 @@ export function usePlanningInteractionActions({
       setTimeDate(seedDate);
     }
     setSelections(nextSelections);
-    setRequestRangeMode(false);
-    setRequestRangeAnchor(null);
     setRequestSeedDate(seedDate);
     setWarningDate(start.warningDate);
     setHomeSection("home");
@@ -480,20 +441,9 @@ export function usePlanningInteractionActions({
     const key = dateKey(date);
     if (
       isExchangeDate(key) &&
-      (recoveryRangeSelecting || recoveryDatePicking || rangeSelecting || requestKind)
+      (rangeSelecting || requestKind)
     ) {
       notify("Cette journée appartient à un échange. Modifiez ou supprimez d’abord l’échange complet.");
-      return;
-    }
-    if (recoveryRangeSelecting) {
-      setRecoveryRangeDates((current) => toggleSortedDate(current, key));
-      return;
-    }
-    if (recoveryDatePicking) {
-      setRecoveryDraft((current) => ({ ...current, date: key }));
-      setRecoveryDatePicking(false);
-      setRecoveryCalendarVisible(false);
-      setRecoveryDialogOpen(true);
       return;
     }
     if (calendarDeleteMode) {
@@ -510,31 +460,6 @@ export function usePlanningInteractionActions({
     }
     if (requestKind === "strike") {
       void saveStrikeDateDirect(key);
-      return;
-    }
-    if (requestKind === "leave" && requestRangeMode) {
-      const skip = (candidate: string) => isExchangeDate(candidate) || (!sickRequest && hasExistingAbsence(candidate));
-      if (!requestRangeAnchor) {
-        if (!sickRequest && hasExistingAbsence(key)) {
-          notify(`${longDate(date)} comporte déjà une absence. Modifiez ou retirez-la avant de continuer.`);
-          return;
-        }
-        setRequestRangeAnchor(key);
-        if (getDayInfo(date, group).selectable) {
-          setSelections((current) => ({ ...current, [key]: leaveDay(key, activeType) }));
-        }
-        return;
-      }
-      const dates = selectableDatesInRange(requestRangeAnchor, key, group, skip);
-      setRequestRangeAnchor(null);
-      if (!dates.length) {
-        notify("Aucune journée travaillée disponible sur cette plage.");
-        return;
-      }
-      setSelections((current) => ({
-        ...current,
-        ...Object.fromEntries(dates.map((dateItem) => [dateItem, leaveDay(dateItem, activeType)])),
-      }));
       return;
     }
     // Une date déjà choisie avec un autre type (ou un autre moment de
@@ -662,7 +587,6 @@ export function usePlanningInteractionActions({
   return {
     openDay,
     beginQuickNote,
-    beginRangeSelection,
     cancelRangeSelection,
     beginMultipleDateSelectionFromDay,
     beginWishConversion,
@@ -671,7 +595,6 @@ export function usePlanningInteractionActions({
     confirmWarning,
     commitTime,
     goToday,
-    changePeriod,
     startMonthSwipe,
     endMonthSwipe,
     startCalendarCleanup,

@@ -1235,11 +1235,6 @@ function rangeRowForField(i){
   }
   return null;
 }
-function firstRangeRow(){
-  if(!M || !M.rows) return null;
-  for(var i=0;i<M.rows.length;i++) if(M.rows[i].k==='range' && M.rows[i].f && M.rows[i].t) return M.rows[i];
-  return null;
-}
 function hideRangeHelp(){
   var help=document.getElementById('calRangeHelp');
   if(help) help.classList.remove('on');

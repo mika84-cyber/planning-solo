@@ -4,9 +4,6 @@ import { calendarErrorMessage } from "./calendarApi";
 import { createClientId } from "./clientId";
 import { calculateMecenatVacation, mecenatPayment, type MecenatEntry, type MecenatSignup } from "./mecenat";
 import {
-  defaultRecoveryMinutes,
-  trainingRecoveryMinutes,
-  trainingRecoveryTimes,
   minutesLabel,
   nextPayPeriod,
   OVERTIME_RECOVERY_FACTORS,
@@ -16,12 +13,11 @@ import {
   type RecoveryUse,
   type WorkQuota,
 } from "./overtime";
-import { dateKey, fromKey, getDayInfo, s } from "./planningLogic";
-import { euros, type FormProfile } from "./appModel";
+import { dateKey, fromKey, getDayInfo } from "./planningLogic";
+import { euros } from "./appModel";
 import type {
   MecenatDraft,
   OvertimeDraft,
-  RecoveryDraft,
   SolidarityDraft,
 } from "./useWorkTimeUiState";
 
@@ -39,9 +35,7 @@ export type WorkTimePostBatch = <T = unknown>(
 
 type WorkTimeActionsOptions = {
   demoMode: boolean;
-  userEmail: string;
   group: number;
-  formProfile: FormProfile | null;
   workQuota: WorkQuota;
   recoveryBalanceRemaining: number;
   setOvertimeEntries: SetState<OvertimeEntry[]>;
@@ -54,38 +48,23 @@ type WorkTimeActionsOptions = {
   overtimeDraft: OvertimeDraft;
   solidarityDraft: SolidarityDraft;
   setSolidarityDraft: SetState<SolidarityDraft>;
-  recoveryDraft: RecoveryDraft;
   mecenatDraft: MecenatDraft;
-  trainingRecoveryMode: "manual" | "form";
-  recoveryRangeDates: string[];
-  setRecoveryRangeDates: SetState<string[]>;
-  recoveryRangePrefillDate: string | null;
-  setRecoveryRangePrefillDate: SetState<string | null>;
-  setRecoveryRangeOpen: SetState<boolean>;
-  setRecoveryRangeSelecting: SetState<boolean>;
-  savingOvertime: boolean;
   setSavingOvertime: SetState<boolean>;
   setSavingMecenat: SetState<boolean>;
   setOvertimeDialogOpen: SetState<boolean>;
   setSolidarityDialogOpen: SetState<boolean>;
-  setRecoveryDialogOpen: SetState<boolean>;
   setMecenatDialogOpen: SetState<boolean>;
-  setHomeSection: (section: "home") => void;
   overtimeSaveInFlightRef: BooleanRef;
   mecenatSaveInFlightRef: BooleanRef;
   lastOvertimeSubmissionRef: SubmissionRef;
-  lastRecoverySubmissionRef: SubmissionRef;
   lastMecenatSubmissionRef: SubmissionRef;
-  handoffKey: string;
   notify: (message: string) => void;
   confirmMessage: (message: string) => void;
   confirmAction?: ConfirmAction;
   post: WorkTimePostCalendar;
-  postBatch: WorkTimePostBatch;
 };
 
 type OvertimeResponse = { overtime_entry?: { updated_at?: string } };
-type RecoveryResponse = { recovery_use?: { updated_at?: string } };
 type MecenatResponse = { mecenat_entry?: { updated_at?: string } };
 
 export function validCalendarDate(value: string) {
@@ -102,15 +81,6 @@ export function solidarityMinutes(draft: SolidarityDraft) {
   // faite la nuit ou un dimanche.
   if (draft.basis !== "worked") return typed;
   return Math.round(typed * OVERTIME_RECOVERY_FACTORS.day);
-}
-
-export function recoveryDraftMinutes(draft: RecoveryDraft, quota: WorkQuota = "full") {
-  if (draft.kind === "holiday") return defaultRecoveryMinutes("holiday", quota);
-  if (draft.kind === "training") return quota === "half" ? trainingRecoveryMinutes(quota) : draft.trainingMinutes;
-  if (draft.durationMinutes !== null) return draft.durationMinutes;
-  return Math.round(
-    Number(draft.hours.replace(",", ".")) * 60 + Number(draft.minutes),
-  );
 }
 
 export function overtimeSavePayload(entry: OvertimeEntry) {
@@ -154,17 +124,13 @@ export function mecenatSavePayload(entry: MecenatEntry) {
 
 export function useWorkTimeActions(options: WorkTimeActionsOptions) {
   const {
-    demoMode, userEmail, group, formProfile, workQuota,
-    recoveryBalanceRemaining, setOvertimeEntries, setRecoveryUses, setMecenatEntries,
+    demoMode, group, workQuota, recoveryBalanceRemaining, setOvertimeEntries, setRecoveryUses, setMecenatEntries,
     mecenatSignups, setMecenatSignups, setMecenatDraft, retainedSignupRef,
-    overtimeDraft, solidarityDraft, setSolidarityDraft, recoveryDraft, mecenatDraft,
-    trainingRecoveryMode, recoveryRangeDates, setRecoveryRangeDates,
-    recoveryRangePrefillDate, setRecoveryRangePrefillDate, setRecoveryRangeOpen,
-    setRecoveryRangeSelecting, savingOvertime, setSavingOvertime, setSavingMecenat,
-    setOvertimeDialogOpen, setSolidarityDialogOpen, setRecoveryDialogOpen,
-    setMecenatDialogOpen, setHomeSection, overtimeSaveInFlightRef,
-    mecenatSaveInFlightRef, lastOvertimeSubmissionRef, lastRecoverySubmissionRef,
-    lastMecenatSubmissionRef, handoffKey, notify, confirmMessage, confirmAction = browserConfirm, post, postBatch,
+    overtimeDraft, solidarityDraft, setSolidarityDraft, mecenatDraft,
+    setSavingOvertime, setSavingMecenat, setOvertimeDialogOpen, setSolidarityDialogOpen,
+    setMecenatDialogOpen, overtimeSaveInFlightRef, mecenatSaveInFlightRef,
+    lastOvertimeSubmissionRef, lastMecenatSubmissionRef,
+    notify, confirmMessage, confirmAction = browserConfirm, post,
   } = options;
   const recoveryCreditFor = (entry: OvertimeEntry) =>
     overtimeRecoveryCreditMinutes(entry, (key) => {
@@ -270,120 +236,6 @@ export function useWorkTimeActions(options: WorkTimeActionsOptions) {
       confirmMessage("La déclaration a été supprimée.");
     } catch (error) {
       notify(calendarErrorMessage(error, "La déclaration n’a pas pu être supprimée."));
-    }
-  }
-
-  async function saveRecoveryUse() {
-    if (overtimeSaveInFlightRef.current) return;
-    const minutes = recoveryDraftMinutes(recoveryDraft, workQuota);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(recoveryDraft.date) || minutes <= 0) {
-      notify("Vérifiez la date et la durée de récupération.");
-      return;
-    }
-    if (minutes > recoveryBalanceRemaining) {
-      notify(`Votre solde disponible est de ${minutesLabel(recoveryBalanceRemaining)}.`);
-      return;
-    }
-    if (recoveryDraft.kind === "training" && trainingRecoveryMode === "form") {
-      const times = trainingRecoveryTimes(workQuota, recoveryDraft.trainingMoment || "morning", minutes as 180 | 360);
-      const payload = {
-        version: 1, requestId: createClientId("request"), requestKind: "recovery" as const,
-        ownerKey: userEmail.trim().toLowerCase(), group,
-        createdAt: new Date().toISOString(), profile: formProfile, periods: [],
-        timed: [{ date: recoveryDraft.date, type: "recovery_training", ...times }],
-      };
-      try {
-        localStorage.setItem(handoffKey, JSON.stringify(payload));
-        setRecoveryDialogOpen(false);
-        window.location.href = "/formulaire/index.html?planning=1";
-      } catch {
-        notify("Le formulaire n’a pas pu être préparé. Réessayez.");
-      }
-      return;
-    }
-    const submissionKey = `${recoveryDraft.date}|${minutes}`;
-    if (
-      lastRecoverySubmissionRef.current.key === submissionKey &&
-      Date.now() - lastRecoverySubmissionRef.current.at < 1500
-    ) return;
-    lastRecoverySubmissionRef.current = { key: submissionKey, at: Date.now() };
-    overtimeSaveInFlightRef.current = true;
-    setSavingOvertime(true);
-    try {
-      const localUse: RecoveryUse = {
-        id: createClientId("recovery"), date: recoveryDraft.date, minutes,
-        start: recoveryDraft.kind === "training"
-          ? trainingRecoveryTimes(workQuota, recoveryDraft.trainingMoment || "morning", minutes as 180 | 360).start
-          : recoveryDraft.start || undefined,
-        kind: recoveryDraft.kind === "training" ? "training" : undefined,
-        updatedAt: new Date().toISOString(),
-      };
-      if (!demoMode) {
-        const result = await post<RecoveryResponse>(recoverySavePayload(localUse));
-        localUse.updatedAt = result.recovery_use?.updated_at || localUse.updatedAt;
-      }
-      setRecoveryUses((current) =>
-        current.some((item) => item.id === localUse.id) ? current : [...current, localUse],
-      );
-      setRecoveryDialogOpen(false);
-      confirmMessage(`${minutesLabel(minutes)} de récupération posées.`);
-    } catch (error) {
-      notify(calendarErrorMessage(error, "La récupération n’a pas pu être enregistrée."));
-    } finally {
-      overtimeSaveInFlightRef.current = false;
-      setSavingOvertime(false);
-    }
-  }
-
-  function beginRecoveryRangeSelection() {
-    setRecoveryRangeDates(recoveryRangePrefillDate ? [recoveryRangePrefillDate] : []);
-    setRecoveryRangePrefillDate(null);
-    setRecoveryRangeOpen(false);
-    setRecoveryRangeSelecting(true);
-    setHomeSection("home");
-    window.setTimeout(() =>
-      document.getElementById("recovery-range-selection-panel")
-        ?.scrollIntoView({ behavior: "smooth", block: "start" }), 80,
-    );
-  }
-
-  function cancelRecoveryRangeSelection() {
-    setRecoveryRangeSelecting(false);
-    setRecoveryRangeDates([]);
-    setRecoveryRangePrefillDate(null);
-  }
-
-  async function saveRecoveryRangeDates() {
-    if (!recoveryRangeDates.length || savingOvertime) return;
-    const minutes = recoveryDraftMinutes(recoveryDraft, workQuota);
-    if (!Number.isFinite(minutes) || minutes <= 0) {
-      notify("Vérifiez la durée de récupération.");
-      return;
-    }
-    const totalMinutes = minutes * recoveryRangeDates.length;
-    if (totalMinutes > recoveryBalanceRemaining) {
-      notify(`Ces dates utilisent ${minutesLabel(totalMinutes)}, mais votre solde disponible est de ${minutesLabel(recoveryBalanceRemaining)}.`);
-      return;
-    }
-    setSavingOvertime(true);
-    try {
-      const nowIso = new Date().toISOString();
-      const localUses: RecoveryUse[] = [...recoveryRangeDates].sort().map((date) => ({
-        id: createClientId("recovery"), date, minutes,
-        start: recoveryDraft.kind === "training"
-          ? trainingRecoveryTimes(workQuota, recoveryDraft.trainingMoment || "morning", minutes as 180 | 360).start
-          : recoveryDraft.start || undefined,
-        kind: recoveryDraft.kind === "training" ? "training" : undefined,
-        updatedAt: nowIso,
-      }));
-      if (!demoMode) await postBatch(localUses.map(recoverySavePayload));
-      setRecoveryUses((current) => [...current, ...localUses]);
-      cancelRecoveryRangeSelection();
-      confirmMessage(`${recoveryRangeDates.length} date${s(recoveryRangeDates.length)} de récupération enregistrée${s(recoveryRangeDates.length)} · ${minutesLabel(totalMinutes)} déduites du solde.`);
-    } catch (error) {
-      notify(calendarErrorMessage(error, "Les récupérations n’ont pas pu être enregistrées."));
-    } finally {
-      setSavingOvertime(false);
     }
   }
 
@@ -576,8 +428,7 @@ export function useWorkTimeActions(options: WorkTimeActionsOptions) {
 
   return {
     saveOvertimeEntry, saveSolidarityHours, deleteOvertimeEntry,
-    saveRecoveryUse, beginRecoveryRangeSelection, cancelRecoveryRangeSelection,
-    saveRecoveryRangeDates, deleteRecoveryUse, saveMecenatEntry, deleteMecenatEntry, addMecenatSignup, updateMecenatSignup, deleteMecenatSignup, retainMecenatSignup,
+    deleteRecoveryUse, saveMecenatEntry, deleteMecenatEntry, addMecenatSignup, updateMecenatSignup, deleteMecenatSignup, retainMecenatSignup,
     markMecenatsPaidEarly, deferMecenats, markOvertimePaidEarly,
   };
 }

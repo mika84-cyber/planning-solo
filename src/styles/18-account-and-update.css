@@ -10,10 +10,10 @@
 .account-menu-theme.active .account-menu-switch i { background: #fff; transform: translateX(18px); }
 .account-menu-data small { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; font-weight: 700; }
 .account-menu-data:disabled { cursor: default; opacity: .6; }
-.ar-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--line); padding: 7px 14px; background: var(--surface-soft); font-size: .78rem; }
-.ar-bar label { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-weight: 750; }
-.ar-bar :is(select, button) { min-height: 30px; border: 1px solid var(--border-control); border-radius: 8px; padding: 2px 9px; background: var(--surface); color: var(--text); font: inherit; font-weight: 800; cursor: pointer; }
-.ar-bar button { color: var(--accent); }
+.ar-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; border-bottom: 1px solid var(--line); padding: 7px 14px; background: var(--surface-soft); font-size: .78rem; }
+.ar-step { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-weight: 750; }
+.ar-step b { min-width: 30px; color: var(--text); text-align: center; }
+.ar-bar button { min-height: 30px; min-width: 30px; border: 1px solid var(--border-control); border-radius: 8px; padding: 2px 9px; background: var(--surface); color: var(--accent-strong); font: inherit; font-weight: 800; cursor: pointer; }
 
 /* Mise à jour : une icône au gabarit du compte. La pastille
    n’apparaît que lorsqu’une nouvelle version attend d’être installée. */

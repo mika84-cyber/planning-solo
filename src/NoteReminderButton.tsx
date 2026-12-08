@@ -2,8 +2,6 @@ import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useNotifications } from "./useNotifications";
 
-const HOURS = Array.from({ length: 16 }, (_, i) => i + 7);
-
 type NoteReminderButtonProps = {
   demoMode: boolean;
   notify: (text: string) => void;
@@ -67,14 +65,14 @@ export default function NoteReminderButton({ demoMode, notify, showSuccess, menu
         <span className="account-menu-switch" aria-hidden="true"><i /></span>
       </button>
       {active ? (
-        <div className="ar-bar">
-          <label>
+        <div className="ar-bar" role="group" aria-label="Heure et essai du rappel">
+          <div className="ar-step">
             <span>Heure</span>
-            <select aria-label="Heure du rappel" value={reminder.hour} disabled={notificationBusy} onChange={(e) => void updateReminder({ hour: Number(e.target.value) })}>
-              {HOURS.map((h) => <option key={h} value={h}>{h} h</option>)}
-            </select>
-          </label>
-          <button type="button" disabled={notificationBusy} onClick={() => void sendTestReminder()}>Tester</button>
+            <button type="button" role="menuitem" aria-label="Heure précédente" disabled={notificationBusy || reminder.hour <= 7} onClick={() => void updateReminder({ hour: reminder.hour - 1 })}>−</button>
+            <b>{reminder.hour} h</b>
+            <button type="button" role="menuitem" aria-label="Heure suivante" disabled={notificationBusy || reminder.hour >= 22} onClick={() => void updateReminder({ hour: reminder.hour + 1 })}>+</button>
+          </div>
+          <button type="button" role="menuitem" disabled={notificationBusy} onClick={() => void sendTestReminder()}>Tester</button>
         </div>
       ) : null}
     </>,

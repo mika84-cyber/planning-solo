@@ -3,7 +3,6 @@ import { describe, expect, it, vi } from "vitest";
 import {
   MecenatDialog,
   OvertimeDialog,
-  RecoveryUseDialog,
   SolidarityHoursDialog,
 } from "./WorkTimeDialogs";
 
@@ -81,7 +80,7 @@ describe("fenêtres de temps de travail", () => {
     expect(html).not.toContain("Nombre d’heures");
   });
 
-  it("conserve les quatre parcours et leurs libellés", () => {
+  it("conserve les trois parcours et leurs libellés", () => {
     const overtime = renderToStaticMarkup(
       <OvertimeDialog
         open
@@ -114,71 +113,6 @@ describe("fenêtres de temps de travail", () => {
         onSave={vi.fn()}
       />,
     );
-    const recovery = renderToStaticMarkup(
-      <RecoveryUseDialog
-        open
-        draft={{ date: "2026-08-21", kind: "hours", hours: "2", minutes: "0", start: "", durationMinutes: 480, trainingMinutes: 360 }}
-        setDraft={vi.fn()}
-        group={2}
-        showCalendar
-        remainingMinutes={600}
-        saving={false}
-        onClose={vi.fn()}
-        onSelectInCalendar={vi.fn()}
-        onSave={vi.fn()}
-      />,
-    );
-    const training = renderToStaticMarkup(
-      <RecoveryUseDialog
-        open
-        draft={{ date: "2026-08-21", kind: "training", hours: "2", minutes: "0", start: "", durationMinutes: 480, trainingMinutes: 180 }}
-        setDraft={vi.fn()}
-        group={2}
-        showCalendar={false}
-        remainingMinutes={600}
-        saving={false}
-        onClose={vi.fn()}
-        onSelectInCalendar={vi.fn()}
-        onSave={vi.fn()}
-      />,
-    );
-    const halfTraining = renderToStaticMarkup(
-      <RecoveryUseDialog
-        open
-        draft={{ date: "2026-08-21", kind: "training", hours: "2", minutes: "0", start: "", durationMinutes: 480, trainingMinutes: 180 }}
-        setDraft={vi.fn()}
-        group={2}
-        workQuota="half"
-        showCalendar={false}
-        remainingMinutes={600}
-        saving={false}
-        onClose={vi.fn()}
-        onSelectInCalendar={vi.fn()}
-        onSave={vi.fn()}
-      />,
-    );
-    const recoveryFor = (kind: "day" | "half" | "holiday", workQuota: "full" | "three_quarters" | "half" = "full") => renderToStaticMarkup(
-      <RecoveryUseDialog
-        open
-        draft={{ date: "2026-08-21", kind, hours: "2", minutes: "0", start: "", durationMinutes: kind === "half" ? 240 : 480, trainingMinutes: 360 }}
-        setDraft={vi.fn()}
-        group={2}
-        showCalendar
-        remainingMinutes={600}
-        workQuota={workQuota}
-        saving={false}
-        onClose={vi.fn()}
-        onSelectInCalendar={vi.fn()}
-        onSave={vi.fn()}
-      />,
-    );
-    const day = recoveryFor("day");
-    const half = recoveryFor("half");
-    const holiday = recoveryFor("holiday");
-    const holidayThreeQuarters = recoveryFor("holiday", "three_quarters");
-    const holidayHalf = recoveryFor("holiday", "half");
-    const dayHalf = recoveryFor("day", "half");
-    const halfDayHalf = recoveryFor("half", "half");
 
     expect(overtime).toContain("Déclarer des heures supplémentaires");
     expect(overtime).toContain("Heure de début");
@@ -206,39 +140,6 @@ describe("fenêtres de temps de travail", () => {
     expect(mecenat).toContain("Total brut");
     expect(solidarity).toContain('aria-labelledby="solidarity-hours-title"');
     expect(solidarity).toContain('<h2 id="solidarity-hours-title">Ajouter des heures manuellement</h2>');
-    expect(recovery).toContain("Ajouter une récupération");
-    expect(recovery).toContain("Heures à poser");
-    expect(recovery).toContain('class="overtime-choice-field recovery-duration-field"');
-    expect(recovery).toContain("Récupération sur une formation");
-    expect(recovery).not.toContain("Récupération de formation");
-    expect(recovery).toContain("Type de récupération");
-    expect(recovery).toContain("Récupération de jour férié");
-    expect(recovery).toContain("Récupération sur une formation");
-    expect(recovery).not.toContain("Formation · 6 h");
-    expect(recovery).toContain(">8 h</button>");
-    expect(recovery).toContain(">6 h</button>");
-    expect(recovery).toContain(">4 h</button>");
-    expect(recovery).toContain(">3 h 45</button>");
-    expect(recovery).toContain(">2 h</button>");
-    expect(recovery).toContain("Sélectionner dans le calendrier");
-    expect(recovery).not.toContain("Planning du groupe 2");
-    expect(training).toContain("Journée · 6 h · 10 h–16 h");
-    expect(training).toContain("Matin · 3 h · 10 h–13 h");
-    expect(training).toContain("Après-midi · 3 h · 13 h–16 h");
-    expect(halfTraining).not.toContain("Journée · 6 h");
-    expect(halfTraining).toContain("Matin · 3 h · 10 h–13 h");
-    expect(halfTraining).toContain("Après-midi · 3 h · 13 h–16 h");
-    expect(training).not.toContain("Durée libre");
-    expect(training).not.toContain("Choisir la date sur le planning");
-    expect(training).toContain("Date déjà sélectionnée");
-    expect(day.match(/>(8 h|Durée libre)<\/button>/g)).toEqual([">8 h</button>", ">Durée libre</button>"]);
-    expect(half.match(/>(4 h|Durée libre)<\/button>/g)).toEqual([">4 h</button>", ">Durée libre</button>"]);
-    expect(holiday).toContain(">8 h 15</button>");
-    expect(holidayThreeQuarters).toContain(">6 h 30</button>");
-    expect(holidayHalf).toContain(">4 h</button>");
-    expect(dayHalf).toContain(">3 h 45</button>");
-    expect(halfDayHalf).toContain(">3 h 45</button>");
-    expect(holiday).not.toContain(">8 h</button>");
   });
 });
 

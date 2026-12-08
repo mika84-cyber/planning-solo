@@ -92,7 +92,6 @@ export function usePayUiState() {
   const [payslipFallbackYear, setPayslipFallbackYear] = useState(2026);
   const [payslipRateSamples, setPayslipRateSamples] = useState<Array<{ name: string; reading: PayslipReading }>>([]);
   const [payslipHelpOpen, setPayslipHelpOpen] = useState(false);
-  const [payslipResultDetailsOpen, setPayslipResultDetailsOpen] = useState(false);
   // L'estimation du mois juste avant la lecture de son bulletin.
   const [payEstimateSnapshot, setPayEstimateSnapshot] = useState<PayEstimateSnapshot | null>(null);
   const [paySettingsOpen, setPaySettingsOpen] = useState(false);
@@ -122,7 +121,7 @@ export function usePayUiState() {
     payslipNeedsPeriod, setPayslipNeedsPeriod, payslipPhotoPending, setPayslipPhotoPending,
     payslipFallbackMonth, setPayslipFallbackMonth,
     payslipFallbackYear, setPayslipFallbackYear, payslipRateSamples, setPayslipRateSamples,
-    payslipHelpOpen, setPayslipHelpOpen, payslipResultDetailsOpen, setPayslipResultDetailsOpen,
+    payslipHelpOpen, setPayslipHelpOpen,
     payEstimateSnapshot, setPayEstimateSnapshot,
     paySettingsOpen, setPaySettingsOpen, payAdvancedOpen, setPayAdvancedOpen,
     payDrafts, setPayDrafts, savingPay, setSavingPay,

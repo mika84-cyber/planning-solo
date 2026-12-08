@@ -44,14 +44,14 @@
 html { scroll-padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
 /* Finitions communes des pages et actions ; les états métier du calendrier,
    les couleurs de solde et les actions destructrices conservent leurs styles. */
-.app-shell :is(.primary-action, .validate-button, .save-button):not(.danger):not(.warning-button):not(.update-now-button) {
+.app-shell :is(.primary-action, .save-button):not(.danger):not(.warning-button):not(.update-now-button) {
   border-radius: var(--radius-control);
   background: var(--action-primary);
   color: #fff;
   font-weight: 700;
   box-shadow: 0 3px 9px #273d5812;
 }
-.app-shell :is(.primary-action, .validate-button, .save-button):disabled {
+.app-shell :is(.primary-action, .save-button):disabled {
   opacity: .5;
   box-shadow: none;
   cursor: not-allowed;
@@ -68,7 +68,7 @@ html { scroll-padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
   outline-offset: 0;
 }
 @media (hover: hover) {
-  .app-shell :is(.primary-action, .validate-button, .save-button):not(:disabled):not(.update-now-button):not(.danger):not(.warning-button):hover { background: var(--accent-strong); }
+  .app-shell :is(.primary-action, .save-button):not(:disabled):not(.update-now-button):not(.danger):not(.warning-button):hover { background: var(--accent-strong); }
 }
 @media (max-width: 520px) {
   .leave-tool-tile > b { font-size: .65rem; }

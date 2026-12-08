@@ -280,7 +280,6 @@ export function usePlanningEditorActions({
     separatePeople,
     editingPeriodId,
     setEditingPeriodId,
-    editingLegacyPeriod,
     deletingPeriod,
     setDeletingPeriod,
     setDeletingPeriodDate,
@@ -593,7 +592,7 @@ export function usePlanningEditorActions({
     if (!separateDates.length || !separatePeople.length) return;
     const previousPeriod = editingPeriodId
       ? periods.find((period) => period.id === editingPeriodId) || null
-      : editingLegacyPeriod;
+      : null;
     setSavingRange(true);
     try {
       const saved: LeavePeriod[] = [];
@@ -601,7 +600,6 @@ export function usePlanningEditorActions({
       const operations: Array<Record<string, unknown>> = [];
       const periodResultIndexes: number[] = [];
       const useFastPeriodBatch =
-        !editingLegacyPeriod &&
         !editingPeriodId &&
         separatePeople.length === 1 &&
         separatePeople[0] === "leave";
@@ -660,13 +658,7 @@ export function usePlanningEditorActions({
         }
       }
       if (!demo) {
-        if (editingLegacyPeriod)
-          operations.push({
-            action: "clear-legacy-period",
-            from: editingLegacyPeriod.from,
-            to: editingLegacyPeriod.to,
-          });
-        else if (editingPeriodId)
+        if (editingPeriodId)
           operations.push({
             action: "delete-period",
             id: editingPeriodId,
@@ -718,16 +710,10 @@ export function usePlanningEditorActions({
             updatedAt: period.updated_at,
           });
         }
-      } else if (editingLegacyPeriod) {
-        await clearLegacyPeriod(editingLegacyPeriod);
       }
       setPeriods((current) =>
         [
-          ...current.filter(
-            (period) =>
-              period.id !== editingPeriodId &&
-              (!editingLegacyPeriod || period.id !== editingLegacyPeriod.id),
-          ),
+          ...current.filter((period) => period.id !== editingPeriodId),
           ...saved,
         ].sort((a, b) => a.from.localeCompare(b.from)),
       );

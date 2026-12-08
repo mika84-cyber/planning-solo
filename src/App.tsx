@@ -77,7 +77,6 @@ import {
 import {
   getCalendar,
   postCalendar,
-  postCalendarBatch,
 } from "./calendarApi";
 import {
   emptyEntry,
@@ -97,8 +96,6 @@ import { useRequestArchive } from "./useRequestArchive";
 import {
   DEFAULT_WORK_SCHEDULE,
   usableWorkSchedule,
-  defaultRecoveryMinutes,
-  trainingRecoveryMinutes,
 } from "./overtime";
 import { useToast } from "./useToast";
 import { useAdminUiState } from "./useAdminUiState";
@@ -180,13 +177,11 @@ export default function Home() {
   const workTimeUi = useWorkTimeUiState();
   const {
     setOvertimeDialogOpen, setSolidarityDialogOpen,
-    setRecoveryDialogOpen,
-    setRecoveryDatePicking, trainingRecoveryMode,
     setMecenatDialogOpen, setSavingMecenat,
-    savingOvertime, setSavingOvertime, overtimeDraft,
-    solidarityDraft, setSolidarityDraft, recoveryDraft, setRecoveryDraft,
+    setSavingOvertime, overtimeDraft,
+    solidarityDraft, setSolidarityDraft,
     mecenatDraft, setMecenatDraft, retainedSignupRef, overtimeSaveInFlightRef, mecenatSaveInFlightRef,
-    lastOvertimeSubmissionRef, lastRecoverySubmissionRef, lastMecenatSubmissionRef,
+    lastOvertimeSubmissionRef, lastMecenatSubmissionRef,
   } = workTimeUi;
   const planningUi = usePlanningUiState();
   const {
@@ -194,8 +189,6 @@ export default function Home() {
     dayPersonalLeave,
     setSavingDay,
     rangeSelecting, separateDates,
-    setRecoveryRangeOpen, recoveryRangeSelecting, setRecoveryRangeSelecting,
-    recoveryRangePrefillDate, setRecoveryRangePrefillDate, recoveryRangeDates, setRecoveryRangeDates,
     setRequestChooser, requestChooserDate, setRequestChooserDate, directDurationSave, setDirectDurationSave, timeDate,
     requestKind, setRequestKind, setSickRequest,
     selections, setSelections, setTimeDate,
@@ -246,7 +239,6 @@ export default function Home() {
     setPayslipImportResult, setPayslipImportMode,
     setPayslipNeedsPeriod, setPayslipPhotoPending, payslipFallbackMonth, setPayslipFallbackMonth,
     payslipFallbackYear, setPayslipFallbackYear, payslipRateSamples, setPayslipRateSamples,
-    setPayslipResultDetailsOpen,
     payDrafts, setPayDrafts, setSavingPay,
   } = payUi;
   const appShellUi = useAppShellUiState();
@@ -537,13 +529,11 @@ export default function Home() {
   const showCalendarWorkspace =
     homeSection === "home" ||
     Boolean(requestKind) ||
-    rangeSelecting ||
-    recoveryRangeSelecting;
+    rangeSelecting;
 
   const {
     openDay,
     beginQuickNote,
-    beginRangeSelection,
     cancelRangeSelection,
     beginMultipleDateSelectionFromDay,
     beginWishConversion,
@@ -559,7 +549,6 @@ export default function Home() {
   } = usePlanningInteractionActions({
     planningUi,
     appShellUi,
-    workTimeUi,
     entries,
     group,
     view,
@@ -586,10 +575,6 @@ export default function Home() {
     saveOvertimeEntry,
     saveSolidarityHours,
     deleteOvertimeEntry,
-    saveRecoveryUse,
-    beginRecoveryRangeSelection,
-    cancelRecoveryRangeSelection,
-    saveRecoveryRangeDates,
     deleteRecoveryUse,
     saveMecenatEntry,
     deleteMecenatEntry, addMecenatSignup, updateMecenatSignup, deleteMecenatSignup, retainMecenatSignup,
@@ -598,9 +583,7 @@ export default function Home() {
     markOvertimePaidEarly,
   } = useWorkTimeActions({
     demoMode,
-    userEmail,
     group,
-    formProfile,
     workQuota,
     recoveryBalanceRemaining: recoveryBalance.remaining,
     setOvertimeEntries,
@@ -613,34 +596,20 @@ export default function Home() {
     overtimeDraft,
     solidarityDraft,
     setSolidarityDraft,
-    recoveryDraft,
     mecenatDraft,
-    trainingRecoveryMode,
-    recoveryRangeDates,
-    setRecoveryRangeDates,
-    recoveryRangePrefillDate,
-    setRecoveryRangePrefillDate,
-    setRecoveryRangeOpen,
-    setRecoveryRangeSelecting,
-    savingOvertime,
     setSavingOvertime,
     setSavingMecenat,
     setOvertimeDialogOpen,
     setSolidarityDialogOpen,
-    setRecoveryDialogOpen,
     setMecenatDialogOpen,
-    setHomeSection,
     overtimeSaveInFlightRef,
     mecenatSaveInFlightRef,
     lastOvertimeSubmissionRef,
-    lastRecoverySubmissionRef,
     lastMecenatSubmissionRef,
-    handoffKey: HANDOFF_KEY,
     notify,
     confirmMessage: confirm,
     confirmAction,
     post: postCalendar,
-    postBatch: postCalendarBatch,
   });
   const {
     editDayLeavePeriod,
@@ -678,8 +647,6 @@ export default function Home() {
     setRequestKind(null);
     setSickRequest(false);
     setSelections({});
-    planningUi.setRequestRangeMode(false);
-    planningUi.setRequestRangeAnchor(null);
     setWarningDate(null);
     setTimeDate(null);
   }
@@ -754,10 +721,7 @@ export default function Home() {
     const schoolVacation = visibleSchoolVacations.find(
       ({ from, to }) => key >= from && key <= to,
     );
-    const inPendingRange = Boolean(
-      (rangeSelecting && separateDates.includes(key)) ||
-        (recoveryRangeSelecting && recoveryRangeDates.includes(key)),
-    );
+    const inPendingRange = Boolean(rangeSelecting && separateDates.includes(key));
     return (
       <PlanningDayCell
         key={key}
@@ -775,7 +739,6 @@ export default function Home() {
         showNotes={showNotes}
         inPendingRange={inPendingRange}
         rangeSelecting={rangeSelecting}
-        recoveryRangeSelecting={recoveryRangeSelecting}
         exceptionalClosure={exceptionalClosureFor(key)}
         exchange={workExchangeForDate(entries, key)}
         workAccident={periods.some((period) => period.leaveType === "work_accident" && key >= period.from && key <= period.to)}
@@ -827,7 +790,6 @@ export default function Home() {
     setPayslipNeedsPeriod,
     setPayslipPhotoPending,
     setPayslipImportBusy,
-    setPayslipResultDetailsOpen,
     baseSalary,
     ifse,
     otherFixed,
@@ -1077,7 +1039,6 @@ export default function Home() {
         monthSchoolVacations={monthSchoolVacations}
         shell={appShellUi}
         planning={planningUi}
-        workTime={workTimeUi}
         request={{
           selectedList, selectedCounts, leaveRemainingByType, leaveRemainingByYear, leaveSelectionOverBalance,
           cetRemaining: formProfile?.cetAccount?.enabled ? Math.max(0, cetBalance(formProfile.cetAccount) - cetPlannedLeaveDays) : 0,
@@ -1095,7 +1056,7 @@ export default function Home() {
         renderDay={renderDay}
         actions={{
           openRequestChooser, beginRequest, cancelRangeSelection, goToday, startMonthSwipe, endMonthSwipe,
-          cancelRecoveryRangeSelection, saveRecoveryRangeDates, saveSeparateLeaveDates,
+          saveSeparateLeaveDates,
         }}
       />
       <PlanningDialogLayer
@@ -1137,42 +1098,13 @@ export default function Home() {
         toast={toastUi}
         confirmDialog={confirmDialog}
         group={group}
-        workQuota={workQuota}
         workSchedule={usableWorkSchedule(formProfile?.workSchedule) ?? DEFAULT_WORK_SCHEDULE}
         mecenatCalculation={mecenatDraftCalculation}
         mecenatWarnings={mecenatWarnings}
         overtimePayPreview={overtimePayPreview}
-        recoveryRemainingMinutes={recoveryBalance.remaining}
-        onStartRangeSelection={beginRangeSelection}
         onSaveMecenat={() => void saveMecenatEntry()}
         onSaveOvertime={() => void saveOvertimeEntry()}
         onSaveSolidarityHours={() => void saveSolidarityHours()}
-        onChangeRecoveryRangeKind={(kind) =>
-          setRecoveryDraft((current) => ({
-            ...current,
-            kind,
-            durationMinutes: defaultRecoveryMinutes(kind, workQuota),
-            trainingMinutes:
-              kind === "training"
-                ? trainingRecoveryMinutes(workQuota)
-                : current.trainingMinutes,
-          }))
-        }
-        onCloseRecoveryRange={() => {
-          setRecoveryRangeOpen(false);
-          setRecoveryRangePrefillDate(null);
-        }}
-        onStartRecoveryRangeSelection={beginRecoveryRangeSelection}
-        onSelectRecoveryInCalendar={() => {
-          setRecoveryDialogOpen(false);
-          setRecoveryDatePicking(true);
-          setHomeSection("home");
-                window.setTimeout(
-            () => document.querySelector(".month-card")?.scrollIntoView({ behavior: "smooth", block: "center" }),
-            0,
-          );
-        }}
-        onSaveRecoveryUse={() => void saveRecoveryUse()}
         onConfirmTime={commitTime}
         onConfirmNonWorkingDay={confirmWarning}
         onDeletePeriod={deleteLeavePeriod}

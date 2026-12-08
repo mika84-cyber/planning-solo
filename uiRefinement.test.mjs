@@ -134,13 +134,9 @@ describe("finitions d’interface", () => {
     expect(leaveForm).toContain("planning:public-demo-until");
   });
 
-  it("hiérarchise les actions CET et met en valeur les heures de récupération", () => {
+  it("hiérarchise les actions CET", () => {
     expect(css.mentions(".cet-toolbar .secondary-button")).toBe(true);
     expect(css.declares("background", "var(--surface)")).toBe(true);
-    // « Heures à poser » (une date) et « Heures à poser pour chaque date »
-    // (plusieurs) : tests de rendu dans src/WorkTimeDialogs.test.tsx et
-    // src/PlanningCommandCenter.test.tsx.
-    expect(css.mentions(".recovery-duration-field .recovery-duration-choice button.active")).toBe(true);
   });
 
   it("affiche le CET en rubrique ouverte et distingue la rubrique Autre", () => {
@@ -507,15 +503,6 @@ describe("finitions d’interface", () => {
     expect(app).toContain('<div className="day-action-grid">');
     expect(app).toContain('className="day-note-tile"');
     expect(app).not.toContain('role="tablist" aria-label="Contenu de la journée"');
-    expect(workTimeDialogs).toContain('[480, "8 h"], [360, "6 h"], [240, "4 h"], [225, "3 h 45"], [120, "2 h"]');
-    expect(workTimeDialogs).toContain('defaultRecoveryMinutes(draft.kind, effectiveQuota)');
-    expect(workTimeDialogs).toContain('draft.kind === "holiday" ? [] : [[null, "Durée libre"]]');
-    expect(workTimeDialogs).toContain('defaultRecoveryMinutes(kind, effectiveQuota)');
-    expect(workTimeDialogs).toContain("getDayInfo(chosenDate, group)");
-    expect(workTimeDialogs).toContain("Sélectionner dans le calendrier");
-    expect(workTimeDialogs).toContain("Ajouter une récupération");
-    expect(workTimeDialogs).toContain("Type de récupération");
-    expect(app).toContain("recoveryDatePicking");
     expect(app).toContain('? "CA"');
     expect(app).toContain('? "RTT"');
     expect(app).toContain('? "FRA"');
@@ -629,8 +616,6 @@ describe("finitions d’interface", () => {
 
   it("aère l’arrêt maladie", () => {
     expect(app).toContain("sick-request-panel");
-    expect(css.mentions(".sick-request-options .request-option-group")).toBe(true);
-    expect(css.declares("grid-template-columns", "minmax(180px, 0.62fr) minmax(240px, 1.38fr)")).toBe(true);
   });
 
   it("ne garde aucune trace de la vue annuelle", () => {
@@ -709,7 +694,6 @@ describe("finitions d’interface", () => {
     expect(css.declaresProperty("--app-frame-soft")).toBe(true);
     expect(css.mentions(".cet-subsection")).toBe(true);
     expect(css.declarations(".leave-balances-direct .leave-balance-grid button").border).toBe("1px solid var(--border-card)");
-    expect(css.mentions(".request-option-group")).toBe(true);
   });
 
   it("garde l’ordre des tuiles de soldes sur les grands écrans", () => {

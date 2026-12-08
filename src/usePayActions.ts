@@ -147,7 +147,6 @@ type PayActionsOptions = {
   setPayslipNeedsPeriod: SetState<boolean>;
   setPayslipPhotoPending: SetState<boolean>;
   setPayslipImportBusy: SetState<boolean>;
-  setPayslipResultDetailsOpen: SetState<boolean>;
   baseSalary: number;
   ifse: number;
   otherFixed: number;
@@ -410,7 +409,6 @@ export function usePayActions(options: PayActionsOptions) {
     setPayslipNeedsPeriod,
     setPayslipPhotoPending,
     setPayslipImportBusy,
-    setPayslipResultDetailsOpen,
     baseSalary,
     ifse,
     otherFixed,
@@ -722,7 +720,6 @@ export function usePayActions(options: PayActionsOptions) {
     });
     setPayView(localDate(payslipFallbackYear, payslipFallbackMonth, 1));
     setPayslipNeedsPeriod(false);
-    setPayslipResultDetailsOpen(false);
   }
 
   function grossForMonth(index: number) {
@@ -783,7 +780,6 @@ export function usePayActions(options: PayActionsOptions) {
     // abouti : un échec ne fait pas perdre la vérification déjà faite.
     if (mode === "verify" && !previousPages.length) {
       setPayslipCheck(null);
-      setPayslipResultDetailsOpen(false);
       setPayslipPhotoPending(false);
     }
     if (!files.length && !(completePhotos && previousPages.length)) return;

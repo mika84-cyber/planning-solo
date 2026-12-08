@@ -254,19 +254,6 @@ export function noteDisplayLines(value: string) {
   });
 }
 
-/** « Ajouter une note » : un point rond marque le début de l'ajout, une ligne
- *  vide le sépare du reste. Les lignes déjà écrites reçoivent le leur aussi :
- *  sans quoi la première se distinguerait des suivantes sans raison. */
-export function appendNoteBullet(current: string) {
-  const previous = current
-    .split("\n")
-    .map((line) => line.trim())
-    .filter(Boolean)
-    .map((line) => (/^[•>]/.test(line) ? line : `• ${line.replace(/^[–—-]\s+/, "")}`))
-    .join("\n\n");
-  return `${previous}\n\n• `;
-}
-
 /** Recompose le champ texte enregistré à partir de notes distinctes. */
 export function serializeNoteItems(items: string[]) {
   const clean = items

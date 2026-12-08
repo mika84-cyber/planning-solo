@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { ManualAdjustmentsDialog, RangeLeaveDialog } from "./LeaveDialogs";
+import { ManualAdjustmentsDialog } from "./LeaveDialogs";
 
 describe("fenêtres de congés", () => {
   it("conserve les reprises annuelles et les quatre périodes de dimanches", () => {
@@ -56,23 +56,5 @@ describe("fenêtres de congés", () => {
     expect(filled).toContain("5,5 jours de congé");
     expect(filled).toContain("2 dimanches");
     expect(filled).toContain("Tout remettre à 0");
-  });
-
-  it("conserve le choix manuel d’une période", () => {
-    const html = renderToStaticMarkup(
-      <RangeLeaveDialog
-        open
-        leaveType="annual"
-        setLeaveType={vi.fn()}
-        halfMoment="morning"
-        setHalfMoment={vi.fn()}
-        onClose={vi.fn()}
-        onStartSelection={vi.fn()}
-      />,
-    );
-
-    expect(html).toContain("Ajouter une période de congés");
-    expect(html).toContain("Congés courants");
-    expect(html).toContain("Sélectionner dans le calendrier");
   });
 });

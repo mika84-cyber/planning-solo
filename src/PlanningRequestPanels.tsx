@@ -14,30 +14,6 @@ import {
   type LeaveHours,
 } from "./planningLogic";
 
-/** Invite à toucher une date du calendrier pour situer une récupération. */
-export function RecoveryDatePickingPanel({
-  open,
-  onCancel,
-}: {
-  open: boolean;
-  onCancel: () => void;
-}) {
-  if (!open) return null;
-
-  return (
-    <section className="request-panel recovery-date-picking-panel" aria-label="Sélection de la date de récupération">
-      <div>
-        <span className="step-label">Récupération</span>
-        <h2>Sélectionnez une date dans le calendrier</h2>
-        <p>Le cycle de votre groupe est affiché normalement. Touchez la date souhaitée pour continuer.</p>
-      </div>
-      <button className="text-button danger" type="button" onClick={onCancel}>
-        Annuler la sélection
-      </button>
-    </section>
-  );
-}
-
 /** Soldes montrés sous les types qui en ont un. */
 export type RequestChooserBalances = {
   year: number;

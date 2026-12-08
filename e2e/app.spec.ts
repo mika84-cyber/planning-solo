@@ -429,6 +429,13 @@ test("le coup d’œil donne le prochain férié travaillé, même l’année su
   await expect(holiday).toContainText("Prochain férié travaillé");
   await expect(holiday).toContainText("le 16/05/27");
   await expect(holiday).toContainText("Dimanche de Pentecôte");
+  // Vérifier aussi sur les largeurs mobiles 401–418 px que « Dimanche de Pentecôte » n’est pas coupé.
+  const holidayName = holiday.locator(".today-block-note");
+  for (const width of [401, 410, 418]) {
+    await page.setViewportSize({ width, height: 844 });
+    const clipped = await holidayName.evaluate((el) => el.scrollWidth > el.clientWidth + 1);
+    expect(clipped, `Nom du férié coupé à ${width} px`).toBe(false);
+  }
   await holiday.click();
   await expect(page.getByRole("dialog")).toContainText("16 mai 2027");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -1618,10 +1625,19 @@ test("une demi-journée reste le prochain jour travaillé et y est précisée", 
   }, nextWorkKey);
   await prepareDemo(page);
 
-  const closureLabel = getDayInfo(nextWork, 2).kind === "training" ? "Formation · " : "";
+  const nextWorkKind = getDayInfo(nextWork, 2).kind;
+  const closureLabel = nextWorkKind === "training" ? "Formation · " : "";
+  const coGroups = coWorkingGroupsForDate(nextWork, 2);
+  const groupLabel = coGroups.length === 1
+    ? ` · Avec le groupe ${coGroups[0]}`
+    : coGroups.length > 1
+      ? ` · Avec les groupes ${coGroups.join(" et ")}`
+      : nextWorkKind === "work"
+        ? " · Sans autre groupe programmé"
+        : "";
   // La date en bas à droite et le détail à gauche.
   await expect(page.locator(".today-next-work strong")).toHaveText(nextWorkDayLabel(nextWork));
-  await expect(page.locator(".today-next-work .today-block-note")).toHaveText(`${closureLabel}1/2 journée matin`);
+  await expect(page.locator(".today-next-work .today-block-note")).toHaveText(`${closureLabel}1/2 journée matin${groupLabel}`);
 });
 
 test("Aujourd’hui conserve le groupe pendant la demi-journée travaillée", async ({ page }) => {
@@ -2610,6 +2626,9 @@ test("le menu du compte garde Mes données, l’installation et la messagerie", 
 
   const accountMenu = await openAccountMenu(page);
   await expect(accountMenu.getByRole("menuitem")).toHaveText([
+    "−",
+    "+",
+    "Tester",
     /^Mon profil/,
     "Mes données",
     /^Installer l’application/,
@@ -5895,6 +5914,8 @@ test("une formation utilise le bon nombre d’heures et apparaît en REC", async
   const balanceDialog = page.getByRole("dialog", { name: "Ajouter des heures manuellement" });
   await balanceDialog.getByLabel("Heures").fill("10");
   await balanceDialog.getByRole("button", { name: "Ajouter au solde" }).click();
+  // Sur iPhone, attendre la fermeture complète du fond de fenêtre avant « Retour ».
+  await expect(balanceDialog).toHaveCount(0);
 
   await goToSection(page, "home");
   await page.locator(".planning-leave-panel .planning-leave-action").click();
@@ -6390,18 +6411,18 @@ test("les choix principaux et ceux d’une date suivent l’ordre demandé", asy
   const choiceButtons = chooser.locator(".request-choice-families .request-choice-row");
   await expect(choiceButtons.locator("strong")).toHaveText([
     "Congés annuels", "RTT", "Fractionnement", "CET", "Récupération",
-    "Maladie", "Garde d’enfant", "Jour exceptionnel", "Divers", "Grève",
+    "Congé souhaité", "Maladie", "Garde d’enfant", "Jour exceptionnel", "Divers", "Grève",
   ]);
   // Une pastille de couleur différente par type.
   const dotColors = await choiceButtons.locator("i")
     .evaluateAll((dots) => dots.map((dot) => getComputedStyle(dot).backgroundColor));
-  expect(new Set(dotColors).size).toBe(10);
-  // Toutes les lignes ont la même hauteur, et les deux listes autant de lignes.
+  expect(new Set(dotColors).size).toBe(11);
+  // Toutes les lignes ont la même hauteur ; 5 types à solde et 6 absences/repères.
   const rowHeights = await choiceButtons
     .evaluateAll((buttons) => buttons.map((button) => button.getBoundingClientRect().height));
   expect(Math.max(...rowHeights) - Math.min(...rowHeights)).toBeLessThanOrEqual(1);
   await expect(chooser.locator(".request-family-balance .request-choice-row")).toHaveCount(5);
-  await expect(chooser.locator(".request-family-absence .request-choice-row")).toHaveCount(5);
+  await expect(chooser.locator(".request-family-absence .request-choice-row")).toHaveCount(6);
   for (const button of await choiceButtons.all()) {
     await button.scrollIntoViewIfNeeded();
     await expect(button).toBeInViewport();
@@ -7665,15 +7686,15 @@ test("le groupe, les notes, les sauvegardes et le retour du formulaire restent a
   const reminderToggle = accountMenu.getByRole("menuitemcheckbox", { name: /Rappel veille de note/ });
   await expect(reminderToggle).toHaveAttribute("aria-checked", "true");
   await expect(reminderToggle).toContainText("La veille à 20 h");
-  const reminderHour = accountMenu.getByLabel("Heure du rappel");
-  await reminderHour.selectOption("19");
+  const reminderPrev = accountMenu.getByRole("menuitem", { name: "Heure précédente" });
+  await reminderPrev.click();
   await expect(reminderToggle).toContainText("La veille à 19 h");
-  await accountMenu.getByRole("button", { name: "Tester" }).click();
+  await accountMenu.getByRole("menuitem", { name: "Tester" }).click();
   await expect(page.getByText(/rappel prévu la veille à 19 h/i)).toBeVisible();
   await reminderToggle.click();
   await expect(reminderToggle).toHaveAttribute("aria-checked", "false");
   await expect(reminderToggle).toContainText("En pause");
-  await expect(reminderHour).toHaveCount(0);
+  await expect(reminderPrev).toHaveCount(0);
 
   await accountMenu.getByRole("menuitem", { name: "Mes données" }).click();
   await expect(page.getByRole("dialog")).toContainText(/sauvegarde|données/i);

@@ -27,20 +27,13 @@ export function usePlanningUiState() {
   const [leaveRangeFrom, setLeaveRangeFrom] = useState("");
   const [leaveRangeTo, setLeaveRangeTo] = useState("");
   const [savingDay, setSavingDay] = useState(false);
-  const [rangeOpen, setRangeOpen] = useState(false);
-  const [rangePrefillDate, setRangePrefillDate] = useState<string | null>(null);
   const [rangeLeaveType, setRangeLeaveType] = useState<LeaveType>("annual");
   const [rangeHalfMoment, setRangeHalfMoment] = useState<HalfMoment>("morning");
   const [rangeHalfBalance, setRangeHalfBalance] = useState<HalfBalance>("annual");
   const [rangeSelecting, setRangeSelecting] = useState(false);
   const [separateDates, setSeparateDates] = useState<string[]>([]);
-  const [recoveryRangeOpen, setRecoveryRangeOpen] = useState(false);
-  const [recoveryRangeSelecting, setRecoveryRangeSelecting] = useState(false);
-  const [recoveryRangePrefillDate, setRecoveryRangePrefillDate] = useState<string | null>(null);
-  const [recoveryRangeDates, setRecoveryRangeDates] = useState<string[]>([]);
   const [separatePeople, setSeparatePeople] = useState<MultiDatePerson[]>([]);
   const [editingPeriodId, setEditingPeriodId] = useState<string | null>(null);
-  const [editingLegacyPeriod, setEditingLegacyPeriod] = useState<LeavePeriod | null>(null);
   const [deletingPeriod, setDeletingPeriod] = useState<LeavePeriod | null>(null);
   const [deletingPeriodDate, setDeletingPeriodDate] = useState<string | null>(null);
   const [savingRange, setSavingRange] = useState(false);
@@ -59,9 +52,6 @@ export function usePlanningUiState() {
   // Les heures posées le matin et l'après-midi, chacun les siennes.
   const [leaveHours, setLeaveHours] = useState<LeaveHoursByMoment>(emptyLeaveHours);
   const [selections, setSelections] = useState<Record<string, SelectedDay>>({});
-  // Mode plage (début → fin en 2 clics) pendant une demande de congé.
-  const [requestRangeMode, setRequestRangeMode] = useState(false);
-  const [requestRangeAnchor, setRequestRangeAnchor] = useState<string | null>(null);
   const [timeDate, setTimeDate] = useState<string | null>(null);
   const [timeStart, setTimeStart] = useState("09:15");
   // Gardé d'une date à l'autre : plusieurs demi-journées de RTT se posent
@@ -77,18 +67,14 @@ export function usePlanningUiState() {
     dayLeaveType, setDayLeaveType, dayHalfMoment, setDayHalfMoment, dayHalfBalance, setDayHalfBalance,
     dayHolidayPay, setDayHolidayPay, leaveRangeEnabled, setLeaveRangeEnabled,
     leaveRangeFrom, setLeaveRangeFrom, leaveRangeTo, setLeaveRangeTo, savingDay, setSavingDay,
-    rangeOpen, setRangeOpen, rangePrefillDate, setRangePrefillDate,
     rangeLeaveType, setRangeLeaveType, rangeHalfMoment, setRangeHalfMoment, rangeHalfBalance, setRangeHalfBalance,
     rangeSelecting, setRangeSelecting, separateDates, setSeparateDates,
-    recoveryRangeOpen, setRecoveryRangeOpen, recoveryRangeSelecting, setRecoveryRangeSelecting,
-    recoveryRangePrefillDate, setRecoveryRangePrefillDate, recoveryRangeDates, setRecoveryRangeDates,
     separatePeople, setSeparatePeople, editingPeriodId, setEditingPeriodId,
-    editingLegacyPeriod, setEditingLegacyPeriod, deletingPeriod, setDeletingPeriod, deletingPeriodDate, setDeletingPeriodDate,
+    deletingPeriod, setDeletingPeriod, deletingPeriodDate, setDeletingPeriodDate,
     savingRange, setSavingRange, requestChooser, setRequestChooser,
     requestChooserDate, setRequestChooserDate, requestSeedDate, setRequestSeedDate, directDurationSave, setDirectDurationSave,
     requestKind, setRequestKind, sickRequest, setSickRequest, savingRequest, setSavingRequest,
     activeType, setActiveType, leaveMoment, setLeaveMoment, leaveHours, setLeaveHours, selections, setSelections,
-    requestRangeMode, setRequestRangeMode, requestRangeAnchor, setRequestRangeAnchor,
     timeDate, setTimeDate,
     timeStart, setTimeStart, timeEnd, setTimeEnd, timeHalfBalance, setTimeHalfBalance, warningDate, setWarningDate,
   };

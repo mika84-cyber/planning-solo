@@ -333,26 +333,6 @@ dialog.confirm-dialog .modal-card {
     padding: 15px 13px;
     border-radius: 18px;
   }
-  .request-heading {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-  .request-heading h2 {
-    font-size: 19px;
-  }
-  .type-tabs {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    width: 100%;
-  }
-  .type-tabs button {
-    min-width: 0;
-    padding: 7px 9px;
-    font-size: 11px;
-  }
-  .validate-button {
-    width: 100%;
-  }
   .range-selection-panel {
     align-items: stretch;
     flex-direction: column;
@@ -470,9 +450,6 @@ dialog.confirm-dialog .modal-card {
 @media (max-width: 370px) {
   .app-shell {
     --page-gutter: 5px;
-  }
-  .type-tabs {
-    grid-template-columns: 1fr;
   }
   .legend {
     grid-column: 1;

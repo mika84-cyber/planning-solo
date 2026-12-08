@@ -1,4 +1,3 @@
-import type { Dispatch, SetStateAction } from "react";
 import { CalendarCleanupPanel } from "./CalendarCleanup";
 import { SchoolVacationSettings } from "./SchoolVacationUi";
 import { dayCountLabel } from "./appModel";
@@ -10,8 +9,6 @@ import {
   type LeaveType,
   type MultiDatePerson,
 } from "./planningLogic";
-import type { RecoveryDraft } from "./useWorkTimeUiState";
-import { defaultRecoveryMinutes, minutesLabel, type WorkQuota } from "./overtime";
 
 
 type WorkedDaySummary = {
@@ -36,19 +33,11 @@ type WorkedDaysData = {
 
 type PlanningCommandCenterProps = {
   isHome: boolean;
-  workQuota?: WorkQuota;
   workedDays: WorkedDaysData;
   showSchoolVacations: boolean;
   schoolZone: SchoolZone;
   onShowSchoolVacationsChange: (visible: boolean) => void;
   onSchoolZoneChange: (zone: SchoolZone) => void;
-  recoveryRangeSelecting: boolean;
-  recoveryDraft: RecoveryDraft;
-  setRecoveryDraft: Dispatch<SetStateAction<RecoveryDraft>>;
-  recoveryRangeDates: string[];
-  savingOvertime: boolean;
-  onCancelRecoveryRange: () => void;
-  onSaveRecoveryRange: () => void;
   rangeSelecting: boolean;
   separatePeople: MultiDatePerson[];
   rangeLeaveType: LeaveType;
@@ -68,19 +57,11 @@ type PlanningCommandCenterProps = {
 
 export function PlanningCommandCenter({
   isHome,
-  workQuota = "full",
   workedDays,
   showSchoolVacations,
   schoolZone,
   onShowSchoolVacationsChange,
   onSchoolZoneChange,
-  recoveryRangeSelecting,
-  recoveryDraft,
-  setRecoveryDraft,
-  recoveryRangeDates,
-  savingOvertime,
-  onCancelRecoveryRange,
-  onSaveRecoveryRange,
   rangeSelecting,
   separatePeople,
   rangeLeaveType,
@@ -162,88 +143,6 @@ export function PlanningCommandCenter({
       {/* Les trois chiffres du mois et les vacances scolaires sont posés à
           même la page, sans volet à déplier. */}
       <div className="planning-settings-body">{reglagesDuPlanning}</div>
-
-      {recoveryRangeSelecting ? (
-        <section className="range-selection-panel recovery" id="recovery-range-selection-panel">
-          <div>
-            <span className="step-label">
-              Choix des dates · {({
-                day: "Récupération en journée",
-                half: "Récupération en demi-journée",
-                hours: "Récupération en heures",
-                holiday: "Récupération de jour férié",
-                training: "Récupération sur une formation",
-              } as const)[recoveryDraft.kind]}
-            </span>
-            <h2>{recoveryRangeDates.length} {recoveryRangeDates.length > 1 ? "dates sélectionnées" : "date sélectionnée"}</h2>
-            <p>Changez de mois si nécessaire et touchez chaque date pour l’ajouter ou la retirer.</p>
-            <fieldset className="overtime-choice-field recovery-range-duration recovery-duration-field">
-              <legend>Heures à poser pour chaque date</legend>
-              <div className="recovery-duration-choice">
-                {recoveryDraft.kind === "training" ? (
-                  ([
-                    ...(workQuota === "half" ? [] : [["morning", 360, "Journée · 6 h · 10 h–16 h"]] as const),
-                    ["morning", 180, "Matin · 3 h · 10 h–13 h"],
-                    ["afternoon", 180, "Après-midi · 3 h · 13 h–16 h"],
-                  ] as const).map(([value, minutes, label]) => (
-                    <button key={`${value}-${minutes}`} type="button" className={(recoveryDraft.trainingMoment || "morning") === value && recoveryDraft.trainingMinutes === minutes ? "active" : ""} onClick={() => setRecoveryDraft((current) => ({ ...current, trainingMoment: value, trainingMinutes: minutes }))}>{label}</button>
-                  ))
-                ) : ((recoveryDraft.kind === "hours"
-                  ? [[480, "8 h"], [360, "6 h"], [240, "4 h"], [225, "3 h 45"], [120, "2 h"]] as const
-                  : [[defaultRecoveryMinutes(recoveryDraft.kind, workQuota), minutesLabel(defaultRecoveryMinutes(recoveryDraft.kind, workQuota))], ...(recoveryDraft.kind === "holiday" ? [] : [[null, "Durée libre"]] as const)]
-                ) as ReadonlyArray<readonly [number | null, string]>).map(([value, label]) => (
-                  <button
-                    key={value ?? "custom"}
-                    type="button"
-                    className={recoveryDraft.durationMinutes === value ? "active" : ""}
-                    onClick={() => setRecoveryDraft((current) => ({ ...current, durationMinutes: recoveryDraft.kind === "holiday" ? defaultRecoveryMinutes("holiday", workQuota) : value }))}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </fieldset>
-            {recoveryDraft.kind !== "training" && recoveryDraft.durationMinutes === null ? (
-              <div className="overtime-duration-grid recovery-custom-duration">
-                <label>
-                  <span>Heures</span>
-                  <input
-                    type="number"
-                    min="0"
-                    step="0.25"
-                    inputMode="decimal"
-                    value={recoveryDraft.hours}
-                    onChange={(event) => setRecoveryDraft((current) => ({ ...current, hours: event.target.value }))}
-                  />
-                </label>
-                <label>
-                  <span>Minutes</span>
-                  <input
-                    type="number"
-                    min="0"
-                    max="59"
-                    step="5"
-                    inputMode="numeric"
-                    value={recoveryDraft.minutes}
-                    onChange={(event) => setRecoveryDraft((current) => ({ ...current, minutes: event.target.value }))}
-                  />
-                </label>
-              </div>
-            ) : null}
-          </div>
-          <div className="range-selection-actions">
-            <button className="secondary-button" type="button" onClick={onCancelRecoveryRange}>Annuler</button>
-            <button
-              className="save-button"
-              type="button"
-              onClick={onSaveRecoveryRange}
-              disabled={!recoveryRangeDates.length || savingOvertime}
-            >
-              {savingOvertime ? "Synchronisation…" : "Enregistrer toutes les dates"}
-            </button>
-          </div>
-        </section>
-      ) : null}
 
       {rangeSelecting ? (
         <section className="range-selection-panel leave" id="range-selection-panel">

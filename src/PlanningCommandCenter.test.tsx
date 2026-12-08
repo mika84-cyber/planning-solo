@@ -15,21 +15,6 @@ const baseProps = {
     },
     year: 2026,
   },
-  recoveryRangeSelecting: false,
-  recoveryDraft: {
-    date: "2026-09-01",
-    kind: "hours" as const,
-    hours: "2",
-    minutes: "0",
-    start: "",
-    durationMinutes: 120,
-    trainingMinutes: 360 as const,
-  },
-  setRecoveryDraft: vi.fn(),
-  recoveryRangeDates: [],
-  savingOvertime: false,
-  onCancelRecoveryRange: vi.fn(),
-  onSaveRecoveryRange: vi.fn(),
   rangeSelecting: false,
   separatePeople: [],
   rangeLeaveType: "annual" as const,
@@ -115,13 +100,5 @@ describe("PlanningCommandCenter", () => {
     expect(render("future", 2027, 212)).toContain('<li class="worked-days-year"><span class="worked-days-kicker">2027</span><b>212</b><small>de travail</small></li>');
     expect(render("past", 2025, 205.5)).toContain('<li class="worked-days-year"><span class="worked-days-kicker">2025</span><b>205,5</b><small>travaillés</small></li>');
     expect(render("past", 2025, 1)).toContain("<small>travaillé</small>");
-  });
-
-  it("pendant le choix des dates d’une récupération, demande les heures à poser pour chaque date", () => {
-    const html = renderToStaticMarkup(<PlanningCommandCenter {...baseProps} recoveryRangeSelecting recoveryRangeDates={["2026-09-01", "2026-09-02"]} />);
-    expect(html).toContain('<section class="range-selection-panel recovery" id="recovery-range-selection-panel">');
-    expect(html).toContain("Choix des dates · Récupération en heures");
-    expect(html).toContain("<h2>2 dates sélectionnées</h2>");
-    expect(html).toContain('<fieldset class="overtime-choice-field recovery-range-duration recovery-duration-field"><legend>Heures à poser pour chaque date</legend>');
   });
 });

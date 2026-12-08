@@ -19,15 +19,10 @@ import type { usePlanningUiState } from "./usePlanningUiState";
 import { leaveHoursFor, type useRequestTypeSelection } from "./useRequestTypeSelection";
 import type { useWorkedDaysOverview } from "./useWorkedDaysOverview";
 import type { useWorkExchangeActions } from "./useWorkExchangeActions";
-import type { useWorkTimeActions } from "./useWorkTimeActions";
-import type { useWorkTimeUiState } from "./useWorkTimeUiState";
 import { WorkExchangePanel } from "./WorkExchangePanel";
 import type { SelectedDay } from "./appModel";
 
 const deferred = () => import("./deferredScreens");
-const RecoveryDatePickingPanel = lazy(() =>
-  deferred().then(({ RecoveryDatePickingPanel: Component }) => ({ default: Component })),
-);
 const LeaveRequestWindow = lazy(() =>
   deferred().then(({ LeaveRequestWindow: Component }) => ({ default: Component })),
 );
@@ -50,14 +45,10 @@ type Props = {
   >;
   planning: Pick<
     ReturnType<typeof usePlanningUiState>,
-    | "recoveryRangeSelecting" | "recoveryRangeDates" | "rangeSelecting" | "separatePeople"
+    | "rangeSelecting" | "separatePeople"
     | "rangeLeaveType" | "separateDates" | "savingRange"
     | "requestKind" | "sickRequest" | "activeType" | "setActiveType" | "leaveMoment" | "leaveHours" | "savingRequest"
-    | "setSelections" | "requestRangeMode" | "setRequestRangeMode" | "requestRangeAnchor" | "setRequestRangeAnchor"
-  >;
-  workTime: Pick<
-    ReturnType<typeof useWorkTimeUiState>,
-    "recoveryDraft" | "setRecoveryDraft" | "savingOvertime" | "recoveryDatePicking" | "setRecoveryDatePicking" | "setRecoveryDialogOpen"
+    | "setSelections"
   >;
   /** La demande en cours : dates choisies, soldes et contrôles de l'étape. */
   request: {
@@ -89,7 +80,6 @@ type Props = {
     ReturnType<typeof usePlanningInteractionActions>,
     "beginRequest" | "cancelRangeSelection" | "goToday" | "startMonthSwipe" | "endMonthSwipe"
   >
-    & Pick<ReturnType<typeof useWorkTimeActions>, "cancelRecoveryRangeSelection" | "saveRecoveryRangeDates">
     & Pick<ReturnType<typeof usePlanningEditorActions>, "saveSeparateLeaveDates">
     & { openRequestChooser: (origin: "general" | "planning") => void };
 };
@@ -102,19 +92,18 @@ type Props = {
  */
 export function PlanningWorkspace({
   now, group, view, setView, showCalendarWorkspace, workQuota, workedDays, monthSchoolVacations,
-  shell, planning, workTime, request, cleanup, pdf, exchange, renderDay, actions,
+  shell, planning, request, cleanup, pdf, exchange, renderDay, actions,
 }: Props) {
   const {
     homeSection, narrowScreen, pdfOpen, setPdfOpen, showSchoolVacationsOnPdf, setShowSchoolVacationsOnPdf,
     showSchoolVacations, setShowSchoolVacations, schoolZone, setSchoolZone, calendarSlide,
   } = shell;
   const {
-    recoveryRangeSelecting, recoveryRangeDates, rangeSelecting, separatePeople,
+    rangeSelecting, separatePeople,
     rangeLeaveType, separateDates, savingRange,
     requestKind, sickRequest, activeType, leaveMoment, leaveHours, savingRequest,
-    setSelections, requestRangeAnchor, setRequestRangeAnchor,
+    setSelections,
   } = planning;
-  const { recoveryDraft, setRecoveryDraft, savingOvertime, recoveryDatePicking, setRecoveryDatePicking, setRecoveryDialogOpen } = workTime;
   const { monthWorkedDays, remainingWorkedDays } = workedDays;
   const {
     selectedList, leaveRemainingByType, leaveRemainingByYear, leaveSelectionOverBalance, cetRemaining,
@@ -133,12 +122,8 @@ export function PlanningWorkspace({
       delete next[date];
       return next;
     });
-    if (requestRangeAnchor === date) setRequestRangeAnchor(null);
   };
-  const clearSelectedDates = () => {
-    setSelections({});
-    setRequestRangeAnchor(null);
-  };
+  const clearSelectedDates = () => setSelections({});
   const {
     calendarDeleteMode, calendarDeleteDates, deletingMultipleDates,
     startCalendarCleanup, cancelCalendarCleanup, deleteMultiplePlanningDates,
@@ -147,7 +132,7 @@ export function PlanningWorkspace({
   const { exchanges: workExchanges, openNew: openWorkExchange, openEdit: editWorkExchange } = exchange;
   const {
     openRequestChooser, beginRequest, cancelRangeSelection, goToday, startMonthSwipe, endMonthSwipe,
-    cancelRecoveryRangeSelection, saveRecoveryRangeDates, saveSeparateLeaveDates,
+    saveSeparateLeaveDates,
   } = actions;
   return (
       <div className={`planning-workspace-shell${homeSection === "home" ? " framed" : ""}`}>
@@ -155,20 +140,12 @@ export function PlanningWorkspace({
         <>
       <PlanningCommandCenter
         isHome={homeSection === "home"}
-        workQuota={workQuota}
         workedDays={{
           month: monthWorkedDays,
           remaining: remainingWorkedDays,
           year: view.getFullYear(),
           tense: view.getFullYear() === now.getFullYear() ? "now" : view.getFullYear() > now.getFullYear() ? "future" : "past",
         }}
-        recoveryRangeSelecting={recoveryRangeSelecting}
-        recoveryDraft={recoveryDraft}
-        setRecoveryDraft={setRecoveryDraft}
-        recoveryRangeDates={recoveryRangeDates}
-        savingOvertime={savingOvertime}
-        onCancelRecoveryRange={cancelRecoveryRangeSelection}
-        onSaveRecoveryRange={() => void saveRecoveryRangeDates()}
         rangeSelecting={rangeSelecting}
         separatePeople={separatePeople}
         rangeLeaveType={rangeLeaveType}
@@ -279,18 +256,6 @@ export function PlanningWorkspace({
             onSaveToPlanning={() => void saveRequestToPlanning()}
             onCancel={cancelRequest}
           />
-        </Suspense>
-      ) : null}
-
-      {recoveryDatePicking ? (
-        <Suspense fallback={null}>
-        <RecoveryDatePickingPanel
-          open={recoveryDatePicking}
-          onCancel={() => {
-            setRecoveryDatePicking(false);
-            setRecoveryDialogOpen(true);
-          }}
-        />
         </Suspense>
       ) : null}
 

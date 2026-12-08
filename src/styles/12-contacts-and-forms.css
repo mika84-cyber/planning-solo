@@ -105,7 +105,6 @@
   box-shadow: var(--app-subtle-shadow);
 }
 
-.request-option-group,
 .cet-callout,
 .cet-subsection,
 .cet-deposit-preview,
@@ -138,46 +137,6 @@
   box-shadow: 0 2px 7px rgba(58, 51, 44, 0.08);
 }
 
-/* Au moment de poser une récupération, le nombre d'heures constitue le choix
-   principal : il est isolé dans un cadre et la valeur retenue ressort en bleu. */
-.recovery-duration-field {
-  border: 1.5px solid var(--border-card);
-  border-radius: 12px;
-  padding: 11px;
-  background: var(--surface-high);
-  box-shadow: 0 4px 12px rgba(87, 78, 66, 0.08);
-}
-.recovery-duration-field legend {
-  margin: 0;
-  padding: 0 7px;
-  color: var(--muted);
-  font-size: 0.92rem;
-  font-weight: 900;
-}
-.recovery-duration-field .recovery-duration-choice {
-  margin-top: 2px;
-  background: var(--surface);
-}
-.recovery-duration-field .recovery-duration-choice button {
-  min-height: 46px;
-  border-color: var(--border-control);
-  color: #2c2621;
-  font-size: 0.9rem;
-  background: var(--surface);
-}
-.recovery-duration-field .recovery-duration-choice button.active {
-  border-color: var(--muted);
-  color: #fff;
-  background: #7a6f5f;
-  box-shadow: 0 4px 10px rgba(122, 111, 95, 0.24);
-}
-
-@media (max-width: 680px) {
-  .recovery-duration-field .recovery-duration-choice {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 /* Les demandes archivées restent repérables par leur liseré, sans fond teinté. */
 .leave-request-archive {
   border-color: var(--border-card);
@@ -193,90 +152,6 @@
 }
 .leave-request-archive .request-archive-copy strong { color: var(--muted); }
 .leave-request-archive .request-archive-copy small { color: var(--muted); }
-
-.recovery-kind-heading {
-  width: fit-content;
-  margin: 8px 0 12px;
-  border-left: 4px solid #e08a1e;
-  padding: 5px 10px;
-  background: #fff7ec;
-  color: #75420c;
-  font-size: 12px;
-  font-weight: 900;
-}
-
-.recovery-fixed-date {
-  display: grid;
-  gap: 4px;
-  border: 1.5px solid var(--border-card);
-  border-left: 5px solid #e08a1e;
-  border-radius: 18px;
-  padding: 13px 15px;
-  background: linear-gradient(145deg, #fffaf3, var(--surface-high));
-}
-
-.recovery-fixed-date span {
-  color: var(--muted);
-  font-size: 9px;
-  font-weight: 900;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.recovery-fixed-date strong {
-  color: #3a332c;
-  font-size: 14px;
-  text-transform: capitalize;
-}
-
-.recovery-fixed-date small {
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 750;
-}
-
-.recovery-calendar-trigger {
-  display: grid;
-  gap: 3px;
-  width: 100%;
-  min-height: 58px;
-  border: 1px solid var(--border-card);
-  border-radius: 12px;
-  padding: 10px 16px;
-  background: linear-gradient(135deg, #9b8e7c, #7a6f5f);
-  color: #fff;
-  text-align: center;
-  cursor: pointer;
-  box-shadow: 0 7px 15px rgba(122, 111, 95, 0.2);
-}
-
-.recovery-calendar-trigger strong { font-size: 15px; font-weight: 900; }
-.recovery-calendar-trigger span {
-  color: rgba(255, 255, 255, 0.86);
-  font-size: 10px;
-  font-weight: 700;
-}
-
-.recovery-date-picking-panel {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-  border-left: 5px solid #e08a1e;
-  background: linear-gradient(145deg, #fff8ef, var(--surface-high));
-}
-
-.recovery-date-picking-panel h2 { margin: 3px 0 4px; }
-.recovery-date-picking-panel p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 12px;
-}
-
-@media (max-width: 620px) {
-  .recovery-date-picking-panel { display: grid; }
-  .recovery-date-picking-panel .text-button { justify-self: stretch; }
-}
 
 /* Congés souhaités dans « Poser un congé » : même tuile que les autres
    choix, dans le vert des souhaits du planning. « Transformer mes souhaits »

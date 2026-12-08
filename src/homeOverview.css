@@ -167,10 +167,10 @@
 .today-block:hover:not(:disabled) { background: color-mix(in srgb, var(--block-ink) 5%, transparent); }
 .today-block:disabled { cursor: default; }
 .today-next-work { --block-ink: #2463a8; }
-.today-leave-balance { --block-ink: #c25b27; }
+.today-leave-balance { --block-ink: #a14617; }
 .today-next-holiday { --block-ink: #7b48a8; }
-.today-next-extra { --block-ink: #1d7a68; }
-.today-next-note { --block-ink: #c23b5e; }
+.today-next-extra { --block-ink: #166a5a; }
+.today-next-note { --block-ink: #a62b4d; }
 .today-block-ico {
   grid-area: ico;
   display: grid;
@@ -204,6 +204,7 @@
 .app-shell .today-blocks .today-block-label { font-size: 11px; font-weight: 750; letter-spacing: 0; text-transform: none; }
 .today-block-label { grid-area: label; min-width: 0; color: color-mix(in srgb, var(--block-ink) 82%, var(--muted)); line-height: 1.25; }
 .today-block-note { grid-area: note; overflow: hidden; min-width: 0; color: var(--text); font-size: 13px; font-weight: 650; line-height: 1.28; text-overflow: ellipsis; white-space: nowrap; }
+.today-next-holiday > .today-block-note { white-space: normal; }
 .today-block-note.today-carry-hint { color: #8a430c; font-weight: 800; }
 .today-block-note.today-carry-hint.is-urgent { color: #962535; }
 .today-next-note.is-empty > .today-block-note { color: var(--muted); font-size: 12px; }
@@ -236,7 +237,6 @@
   .today-status-rule { display: none; }
   .today-overview-heading .group-heading-picker { grid-area: group; justify-self: end; }
   .app-shell .today-overview-heading :is(.soft-detail-button, .primary-action).group-heading-action { min-height: 30px; margin-top: 0; padding: 0 9px 0 11px; font-size: .72rem; white-space: nowrap; }
-  .today-next-holiday > .today-block-note { white-space: normal; }
 }
 .choice-picker-menu-portal.group-heading-picker { gap: 4px; min-width: 126px; padding: 6px; }
 .choice-picker-menu-portal.group-heading-picker button { min-height: 34px; padding: 4px 10px; }

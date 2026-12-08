@@ -203,13 +203,11 @@ const budgets = {
   // formulaire autonome (/formulaire/form-guided.js, non chargé à l'ouverture
   // de l'appli) ; 2 218,4 / 739,6 Kio mesurés (JS initial inchangé à 559,6 /
   // 173,2 Kio et Total CSS abaissé à 569,3 / 111,6 Kio).
-  // Relevé le 3 décembre 2026 à 2 230 Kio bruts (gzip inchangé à 742 Kio),
-  // avec l'accord de l'administrateur (« publie tout quand ça sera fait ») :
-  // onglet Mois dans Team (navigation libre sur toute l'année, 1A calendrier
-  // complet et 2A comparaison multi-collègues, chargé à la demande) ;
-  // 2 227,8 / 737,3 Kio mesurés (JS initial inchangé à 566,4 / 175,6 Kio et
-  // Total CSS à 574,9 / 110,4 Kio, sous leurs plafonds).
-  totalJavaScript: { raw: 2_230 * KIB, gzip: 742 * KIB },
+  // Ramené à 2 225 Kio bruts le 8 décembre 2026 après retrait du code mort
+  // (anciennes fenêtres RangeLeaveDialog, RecoveryRangeDialog,
+  // RecoveryUseDialog, RecoveryDatePickingPanel et règles CSS associées) :
+  // 2 210,3 / 734,7 Kio JS et 569,2 / 109,7 Kio CSS mesurés.
+  totalJavaScript: { raw: 2_225 * KIB, gzip: 742 * KIB },
   // Le moteur OCR est chargé uniquement lorsque l'utilisateur choisit une
   // photo. Trois noyaux sont livrés pour laisser le navigateur sélectionner
   // la variante compatible ; un seul est téléchargé sur l'appareil.

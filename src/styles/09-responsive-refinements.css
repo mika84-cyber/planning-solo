@@ -176,43 +176,6 @@
   font-weight: 800;
 }
 
-/* Le groupe conserve une grille lisible. Les choix rares sont désormais
-   placés dans le panneau guidé prévu dans la dernière passe de styles. */
-.request-option-groups {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin: 16px 0;
-}
-.request-option-group {
-  border: 1px solid var(--bg);
-  border-radius: 12px;
-  padding: 12px;
-  background: var(--surface-high);
-}
-.request-option-group h3 {
-  margin: 0 0 8px;
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 900;
-  letter-spacing: 0.055em;
-  text-transform: uppercase;
-}
-.request-option-group .type-tabs {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 7px;
-  margin: 0;
-}
-.request-option-group .type-tabs button {
-  justify-content: flex-start;
-  min-width: 0;
-  min-height: 44px;
-  height: auto;
-  padding: 7px 10px;
-  line-height: 1.25;
-  text-align: left;
-}
 .soft-detail-button {
   min-height: 38px;
   border: 1px solid var(--border-card);
@@ -238,25 +201,10 @@
     min-height: 44px;
     padding: 0 14px;
   }
-  .request-option-groups {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
-    margin: 13px 0;
-  }
-  .request-option-group {
-    padding: 10px;
-  }
-  .request-option-group .type-tabs {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .request-option-group .type-tabs button {
-    font-size: 11px;
-  }
   .soft-detail-button {
     width: 100%;
   }
-  .type-tabs button,
-.modal-actions button {
+  .modal-actions button {
     min-height: 44px;
   }
   .legend,
@@ -292,8 +240,6 @@
 }
 
 .note-modal .modal-actions,
-.range-modal .modal-actions,
-.recovery-use-modal .modal-actions,
 .manual-adjustments-modal .modal-actions,
 .balance-detail-modal .modal-actions,
 .request-choice .modal-actions {
@@ -330,7 +276,6 @@
   }
 
   .note-modal .modal-actions,
-  .range-modal .modal-actions,
   .request-choice .modal-actions {
     bottom: calc(-20px + env(safe-area-inset-bottom));
     margin-inline: -17px;
@@ -579,30 +524,6 @@
 .overtime-choice-field legend {
   margin-bottom: 7px;
 }
-.recovery-duration-choice {
-  display: grid;
-  gap: 6px;
-  border-radius: 12px;
-  padding: 4px;
-  background: var(--surface);
-}
-.recovery-duration-choice button {
-  min-height: 42px;
-  border: 1px solid transparent;
-  border-radius: 9px;
-  padding: 8px;
-  background: transparent;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 800;
-  cursor: pointer;
-}
-.recovery-duration-choice button.active {
-  border-color: var(--border-control);
-  background: var(--surface);
-  box-shadow: 0 3px 9px rgba(87, 78, 66, 0.09);
-  color: var(--muted);
-}
 .overtime-time-grid,
 .overtime-duration-grid {
   display: grid;
@@ -650,23 +571,6 @@
 .overtime-recovery-preview strong{font-size:13px}
 .overtime-recovery-preview b{color:#2f6f5e}
 .overtime-recovery-preview small{color:var(--muted);font-size:10.5px;line-height:1.35}
-.recovery-available {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border: 1px solid var(--border-card);
-  border-radius: 12px;
-  padding: 11px 12px;
-  background: #fff;
-  color: #41675f !important;
-}
-.recovery-available strong {
-  color: #285f55;
-  font-size: 17px;
-}
-.recovery-duration-choice {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
 
 @media (max-width: 680px) {
   .mecenat-preview {
@@ -689,8 +593,7 @@
     border-radius: 17px;
     padding: 18px 14px 14px;
   }
-  .overtime-destination-grid,
-  .recovery-duration-choice {
+  .overtime-destination-grid {
     grid-template-columns: 1fr;
   }
   .overtime-destination-grid button {

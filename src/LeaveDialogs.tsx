@@ -1,15 +1,6 @@
 import type { CSSProperties, Dispatch, SetStateAction } from "react";
-import { ChoicePicker } from "./ChoicePicker";
 import type { ManualYearAdjustments } from "./appModel";
-import {
-  HALF_MOMENT_OPTIONS,
-  LEAVE_ALLOWANCES,
-  TYPE_COLORS,
-  TYPE_LABELS,
-  s,
-  type HalfMoment,
-  type LeaveType,
-} from "./planningLogic";
+import { LEAVE_ALLOWANCES, TYPE_COLORS, s } from "./planningLogic";
 
 const parseDraftNumber = (raw: string) => Math.max(0, Number(raw.replace(",", ".")) || 0);
 const formatDraftNumber = (value: number) => String(Math.round(value * 2) / 2);
@@ -250,115 +241,6 @@ export function ManualAdjustmentsDialog({
           </button>
           <button className="save-button" type="button" onClick={onSave} disabled={saving}>
             {saving ? "Enregistrement…" : "Enregistrer et recalculer"}
-          </button>
-        </div>
-      </section>
-    </div>
-  );
-}
-
-export function RangeLeaveDialog({
-  open,
-  leaveType,
-  setLeaveType,
-  halfMoment,
-  setHalfMoment,
-  onClose,
-  onStartSelection,
-}: {
-  open: boolean;
-  leaveType: LeaveType;
-  setLeaveType: Dispatch<SetStateAction<LeaveType>>;
-  halfMoment: HalfMoment;
-  setHalfMoment: Dispatch<SetStateAction<HalfMoment>>;
-  onClose: () => void;
-  onStartSelection: () => void;
-}) {
-  if (!open) return null;
-  return (
-    <div
-      className="modal-backdrop"
-      role="presentation"
-      onMouseDown={(event) => event.target === event.currentTarget && onClose()}
-    >
-      <section
-        className="modal-card range-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="range-title"
-      >
-        <button className="modal-close" type="button" onClick={onClose} aria-label="Fermer">
-          ×
-        </button>
-        <span className="step-label">Mon planning</span>
-        <h2 id="range-title">Ajouter une période de congés</h2>
-        <p>
-          Choisissez le type de congé, puis sélectionnez une ou plusieurs dates
-          directement dans le calendrier.
-        </p>
-        {leaveType === "other" ? (
-          <div className="request-option-groups manual-leave-options">
-            <section className="request-option-group">
-              <h3>Divers</h3>
-              <div className="type-tabs">
-                <button
-                  type="button"
-                  className="active"
-                  style={{ "--type-color": TYPE_COLORS.other } as CSSProperties}
-                >
-                  <i />
-                  {TYPE_LABELS.other}
-                </button>
-              </div>
-              <p className="request-help">Sans effet sur la paie ni sur les soldes.</p>
-            </section>
-          </div>
-        ) : (
-          <div className="request-option-groups manual-leave-options">
-            {([
-              ["Congés courants", ["annual", "half", "rtt"]],
-              ["Autres congés", ["fraction", "childcare", "exceptional", "cet"]],
-            ] as Array<[string, LeaveType[]]>).map(([label, types]) => (
-              <section className="request-option-group" key={label}>
-                <h3>{label}</h3>
-                <div className="type-tabs" role="group" aria-label={label}>
-                  {types.map((type) => (
-                    <button
-                      type="button"
-                      className={leaveType === type ? "active" : ""}
-                      style={{ "--type-color": TYPE_COLORS[type] } as CSSProperties}
-                      onClick={() => setLeaveType(type)}
-                      key={type}
-                    >
-                      <i />
-                      {TYPE_LABELS[type]}
-                    </button>
-                  ))}
-                </div>
-              </section>
-            ))}
-          </div>
-        )}
-        {leaveType === "half" && (
-          <>
-            <div className="leave-type-field">
-              <span>Moitié de journée</span>
-              <ChoicePicker
-                value={halfMoment}
-                options={HALF_MOMENT_OPTIONS}
-                onChange={setHalfMoment}
-                ariaLabel="Choisir le matin ou l’après-midi"
-                className="leave-type-picker"
-              />
-            </div>
-          </>
-        )}
-        <div className="modal-actions range-create-actions">
-          <button className="secondary-button" type="button" onClick={onClose}>
-            Annuler
-          </button>
-          <button className="save-button" type="button" onClick={onStartSelection}>
-            Sélectionner dans le calendrier
           </button>
         </div>
       </section>

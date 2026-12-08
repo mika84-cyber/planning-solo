@@ -39,7 +39,7 @@ describe("poste du jour : salle, accueil ou billetterie", () => {
   it("affiche un petit A rouge dans la case, rien pour la salle", () => {
     const props = {
       date: workDay, group: 2, cleanupSelected: false, today: false, recoveryEntries: [], showLeaves: true, showNotes: true,
-      inPendingRange: false, rangeSelecting: false, recoveryRangeSelecting: false, onClick: vi.fn(),
+      inPendingRange: false, rangeSelecting: false, onClick: vi.fn(),
     };
     const counter = renderToStaticMarkup(<PlanningDayCell {...props} entry={counterEntries[key]} />);
     expect(counter).toContain('<span class="work-post-marker" aria-hidden="true">A</span>');

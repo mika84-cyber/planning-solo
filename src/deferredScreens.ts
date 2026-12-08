@@ -25,7 +25,6 @@ export { PdfDownloadPage } from "./PdfDownloadPage";
 export { createAnnualPlanningIcs } from "./planningIcs";
 export {
   GroupChooserDialog,
-  RecoveryDatePickingPanel,
   RequestChooserDialog,
   WishConversionDialog,
 } from "./PlanningRequestPanels";
@@ -33,7 +32,5 @@ export { WorkExchangeDialog } from "./WorkExchangeDialog";
 export {
   MecenatDialog,
   OvertimeDialog,
-  RecoveryRangeDialog,
-  RecoveryUseDialog,
   SolidarityHoursDialog,
 } from "./WorkTimeDialogs";

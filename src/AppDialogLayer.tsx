@@ -18,24 +18,16 @@ const ManualAdjustmentsDialog = lazy(() => deferred().then(({ ManualAdjustmentsD
 const MecenatDialog = lazy(() => deferred().then(({ MecenatDialog: Component }) => ({ default: Component })));
 const OvertimeDialog = lazy(() => deferred().then(({ OvertimeDialog: Component }) => ({ default: Component })));
 const SolidarityHoursDialog = lazy(() => deferred().then(({ SolidarityHoursDialog: Component }) => ({ default: Component })));
-const RecoveryRangeDialog = lazy(() => deferred().then(({ RecoveryRangeDialog: Component }) => ({ default: Component })));
-const RecoveryUseDialog = lazy(() => deferred().then(({ RecoveryUseDialog: Component }) => ({ default: Component })));
 const DataManagementDialog = lazy(() => deferred().then(({ DataManagementDialog: Component }) => ({ default: Component })));
 import type { LeavePeriod } from "./appModel";
 import type { useAppShellUiState } from "./useAppShellUiState";
 import type { usePlanningUiState } from "./usePlanningUiState";
 import type { useToast } from "./useToast";
-import type { RecoveryDraft, useWorkTimeUiState } from "./useWorkTimeUiState";
-import { DEFAULT_WORK_SCHEDULE, type WorkQuota, type WorkSchedule } from "./overtime";
+import type { useWorkTimeUiState } from "./useWorkTimeUiState";
+import { DEFAULT_WORK_SCHEDULE, type WorkSchedule } from "./overtime";
 
 type PlanningDialogsState = Pick<
   ReturnType<typeof usePlanningUiState>,
-  | "rangeOpen"
-  | "setRangeOpen"
-  | "rangeLeaveType"
-  | "setRangeLeaveType"
-  | "rangeHalfMoment"
-  | "setRangeHalfMoment"
   | "timeDate"
   | "setTimeDate"
   | "activeType"
@@ -50,7 +42,6 @@ type PlanningDialogsState = Pick<
   | "deletingPeriodDate"
   | "setDeletingPeriodDate"
   | "savingRange"
-  | "recoveryRangeOpen"
 >;
 
 type WorkTimeDialogsState = Pick<
@@ -69,11 +60,6 @@ type WorkTimeDialogsState = Pick<
   | "solidarityDraft"
   | "setSolidarityDraft"
   | "savingOvertime"
-  | "recoveryDialogOpen"
-  | "setRecoveryDialogOpen"
-  | "recoveryDraft"
-  | "setRecoveryDraft"
-  | "recoveryCalendarVisible"
 >;
 
 type ShellDialogsState = Pick<
@@ -106,23 +92,15 @@ type Props = {
   toast: ToastDialogsState;
   confirmDialog: { request: ConfirmRequest | null; answer: (ok: boolean) => void };
   group: number;
-  workQuota?: WorkQuota;
   workSchedule?: WorkSchedule;
   mecenatCalculation: ComponentProps<typeof MecenatDialog>["calculation"];
   /** Règles du temps de travail que ce mécénat ne respecte pas. */
   mecenatWarnings?: string[];
   /** Ce que les heures « à payer » en cours de saisie rapporteront. */
   overtimePayPreview?: ComponentProps<typeof OvertimeDialog>["payPreview"];
-  recoveryRemainingMinutes: number;
-  onStartRangeSelection: () => void;
   onSaveMecenat: () => void;
   onSaveOvertime: () => void;
   onSaveSolidarityHours: () => void;
-  onChangeRecoveryRangeKind: (kind: RecoveryDraft["kind"]) => void;
-  onCloseRecoveryRange: () => void;
-  onStartRecoveryRangeSelection: () => void;
-  onSelectRecoveryInCalendar: () => void;
-  onSaveRecoveryUse: () => void;
   onConfirmTime: () => void;
   onConfirmNonWorkingDay: () => void;
   onDeletePeriod: (dates?: string[]) => void;
@@ -147,20 +125,13 @@ export function AppDialogLayer({
   toast,
   confirmDialog,
   group,
-  workQuota = "full",
   workSchedule = DEFAULT_WORK_SCHEDULE,
   mecenatCalculation,
   mecenatWarnings = [],
   overtimePayPreview = null,
-  recoveryRemainingMinutes,
   onSaveMecenat,
   onSaveOvertime,
   onSaveSolidarityHours,
-  onChangeRecoveryRangeKind,
-  onCloseRecoveryRange,
-  onStartRecoveryRangeSelection,
-  onSelectRecoveryInCalendar,
-  onSaveRecoveryUse,
   onConfirmTime,
   onConfirmNonWorkingDay,
   onDeletePeriod,
@@ -216,36 +187,6 @@ export function AppDialogLayer({
         saving={workTime.savingOvertime}
         onClose={() => workTime.setSolidarityDialogOpen(false)}
         onSave={onSaveSolidarityHours}
-      />
-        </Suspense>
-      ) : null}
-
-      {planning.recoveryRangeOpen ? (
-        <Suspense fallback={null}>
-      <RecoveryRangeDialog
-        open={planning.recoveryRangeOpen}
-        kind={workTime.recoveryDraft.kind}
-        setKind={onChangeRecoveryRangeKind}
-        onClose={onCloseRecoveryRange}
-        onStartSelection={onStartRecoveryRangeSelection}
-      />
-        </Suspense>
-      ) : null}
-
-      {workTime.recoveryDialogOpen ? (
-        <Suspense fallback={null}>
-      <RecoveryUseDialog
-        open={workTime.recoveryDialogOpen}
-        draft={workTime.recoveryDraft}
-        setDraft={workTime.setRecoveryDraft}
-        group={group}
-        workQuota={workQuota}
-        showCalendar={workTime.recoveryCalendarVisible}
-        remainingMinutes={recoveryRemainingMinutes}
-        saving={workTime.savingOvertime}
-        onClose={() => workTime.setRecoveryDialogOpen(false)}
-        onSelectInCalendar={onSelectRecoveryInCalendar}
-        onSave={onSaveRecoveryUse}
       />
         </Suspense>
       ) : null}

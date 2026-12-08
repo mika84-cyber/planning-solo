@@ -39,7 +39,6 @@ type PlanningDayCellProps = {
   /** Couleur des dates choisies dans une sélection de plusieurs dates :
    *  le vert des souhaits, sinon la couleur des congés. */
   rangePreviewColor?: string;
-  recoveryRangeSelecting: boolean;
   exceptionalClosure?: { label: string };
   exchange?: WorkExchange | null;
   workAccident?: boolean;
@@ -74,7 +73,6 @@ export function PlanningDayCell({
   inPendingRange,
   rangeSelecting,
   rangePreviewColor,
-  recoveryRangeSelecting,
   exceptionalClosure,
   exchange,
   workAccident = false,
@@ -178,8 +176,8 @@ export function PlanningDayCell({
     ? ({ "--selection-color": TYPE_COLORS[selectedKind] } as CSSProperties)
     : cleanupSelected
       ? ({ "--selection-color": "#c43d43" } as CSSProperties)
-      : rangeSelecting || recoveryRangeSelecting
-        ? ({ "--range-preview": recoveryRangeSelecting ? "#f3b3a6" : rangePreviewColor || "var(--leave)" } as CSSProperties)
+      : rangeSelecting
+        ? ({ "--range-preview": rangePreviewColor || "var(--leave)" } as CSSProperties)
         : undefined;
 
   return (

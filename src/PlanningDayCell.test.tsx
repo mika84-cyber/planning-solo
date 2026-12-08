@@ -12,7 +12,6 @@ const baseProps = {
   showNotes: true,
   inPendingRange: false,
   rangeSelecting: false,
-  recoveryRangeSelecting: false,
   onClick: vi.fn(),
 };
 
