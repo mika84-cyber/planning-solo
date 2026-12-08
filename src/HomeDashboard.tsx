@@ -423,7 +423,7 @@ export function HomeDashboard({
           >
             {blockIcon("M5 4h14v12l-4 4H5ZM9 9h6M9 13h4")}
             <span className="today-block-label">Prochaine note</span>
-            <strong className="is-date">{nextNote ? extraWorkDate(nextNote.date, now) : "Aucune"}</strong>
+            <strong className={nextNote && extraWorkDate(nextNote.date, now) === "Aujourd’hui" ? "is-date is-today" : "is-date"}>{nextNote ? extraWorkDate(nextNote.date, now) : "Aucune"}</strong>
             <small className={`today-block-note${nextNote ? " today-note-text" : ""}`}>
               {nextNote ? (
                 <>

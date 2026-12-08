@@ -124,7 +124,7 @@ html[data-theme="dark"] .top-header :is(.account-button:not(.open), .header-upda
 [data-theme="dark"] .grand-palais-summary-list strong { color: color-mix(in srgb, var(--venue-accent) 45%, #fff); }
 html[data-theme="dark"] .app-shell .grand-palais-summary-list button:hover { background: color-mix(in srgb, var(--venue-accent) 22%, transparent); }
 /* Mise en route : le reste à faire se voit sous la barre verte. */
-html[data-theme="dark"] .app-shell .home-setup-checklist { --setup-ok:#5fae88; --setup-ok-on:#10211a; --setup-todo:#d08a68; --setup-todo-on:#1d1612; --setup-todo-ink:#e2a383; --setup-todo-soft:#3a2a22; --setup-track:#3a3531; --setup-line:#3a3531; }
+html[data-theme="dark"] .app-shell .home-setup-checklist { --so:#5fae88; --sn:#10211a; --st:#d08a68; --sp:#1d1612; --si:#e2a383; --ss:#3a2a22; --sk:#3a3531; --sl:#3a3531; }
 
 /* Échanges : le jour cédé garde le noir des repos, le jour repris le beige
    des jours travaillés ; le filet turquoise reste celui du mode clair. */
@@ -308,7 +308,7 @@ html[data-theme="dark"] .note-month[open] > summary { background: #2a211c; }
 /* Congé posé un jour de fermeture : sa nature (CA, RTT…) reste lisible
    par-dessus le tampon CLOSED, en clair détouré de sombre, sans encadré. */
 html[data-theme="dark"] .calendar-grid .day.exceptional-closure-day > .leave-calendar-marker { color: #f3ede6; text-shadow: 0 1px 0 #1d1916, 1px 0 0 #1d1916, -1px 0 0 #1d1916, 0 -1px 0 #1d1916; }
-[data-theme="dark"] .today-galleries { --tg-bg:#201c18; --tg-bd:rgba(255,244,232,.1); --tg-dr:#191613; --tg-ln:#2e2822; --tg-ok:#7ee2b0; --tg-pb:rgba(255,244,232,.07); --tg-pc:rgba(255,244,232,.13); }
+[data-theme="dark"] .today-galleries { --g1:rgba(56,207,130,.075); --g2:rgba(255,244,232,.09); --g3:#191613; --g4:#78e5b0; --g5:rgba(255,244,232,.06); --g6:rgba(255,244,232,.13); }
 [data-theme="dark"] .cm-bg { background: rgba(224, 107, 133, .24); color: #ffc0ce; }
 html[data-theme="dark"] .cm-ch.active i { background: #fff; }
 html[data-theme="dark"] .colleague-sharing-page :is(.colleague-day, button.cm-c).work:not(.absent, .half-morning, .half-afternoon, .half-unknown) { background: #f5f2eb; border-color: #c9bda6; color: #211c18; }
@@ -318,13 +318,13 @@ html[data-theme="dark"] .colleague-sharing-page :is(.colleague-day, button.cm-c)
 [data-theme="dark"] .colleague-day.absent { background: #4a232d; border-color: #d65b77; color: #ffd0db; box-shadow: none; }
 [data-theme="dark"] .colleague-day.half-morning { background: linear-gradient(135deg, #6b2d3c 0 49%, #f5f2eb 51%); border-color: #d65b77; }
 [data-theme="dark"] .colleague-day.half-afternoon { background: linear-gradient(135deg, #f5f2eb 0 49%, #6b2d3c 51%); border-color: #d65b77; }
-[data-theme="dark"] .gp-pill { --gb:rgba(110,145,175,.18); --gf:#b9d2e6; }
-[data-theme="dark"] .gp-pill.tone-g34 { --gb:rgba(58,125,192,.18); --gf:#b4d8fc; }
-[data-theme="dark"] .gp-pill.tone-g7 { --gb:rgba(186,85,105,.18); --gf:#f8bfc9; }
-[data-theme="dark"] .gp-pill.tone-g8 { --gb:rgba(130,96,184,.2); --gf:#d9c0f7; }
-[data-theme="dark"] .gp-pill.tone-g910 { --gb:rgba(184,104,58,.2); --gf:#f5bfa0; }
-[data-theme="dark"] .gp-pill.tone-pde { --gb:rgba(180,136,36,.18); --gf:#f7de94; }
-[data-theme="dark"] .gp-pill.tone-nef { --gb:rgba(53,130,96,.22); --gf:#9ee6c2; }
+[data-theme="dark"] .gp-pill { --gb:rgba(110,145,175,.16); --gf:#b9d2e6; }
+[data-theme="dark"] .gp-pill.tone-g34 { --gb:rgba(70,145,220,.17); --gf:#9ecdfd; }
+[data-theme="dark"] .gp-pill.tone-g7 { --gb:rgba(210,95,120,.17); --gf:#f7acc0; }
+[data-theme="dark"] .gp-pill.tone-g8 { --gb:rgba(150,110,210,.19); --gf:#d9bdfa; }
+[data-theme="dark"] .gp-pill.tone-g910 { --gb:rgba(205,115,65,.19); --gf:#f7bc99; }
+[data-theme="dark"] .gp-pill.tone-pde { --gb:rgba(205,160,45,.17); --gf:#f7d97e; }
+[data-theme="dark"] .gp-pill.tone-nef { --gb:rgba(55,155,110,.2); --gf:#92e8bd; }
 /* Les encadrés des lignes de la paie : liseré clair léger. */
 [data-theme="dark"] .pay-bulletin .pay-bulletin-group { border-color: rgba(243, 237, 230, 0.38); }
 /* Synthèse et cascade « Du brut au net » (Prop. A) en sombre. */
@@ -431,26 +431,27 @@ html[data-theme="dark"] .pdf-vac-switch.active .pdf-vac-track { background: #b66
 /* Accueil & pose de congé en sombre : groupe en pilule sobre, pastille note et CET/Jour exceptionnel éclaircis. */
 /* En un coup d'œil (Panneau scindé) en mode sombre : colonne gauche teintée
    feutrée et colonne droite sombre séparée par de fins filets. */
-html[data-theme="dark"] .today-status { --split-line:rgba(158,227,190,.14); --s1:#1b382d; --s2:#1d2622; --split-fg:#a7e8c6; --split-pill-bg:rgba(255,255,255,.09); --split-pill-bd:transparent; }
-html[data-theme="dark"] .today-status.tone-off { --s1:#262d36; --s2:#1f2328; --split-fg:#d2deeb; }
-html[data-theme="dark"] .today-status.tone-training { --s1:#352c1b; --s2:#242019; --split-fg:#f2dc9b; }
-html[data-theme="dark"] .today-status.tone-exchange { --s1:#1b353b; --s2:#1c2427; --split-fg:#b6e6ee; }
-html[data-theme="dark"] .today-status.tone-leave-annual { --s1:#1d3142; --s2:#1d242b; --split-fg:#bddcf7; }
-html[data-theme="dark"] .today-status.tone-leave-rtt { --s1:#1b3633; --s2:#1c2524; --split-fg:#b7e8df; }
-html[data-theme="dark"] .today-status.tone-leave-fraction { --s1:#2f253d; --s2:#221e29; --split-fg:#dec6f8; }
-html[data-theme="dark"] .today-status.tone-recovery { --s1:#3b2620; --s2:#261d1b; --split-fg:#f7c7bc; }
-html[data-theme="dark"] .today-status:is(.tone-leave, .tone-leave-sick) { --s1:#3b222a; --s2:#261b1f; --split-fg:#f7c2ce; }
-html[data-theme="dark"] .today-status.tone-leave-childcare { --s1:#222d42; --s2:#1e222b; --split-fg:#c8daf8; }
-html[data-theme="dark"] .today-status.tone-leave-exceptional { --s1:#272a3f; --s2:#20212b; --split-fg:#d1d5f7; }
-html[data-theme="dark"] .today-status.tone-leave-strike { --s1:#3d2222; --s2:#271b1b; --split-fg:#f8c4c4; }
-html[data-theme="dark"] .today-status.tone-leave-other { --s1:#362d1b; --s2:#242018; --split-fg:#f3dea4; }
-html[data-theme="dark"] .app-shell .today-overview-heading h2.today-heading-date { color: color-mix(in srgb, var(--split-fg) 74%, transparent); }
-[data-theme="dark"] .today-next-work { --block-ink:#95c5f7; }
-[data-theme="dark"] .today-leave-balance { --block-ink:#eca987; }
-[data-theme="dark"] .today-next-holiday { --block-ink:#d7a8e8; }
-[data-theme="dark"] .today-next-extra { --block-ink:#8cd4c3; }
-[data-theme="dark"] .today-next-note { --block-ink:#f29eb2; }
-[data-theme="dark"] .today-blocks { --today-line:rgba(255,244,232,.07); }
+html[data-theme="dark"] .today-status { --split-line:rgba(158,227,190,.18); --s1:#1c4637; --s2:#1b2421; --split-fg:#b6f0d2; --split-pill-bg:rgba(255,255,255,.08); --split-pill-bd:color-mix(in srgb,var(--split-fg) 28%,transparent); }
+html[data-theme="dark"] .today-status.tone-off { --s1:#2c3642; --s2:#1e2226; --split-fg:#d6e3f0; }
+html[data-theme="dark"] .today-status.tone-training { --s1:#42361e; --s2:#231f18; --split-fg:#f6e1a3; }
+html[data-theme="dark"] .today-status.tone-exchange { --s1:#1b434b; --s2:#1b2325; --split-fg:#bcecf4; }
+html[data-theme="dark"] .today-status.tone-leave-annual { --s1:#1e3c54; --s2:#1c2329; --split-fg:#c4e2fc; }
+html[data-theme="dark"] .today-status.tone-leave-rtt { --s1:#1a4741; --s2:#1b2423; --split-fg:#b5f2e6; }
+html[data-theme="dark"] .today-status.tone-leave-fraction { --s1:#382a4d; --s2:#211d27; --split-fg:#e3ccfc; }
+html[data-theme="dark"] .today-status.tone-recovery { --s1:#472c24; --s2:#241c1a; --split-fg:#fbcdc2; }
+html[data-theme="dark"] .today-status:is(.tone-leave, .tone-leave-sick) { --s1:#492632; --s2:#251a1e; --split-fg:#fbc7d3; }
+html[data-theme="dark"] .today-status.tone-leave-childcare { --s1:#253552; --s2:#1d2129; --split-fg:#cee0fc; }
+html[data-theme="dark"] .today-status.tone-leave-exceptional { --s1:#2d324d; --s2:#1f2029; --split-fg:#d7dbfc; }
+html[data-theme="dark"] .today-status.tone-leave-strike { --s1:#4a2525; --s2:#261a1a; --split-fg:#fcc9c9; }
+html[data-theme="dark"] .today-status.tone-leave-other { --s1:#44371e; --s2:#231f17; --split-fg:#f7e3aa; }
+html[data-theme="dark"] .app-shell .today-overview-heading h2.today-heading-date { color: var(--split-fg); }
+[data-theme="dark"] .today-next-work { --block-ink:#7cbcff; }
+[data-theme="dark"] .today-leave-balance { --block-ink:#f4a273; }
+[data-theme="dark"] .today-next-holiday { --block-ink:#cfa2f7; }
+[data-theme="dark"] .today-next-extra { --block-ink:#7de0cb; }
+[data-theme="dark"] .today-next-note { --block-ink:#f78fa9; }
+[data-theme="dark"] .today-block > strong.is-today { color:#1b1215; }
+[data-theme="dark"] .today-blocks { --today-line:rgba(255,244,232,.075); }
 [data-theme="dark"] .today-block:hover:not(:disabled) { background: rgba(255, 244, 232, 0.04); }
 html[data-theme="dark"] .today-overview-heading .soft-detail-button.group-heading-action { border-color: color-mix(in srgb, var(--split-fg) 28%, transparent); background: rgba(255, 255, 255, .13); color: #f7f4ef; }
 [data-theme="dark"] .today-next-note .today-note-more { background: #322b25; color: #c9bdb0; }
