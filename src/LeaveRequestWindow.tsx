@@ -42,6 +42,7 @@ const LEAVE_MENU_TYPES: Array<{ type: SelectionType; label: string; short: strin
 ];
 
 const OTHER_ABSENCE_MENU_TYPES: Array<{ kind: RequestKind; type: SelectionType; label: string; short: string; sick?: boolean }> = [
+  { kind: "wish", type: "wish", label: "Congé souhaité", short: "Souhaité" },
   { kind: "recovery", type: "recovery_day", label: "Récupération", short: "Récupération" },
   { kind: "leave", type: "sick", label: "Arrêt maladie", short: "Maladie", sick: true },
   { kind: "other", type: "other", label: "Divers", short: "Divers" },
@@ -96,6 +97,9 @@ function chipTypeLabel(item: SelectedDay, workQuota: WorkQuota) {
     const balance = halfBalanceOf(item);
     const short = balance === "rtt" ? "RTT" : balance === "fraction" ? "Fract." : "CA";
     return `½ ${short} ${halfMoment === "afternoon" ? "PM" : "AM"}`;
+  }
+  if (item.type === "wish") {
+    return item.halfMoment ? `½ Souhaité ${item.halfMoment === "afternoon" ? "PM" : "AM"}` : "Souhaité";
   }
   if (item.type.startsWith("recovery_")) {
     return minutesLabel(recoveryRequestMinutes(item.type as RecoveryRequestType, workQuota, item.start, item.end));
@@ -267,8 +271,8 @@ export function LeaveRequestWindow({
   const activeLeaveMeta = LEAVE_MENU_TYPES.find((item) => item.type === activeType) ?? LEAVE_MENU_TYPES[0];
   const activeRecoveryMeta = RECOVERY_MENU_TYPES.find((item) => item.type === activeType) ?? RECOVERY_MENU_TYPES[0];
   const activeRemaining = requestKind === "leave" && !sickRequest ? remainingFor(activeLeaveMeta.balanceKey) : undefined;
-  const supportsDuration = requestKind === "leave" && !sickRequest && (DURATION_LEAVE_TYPES as readonly string[]).includes(activeType);
-  const supportsForm = requestKind !== "other" && requestKind !== "strike" && !sickRequest;
+  const supportsDuration = requestKind === "wish" || (requestKind === "leave" && !sickRequest && (DURATION_LEAVE_TYPES as readonly string[]).includes(activeType));
+  const supportsForm = requestKind !== "other" && requestKind !== "strike" && requestKind !== "wish" && !sickRequest;
 
   // Alertes de solde en direct.
   const leaveExceeded = requestKind === "leave" && !sickRequest
@@ -331,6 +335,10 @@ export function LeaveRequestWindow({
   const ctaLabel = (() => {
     if (savingRequest) return saveTarget === "form" && supportsForm ? "Ouverture du formulaire…" : "Enregistrement…";
     if (!selectedList.length) return "Touchez des dates";
+    if (requestKind === "wish") {
+      const wishDays = selectedList.reduce((sum, item) => sum + (item.halfMoment ? 0.5 : 1), 0);
+      return `Enregistrer · ${wishDays.toLocaleString("fr-FR")} jour${wishDays > 1 ? "s" : ""}`;
+    }
     if (requestKind === "other") return `Enregistrer Divers · ${selectedList.length} j`;
     if (sickRequest) return `Enregistrer l’arrêt · ${selectedList.length} j`;
     if (requestKind === "recovery") {
@@ -344,11 +352,13 @@ export function LeaveRequestWindow({
 
   const title = requestKind === "leave"
     ? sickRequest ? "Arrêt maladie" : "Nouveau congé"
-    : requestKind === "other"
-      ? "Dates Divers"
-      : requestKind === "strike"
-        ? "Journée de grève"
-        : "Récupération";
+    : requestKind === "wish"
+      ? "Congé souhaité"
+      : requestKind === "other"
+        ? "Dates Divers"
+        : requestKind === "strike"
+          ? "Journée de grève"
+          : "Récupération";
 
   const momentLabel = leaveMoment === "full" ? "Journée" : leaveMoment === "morning" ? "Matin" : "Après-midi";
 
@@ -399,13 +409,15 @@ export function LeaveRequestWindow({
                   <strong>
                     {requestKind === "leave" && !sickRequest
                       ? activeLeaveMeta.short
-                      : requestKind === "recovery"
-                        ? "Récupération"
-                        : sickRequest
-                          ? "Maladie"
-                          : requestKind === "other"
-                            ? "Divers"
-                            : "Grève"}
+                      : requestKind === "wish"
+                        ? "Souhaité"
+                        : requestKind === "recovery"
+                          ? "Récupération"
+                          : sickRequest
+                            ? "Maladie"
+                            : requestKind === "other"
+                              ? "Divers"
+                              : "Grève"}
                   </strong>
                   {requestKind === "leave" && !sickRequest && activeRemaining !== undefined ? (
                     <small className={activeRemaining < 0 ? "warn" : undefined}>
@@ -546,7 +558,7 @@ export function LeaveRequestWindow({
         </div>
 
         {/* Horaires demi-journée uniquement quand Matin ou Après-midi est choisi */}
-        {supportsDuration && leaveMoment !== "full" ? (
+        {supportsDuration && requestKind !== "wish" && leaveMoment !== "full" ? (
           <div className="lrw-hours-row" role="group" aria-label={leaveMoment === "morning" ? "Heures posées le matin" : "Heures posées l’après-midi"}>
             <ClockTimePicker label="Début" value={leaveHours.start} onChange={(start) => onSelectLeaveHours({ ...leaveHours, start })} allowEmpty />
             <ClockTimePicker label="Fin" value={leaveHours.end} onChange={(end) => onSelectLeaveHours({ ...leaveHours, end })} allowEmpty />
@@ -616,7 +628,9 @@ export function LeaveRequestWindow({
                 : "";
               const halfMoment = sel?.type === "half"
                 ? sel.halfMoment ?? (sel.start ? halfMomentFromStart(sel.start) : "morning")
-                : undefined;
+                : sel?.type === "wish"
+                  ? sel.halfMoment
+                  : undefined;
               return (
                 <button
                   type="button"
@@ -625,7 +639,7 @@ export function LeaveRequestWindow({
                   style={sel ? ({ "--day-tone": selectionColor(sel) } as CSSProperties) : undefined}
                   onClick={() => onSelectDay(cell)}
                   aria-pressed={Boolean(sel)}
-                  aria-label={`${longDate(cell)}${sel ? `, ${sel.type === "half" ? periodTypeLabel({ leaveType: "half", halfBalance: sel.halfBalance }) : TYPE_LABELS[sel.type]} sélectionné` : ""}`}
+                  aria-label={`${longDate(cell)}${sel ? `, ${sel.type === "half" ? periodTypeLabel({ leaveType: "half", halfBalance: sel.halfBalance }) : sel.type === "wish" && sel.halfMoment ? `Congé souhaité ${sel.halfMoment === "morning" ? "le matin" : "l’après-midi"}` : TYPE_LABELS[sel.type]} sélectionné` : ""}`}
                 >
                   <span>{cell.getDate()}</span>
                   {halfMoment ? <i className="lrw-half-dot" aria-hidden="true">½</i> : null}

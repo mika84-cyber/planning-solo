@@ -83,4 +83,33 @@ describe("interactions du planning", () => {
     expect(forward.length).toBeGreaterThan(0);
     expect(forward).not.toContain("2026-09-10");
   });
+
+  it("démarre un congé souhaité comme les autres congés et distingue ses demi-journées", () => {
+    const start = buildPlanningRequestStart({
+      kind: "wish",
+      initialDate: "2026-10-22",
+      requestedType: "wish",
+      group: 2,
+      workQuota: "full",
+      isSelectable: () => true,
+    });
+    expect(start).toEqual({
+      initialType: "wish",
+      sickRequest: false,
+      selections: { "2026-10-22": { date: "2026-10-22", type: "wish" } },
+      warningDate: null,
+    });
+    expect(sameSelectionChoice(
+      { date: "2026-10-22", type: "wish", halfMoment: "morning" },
+      { date: "2026-10-22", type: "wish", halfMoment: "morning" },
+    )).toBe(true);
+    expect(sameSelectionChoice(
+      { date: "2026-10-22", type: "wish", halfMoment: "morning" },
+      { date: "2026-10-22", type: "wish", halfMoment: "afternoon" },
+    )).toBe(false);
+    expect(sameSelectionChoice(
+      { date: "2026-10-22", type: "wish" },
+      { date: "2026-10-22", type: "wish", halfMoment: "morning" },
+    )).toBe(false);
+  });
 });

@@ -31,4 +31,13 @@ describe("durée d’une date de congé", () => {
     expect(durationLeaveDay("2026-11-03", "fraction", "afternoon", { start: "", end: "" }))
       .toEqual({ date: "2026-11-03", type: "fraction" });
   });
+
+  it("pose un congé souhaité en journée entière, le matin ou l’après-midi sans horaires", () => {
+    expect(durationLeaveDay("2026-11-03", "wish", "full", { start: "08:30", end: "12:00" }))
+      .toEqual({ date: "2026-11-03", type: "wish" });
+    expect(durationLeaveDay("2026-11-03", "wish", "morning", { start: "08:30", end: "12:00" }))
+      .toEqual({ date: "2026-11-03", type: "wish", halfMoment: "morning" });
+    expect(durationLeaveDay("2026-11-03", "wish", "afternoon", { start: "", end: "" }))
+      .toEqual({ date: "2026-11-03", type: "wish", halfMoment: "afternoon" });
+  });
 });

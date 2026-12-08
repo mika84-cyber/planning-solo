@@ -18,7 +18,7 @@ import type { PayslipRateSamples } from "./payslipRateSamples";
 import type { MealVoucherPlans } from "./mealVouchers";
 
 export type ViewMode = "month" | "year";
-export type RequestKind = "leave" | "recovery" | "other" | "strike";
+export type RequestKind = "leave" | "recovery" | "other" | "strike" | "wish";
 export type BalanceType = "annual" | "rtt" | "fraction";
 export type AuthStatus = "loading" | "guest" | "invite" | "recovery" | "ready";
 

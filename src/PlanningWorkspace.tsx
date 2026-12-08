@@ -53,7 +53,7 @@ type Props = {
   >;
   planning: Pick<
     ReturnType<typeof usePlanningUiState>,
-    | "recoveryRangeSelecting" | "recoveryRangeDates" | "rangeSelecting" | "separatePeople" | "wishMoment"
+    | "recoveryRangeSelecting" | "recoveryRangeDates" | "rangeSelecting" | "separatePeople"
     | "rangeLeaveType" | "separateDates" | "savingRange" | "noteSelecting" | "noteColor" | "noteText" | "noteDates"
     | "savingDay" | "requestKind" | "sickRequest" | "activeType" | "setActiveType" | "leaveMoment" | "leaveHours" | "savingRequest"
     | "setSelections" | "requestRangeMode" | "setRequestRangeMode" | "requestRangeAnchor" | "setRequestRangeAnchor"
@@ -90,7 +90,7 @@ type Props = {
   renderDay: ComponentProps<typeof MonthCalendar>["renderDay"];
   actions: Pick<
     ReturnType<typeof usePlanningInteractionActions>,
-    "beginRequest" | "chooseWishMoment" | "cancelRangeSelection" | "cancelNoteSelection" | "goToday" | "startMonthSwipe" | "endMonthSwipe"
+    "beginRequest" | "cancelRangeSelection" | "cancelNoteSelection" | "goToday" | "startMonthSwipe" | "endMonthSwipe"
   >
     & Pick<ReturnType<typeof useWorkTimeActions>, "cancelRecoveryRangeSelection" | "saveRecoveryRangeDates">
     & Pick<ReturnType<typeof usePlanningEditorActions>, "saveNoteAcrossDates" | "saveSeparateLeaveDates">
@@ -112,7 +112,7 @@ export function PlanningWorkspace({
     showSchoolVacations, setShowSchoolVacations, schoolZone, setSchoolZone, calendarSlide,
   } = shell;
   const {
-    recoveryRangeSelecting, recoveryRangeDates, rangeSelecting, separatePeople, wishMoment,
+    recoveryRangeSelecting, recoveryRangeDates, rangeSelecting, separatePeople,
     rangeLeaveType, separateDates, savingRange, noteSelecting, noteColor, noteText, noteDates,
     savingDay, requestKind, sickRequest, activeType, leaveMoment, leaveHours, savingRequest,
     setSelections, requestRangeAnchor, setRequestRangeAnchor,
@@ -149,7 +149,7 @@ export function PlanningWorkspace({
   const { pdfDialogOpen, setPdfDialogOpen, pdfExporting, exportAnnualPlanning } = pdf;
   const { exchanges: workExchanges, openNew: openWorkExchange, openEdit: editWorkExchange } = exchange;
   const {
-    openRequestChooser, beginRequest, chooseWishMoment, cancelRangeSelection, cancelNoteSelection, goToday, startMonthSwipe, endMonthSwipe,
+    openRequestChooser, beginRequest, cancelRangeSelection, cancelNoteSelection, goToday, startMonthSwipe, endMonthSwipe,
     cancelRecoveryRangeSelection, saveRecoveryRangeDates, saveNoteAcrossDates, saveSeparateLeaveDates,
   } = actions;
   return (
@@ -174,8 +174,6 @@ export function PlanningWorkspace({
         onSaveRecoveryRange={() => void saveRecoveryRangeDates()}
         rangeSelecting={rangeSelecting}
         separatePeople={separatePeople}
-        wishMoment={wishMoment}
-        onWishMomentChange={chooseWishMoment}
         rangeLeaveType={rangeLeaveType}
         separateDates={separateDates}
         savingRange={savingRange}

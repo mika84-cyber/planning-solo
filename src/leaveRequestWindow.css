@@ -285,6 +285,9 @@ html[data-theme="dark"] #request-panel .lrw-day.has-leave:not(.sel) { border-col
 html[data-theme="dark"] #request-panel .lrw-day.has-leave::before { background: #8fb0ff; }
 /* Sélection uniforme : toutes les cases choisies portent la même couleur. */
 #request-panel .lrw-day.sel { border-color: transparent; border-radius: 10px; background: color-mix(in srgb, var(--day-tone) 84%, #111); color: #fff; font-weight: 850; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.22); opacity: 1; }
+#request-panel .lrw-day.is-half::after { content: none; }
+#request-panel .lrw-day.sel.half-morning { background: linear-gradient(90deg, color-mix(in srgb, var(--day-tone) 90%, #111) 0 50%, color-mix(in srgb, var(--day-tone) 44%, #1f1b18) 50% 100%); }
+#request-panel .lrw-day.sel.half-afternoon { background: linear-gradient(90deg, color-mix(in srgb, var(--day-tone) 44%, #1f1b18) 0 50%, color-mix(in srgb, var(--day-tone) 90%, #111) 50% 100%); }
 #request-panel .lrw-day.sel.today::after { background: #fff; }
 .lrw-half-dot {
   position: absolute;

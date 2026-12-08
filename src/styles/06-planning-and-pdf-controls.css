@@ -27,14 +27,6 @@
   box-shadow: var(--shadow);
   scroll-margin-top: 12px;
 }
-/* Sélection de plusieurs congés souhaités : le vert des souhaits du planning. */
-.range-selection-panel.wish-selection { --range-color: var(--wish); }
-/* Durée des souhaits : Journée, Matin ou Après-midi, appliquée aux dates
-   touchées ensuite. */
-.wish-moment-choice { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
-.wish-moment-choice button { min-height: 34px; padding: 0 12px; border: 1px solid var(--border-control); border-radius: 999px; background: var(--surface); color: var(--muted); font: inherit; font-size: 0.85rem; font-weight: 800; cursor: pointer; }
-.wish-moment-choice button.active { border-color: #2f8a57; background: color-mix(in srgb, var(--wish) 35%, var(--surface)); color: #10402a; box-shadow: inset 0 0 0 1px #2f8a57; }
-.wish-moment-choice small { flex-basis: 100%; color: var(--muted); font-size: 0.78rem; }
 .range-selection-panel h2 {
   margin: 0 0 4px;
   font-size: 20px;

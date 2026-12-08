@@ -62,6 +62,7 @@
 .request-choice .request-choice-row.leave-choice-fraction { --leave-choice-accent: var(--leave-fraction); }
 .request-choice .request-choice-row.leave-choice-cet { --leave-choice-accent: #2f5fb3; }
 .request-choice .request-choice-row.leave-choice-recovery { --leave-choice-accent: #e08a1e; }
+.request-choice .request-choice-row.leave-choice-wish { --leave-choice-accent: #2f8a57; }
 .request-choice .request-choice-row.leave-choice-sick { --leave-choice-accent: #c2557a; }
 .request-choice .request-choice-row.leave-choice-childcare { --leave-choice-accent: #3f9a4a; }
 .request-choice .request-choice-row.leave-choice-exceptional { --leave-choice-accent: #854d0e; }

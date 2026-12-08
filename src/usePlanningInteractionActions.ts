@@ -59,6 +59,7 @@ export function toggleSortedDate(dates: readonly string[], key: string) {
  *  désélectionner au second toucher. */
 export function sameSelectionChoice(existing: SelectedDay, target: SelectedDay) {
   if (existing.type !== target.type) return false;
+  if (existing.type === "wish") return (existing.halfMoment ?? undefined) === (target.halfMoment ?? undefined);
   if (existing.type !== "half") return true;
   const momentOf = (item: SelectedDay) => item.halfMoment ?? (item.start ? halfMomentFromStart(item.start) : undefined);
   return momentOf(existing) === momentOf(target) && halfBalanceOf(existing) === halfBalanceOf(target);
@@ -106,7 +107,9 @@ export function buildPlanningRequestStart({
         ? "strike"
         : kind === "other"
           ? "other"
-          : "recovery_day");
+          : kind === "wish"
+            ? "wish"
+            : "recovery_day");
   const initialDateIsSelectable = Boolean(
     initialDate && isSelectable(initialDate, group),
   );
@@ -201,15 +204,7 @@ export function usePlanningInteractionActions({
     setRangeHalfMoment,
     setRangeHalfBalance,
     setRangeSelecting,
-    separateDates,
     setSeparateDates,
-    separatePeople,
-    wishMoment,
-    setWishMoment,
-    separateWishMoments,
-    setSeparateWishMoments,
-    lastWishDate,
-    setLastWishDate,
     setSeparatePeople,
     setEditingPeriodId,
     setEditingLegacyPeriod,
@@ -353,34 +348,6 @@ export function usePlanningInteractionActions({
       80,
     );
   }
-  /** Plusieurs congés souhaités d'un coup : les dates se touchent dans le
-   *  calendrier puis s'enregistrent ensemble, sans formulaire ni solde. */
-  function beginWishSelection(initialDate?: string) {
-    if (requestKind) {
-      notify("Terminez ou annulez d’abord la demande en cours.");
-      return;
-    }
-    setRequestChooser(false);
-    setDayDate(null);
-    setEditingPeriodId(null);
-    setEditingLegacyPeriod(null);
-    setSeparatePeople(["wish"]);
-    // Depuis une case du planning, la date touchée est déjà choisie, en
-    // journée entière tant qu'un autre moment n'est pas choisi.
-    setSeparateDates(initialDate ? [initialDate] : []);
-    setWishMoment("");
-    setSeparateWishMoments(initialDate ? { [initialDate]: "" } : {});
-    setLastWishDate(initialDate || null);
-    setHomeSection("home");
-    setRangeSelecting(true);
-    setTimeout(
-      () =>
-        document
-          .getElementById("range-selection-panel")
-          ?.scrollIntoView({ behavior: "smooth", block: "start" }),
-      80,
-    );
-  }
   /** Les souhaits à venir deviennent une demande de congé, en CA par défaut :
    *  chaque date peut ensuite changer de nature avant l'enregistrement. */
   /** La sélection d'une date transformée : une journée de la nature
@@ -414,20 +381,9 @@ export function usePlanningInteractionActions({
       Object.fromEntries(convertible.map((date) => [date, wishConversionSelection(date, choices[date] || "annual", moments[date])])),
     );
   }
-  /** Journée, matin ou après-midi : pour les dates touchées ensuite, et pour
-   *  la date déjà choisie tant qu'elle est seule (la case d'où l'on vient).
-   *  Avec plusieurs dates, rien ne change en arrière : on peut mélanger. */
-  function chooseWishMoment(moment: WishMoment | "") {
-    setWishMoment(moment);
-    if (lastWishDate && separateDates.length === 1 && separateDates[0] === lastWishDate)
-      setSeparateWishMoments((current) => ({ ...current, [lastWishDate]: moment }));
-  }
   function cancelRangeSelection() {
     setRangeSelecting(false);
     setSeparateDates([]);
-    setSeparateWishMoments({});
-    setWishMoment("");
-    setLastWishDate(null);
     setSeparatePeople([]);
     setEditingPeriodId(null);
     setEditingLegacyPeriod(null);
@@ -439,6 +395,12 @@ export function usePlanningInteractionActions({
     if (dayPersonalLeave) people.push("personal");
     if (dayWish) people.push("wish");
     if (!people.length) return;
+    if (people.length === 1 && people[0] === "wish") {
+      const date = dayDate;
+      setDayDate(null);
+      beginRequest("wish", date, "wish");
+      return;
+    }
     setRangeLeaveType(dayLeaveType);
     setRangeHalfMoment(dayHalfMoment);
     setRangeHalfBalance(dayHalfBalance);
@@ -579,23 +541,6 @@ export function usePlanningInteractionActions({
       return;
     }
     if (rangeSelecting) {
-      const wishOnly = separatePeople.length === 1 && separatePeople[0] === "wish";
-      const chosen = separateDates.includes(key);
-      // Une date déjà choisie avec un autre moment prend le moment actif ;
-      // touchée avec le même moment, elle est retirée.
-      if (wishOnly && chosen && (separateWishMoments[key] || "") !== wishMoment) {
-        setSeparateWishMoments((current) => ({ ...current, [key]: wishMoment }));
-        setLastWishDate(key);
-        return;
-      }
-      if (wishOnly) setLastWishDate(chosen ? null : key);
-      if (wishOnly)
-        setSeparateWishMoments((current) => {
-          const next = { ...current };
-          if (chosen) delete next[key];
-          else next[key] = wishMoment;
-          return next;
-        });
       setSeparateDates((current) => toggleSortedDate(current, key));
       return;
     }
@@ -654,7 +599,7 @@ export function usePlanningInteractionActions({
       });
       return;
     }
-    if (requestKind === "leave" && !sickRequest && hasExistingAbsence(key)) {
+    if (((requestKind === "leave" && !sickRequest) || requestKind === "wish") && hasExistingAbsence(key)) {
       notify(`${longDate(date)} comporte déjà une absence. Modifiez ou retirez-la avant de continuer.`);
       return;
     }
@@ -768,9 +713,7 @@ export function usePlanningInteractionActions({
     beginRangeSelection,
     cancelRangeSelection,
     beginMultipleDateSelectionFromDay,
-    beginWishSelection,
     beginWishConversion,
-    chooseWishMoment,
     beginRequest,
     handleDay,
     confirmWarning,

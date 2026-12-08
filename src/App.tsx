@@ -195,10 +195,9 @@ export default function Home() {
     noteSelecting, noteDates,
     dayPersonalLeave,
     setSavingDay,
-    rangeSelecting, separateDates, separateWishMoments,
+    rangeSelecting, separateDates,
     setRecoveryRangeOpen, recoveryRangeSelecting, setRecoveryRangeSelecting,
     recoveryRangePrefillDate, setRecoveryRangePrefillDate, recoveryRangeDates, setRecoveryRangeDates,
-    separatePeople,
     setRequestChooser, requestChooserDate, setRequestChooserDate, directDurationSave, setDirectDurationSave, timeDate,
     requestKind, setRequestKind, setSickRequest,
     selections, setSelections, setTimeDate,
@@ -566,9 +565,7 @@ export default function Home() {
     beginRangeSelection,
     cancelRangeSelection,
     beginMultipleDateSelectionFromDay,
-    beginWishSelection,
     beginWishConversion,
-    chooseWishMoment,
     beginRequest,
     handleDay,
     confirmWarning,
@@ -757,8 +754,10 @@ export default function Home() {
     leaveRemaining: leaveRemainingByType,
     leaveRemainingByYear,
     periods,
+    entries,
     recoveryUses,
     setPeriods,
+    setEntries,
     setRecoveryUses,
     reloadCalendar: loadCalendar,
     cancelRequest,
@@ -795,8 +794,6 @@ export default function Home() {
         showNotes={showNotes}
         inPendingRange={inPendingRange}
         rangeSelecting={rangeSelecting}
-        rangePreviewColor={separatePeople.length === 1 && separatePeople[0] === "wish" ? "var(--wish)" : undefined}
-        pendingWishMoment={rangeSelecting && separateDates.includes(key) ? separateWishMoments[key] || undefined : undefined}
         recoveryRangeSelecting={recoveryRangeSelecting}
         noteSelecting={noteSelecting}
         noteColor={noteColor}
@@ -1118,7 +1115,7 @@ export default function Home() {
         exchange={workExchangeUi}
         renderDay={renderDay}
         actions={{
-          openRequestChooser, beginRequest, chooseWishMoment, cancelRangeSelection, cancelNoteSelection, goToday, startMonthSwipe, endMonthSwipe,
+          openRequestChooser, beginRequest, cancelRangeSelection, cancelNoteSelection, goToday, startMonthSwipe, endMonthSwipe,
           cancelRecoveryRangeSelection, saveRecoveryRangeDates, saveNoteAcrossDates, saveSeparateLeaveDates,
         }}
       />
@@ -1138,7 +1135,7 @@ export default function Home() {
         day={{ ...dayDetailData, noteEditorOpen, setNoteEditorOpen, noteFieldRef, appendNoteLine }}
         pay={payProfileValues}
         actions={{
-          openDay, beginWishSelection, beginWishConversion, beginMultipleDateSelectionFromDay, beginNoteDateSelection,
+          openDay, beginWishConversion, beginMultipleDateSelectionFromDay, beginNoteDateSelection,
           saveWishDateDirect, saveDay, saveWorkPost, editDayLeavePeriod, deleteRecoveryUse, deleteOvertimeEntry,
           deleteAgnesNote, openManualAdjustments, changeGroup, openRequestChooser, beginChosenRequest,
         }}

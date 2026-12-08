@@ -1,4 +1,3 @@
-import type { WishMoment } from "./appModel";
 import type { Dispatch, SetStateAction } from "react";
 import { CalendarCleanupPanel } from "./CalendarCleanup";
 import { SchoolVacationSettings } from "./SchoolVacationUi";
@@ -52,9 +51,6 @@ type PlanningCommandCenterProps = {
   onSaveRecoveryRange: () => void;
   rangeSelecting: boolean;
   separatePeople: MultiDatePerson[];
-  /** Moment des souhaits touchés ensuite : journée, matin ou après-midi. */
-  wishMoment?: WishMoment | "";
-  onWishMomentChange?: (moment: WishMoment | "") => void;
   rangeLeaveType: LeaveType;
   separateDates: string[];
   savingRange: boolean;
@@ -87,8 +83,6 @@ export function PlanningCommandCenter({
   onSaveRecoveryRange,
   rangeSelecting,
   separatePeople,
-  wishMoment = "",
-  onWishMomentChange = () => {},
   rangeLeaveType,
   separateDates,
   savingRange,
@@ -103,9 +97,6 @@ export function PlanningCommandCenter({
   onExportPdf,
   exportingPdf = false,
 }: PlanningCommandCenterProps) {
-  // Sélection de plusieurs congés souhaités, lancée depuis « Poser un congé ».
-  const wishOnly = separatePeople.length === 1 && separatePeople[0] === "wish";
-
   const reglagesDuPlanning = (
     <>
           {/* Le mois, l'année et le retour à aujourd'hui se changent en tête
@@ -255,40 +246,18 @@ export function PlanningCommandCenter({
       ) : null}
 
       {rangeSelecting ? (
-        <section className={`range-selection-panel leave${wishOnly ? " wish-selection" : ""}`} id="range-selection-panel">
+        <section className="range-selection-panel leave" id="range-selection-panel">
           <div>
             <span className="step-label">
-              {wishOnly ? "Congés souhaités · plusieurs dates" : <>
-                Choix des dates · {separatePeople.map(multiDatePersonLabel).join(" et ")}
-                {separatePeople.includes("leave") && ` · ${leaveTypeLabel(rangeLeaveType)}`}
-              </>}
+              Choix des dates · {separatePeople.map(multiDatePersonLabel).join(" et ")}
+              {separatePeople.includes("leave") && ` · ${leaveTypeLabel(rangeLeaveType)}`}
             </span>
             <h2>
-              {wishOnly
-                ? `${separateDates.length} ${separateDates.length > 1 ? "souhaits sélectionnés" : "souhait sélectionné"}`
-                : `${separateDates.length} ${separateDates.length > 1 ? "dates sélectionnées" : "date sélectionnée"}`}
+              {`${separateDates.length} ${separateDates.length > 1 ? "dates sélectionnées" : "date sélectionnée"}`}
             </h2>
             <p>
-              {wishOnly
-                ? "Touchez chaque date souhaitée, en changeant de mois si besoin. Les souhaits ne comptent pas dans vos soldes : vous pourrez les transformer en congés plus tard."
-                : "Changez de mois si nécessaire et touchez chaque date pour l’ajouter ou la retirer."}
+              Changez de mois si nécessaire et touchez chaque date pour l’ajouter ou la retirer.
             </p>
-            {wishOnly ? (
-              <div className="wish-moment-choice" role="group" aria-label="Durée des souhaits">
-                {([["", "Journée"], ["morning", "Matin"], ["afternoon", "Après-midi"]] as const).map(([value, label]) => (
-                  <button
-                    key={value || "day"}
-                    type="button"
-                    className={wishMoment === value ? "active" : ""}
-                    aria-pressed={wishMoment === value}
-                    onClick={() => onWishMomentChange(value)}
-                  >
-                    {label}
-                  </button>
-                ))}
-                <small>S’applique aux prochaines dates touchées, et à la date déjà choisie tant qu’elle est seule ; touchez une date déjà choisie pour lui donner ce moment.</small>
-              </div>
-            ) : null}
           </div>
           <div className="range-selection-actions">
             <button className="secondary-button" type="button" onClick={onCancelRange}>Annuler</button>
@@ -298,7 +267,7 @@ export function PlanningCommandCenter({
               onClick={onSaveRange}
               disabled={!separateDates.length || savingRange}
             >
-              {savingRange ? "Synchronisation…" : wishOnly ? "Enregistrer les souhaits" : "Enregistrer toutes les dates"}
+              {savingRange ? "Synchronisation…" : "Enregistrer toutes les dates"}
             </button>
           </div>
         </section>

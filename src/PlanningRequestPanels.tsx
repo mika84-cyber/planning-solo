@@ -121,7 +121,6 @@ export function RequestChooserDialog({
   onClose,
   onChoose,
   usualHalfHours,
-  onChooseWish,
   onConvertWishes,
 }: {
   open: boolean;
@@ -137,7 +136,6 @@ export function RequestChooserDialog({
   onChoose: (kind: RequestKind, requestedType: SelectionType, moment?: LeaveMoment, hours?: LeaveHours) => void;
   /** Les heures habituelles d'une moitié de journée, proposées d'avance. */
   usualHalfHours?: (moment: HalfMoment) => LeaveHours;
-  onChooseWish?: () => void;
   onConvertWishes?: () => void;
 }) {
   if (!open) return null;
@@ -201,6 +199,7 @@ export function RequestChooserDialog({
           <section className="request-choice-family request-family-absence" aria-labelledby="request-family-absence">
             <h3 id="request-family-absence">Absences et repères</h3>
             <div className="request-family-list">
+              <button type="button" className="request-choice-row leave-choice-wish" onClick={() => onChoose("wish", "wish")}><i aria-hidden="true" /><strong>Congé souhaité</strong><span>Sans solde</span></button>
               <button type="button" className="request-choice-row leave-choice-sick" onClick={() => onChoose("leave", "sick")}><i aria-hidden="true" /><strong>Maladie</strong><span>Arrêt suivi</span></button>
               <button type="button" className="request-choice-row leave-choice-childcare" onClick={() => onChoose("leave", "childcare")}><i aria-hidden="true" /><strong>Garde d’enfant</strong><span>Absence exceptionnelle</span></button>
               <button type="button" className="request-choice-row leave-choice-exceptional" onClick={() => onChoose("leave", "exceptional")}><i aria-hidden="true" /><strong>Jour exceptionnel</strong><span>Selon votre situation</span></button>
@@ -208,21 +207,12 @@ export function RequestChooserDialog({
               <button type="button" className="request-choice-row leave-choice-strike" onClick={() => onChoose("strike", "strike")}><i aria-hidden="true" /><strong>Grève</strong><span>Retenue estimée</span></button>
             </div>
           </section>
-          {/* Les souhaits ne se posent et ne se transforment qu'en partant
-              d'une case du planning, jamais depuis « Poser un congé ». Sur grand
-              écran, ils se rangent sous les absences et repères. */}
-          {onChooseWish && requestChooserDate ? (
+          {pendingWishCount && onConvertWishes ? (
             <section className="request-wish-choices" aria-label="Congés souhaités">
-              <button type="button" className="request-wish-choice" onClick={onChooseWish}>
-                <strong>Congés souhaités</strong>
-                <span>Ce jour et d’autres dates si besoin, sans formulaire ni solde</span>
+              <button type="button" className="request-wish-choice request-wish-convert" onClick={onConvertWishes}>
+                <strong>Transformer mes souhaits <b>{pendingWishCount}</b></strong>
+                <span>En CA, RTT ou autre congé, au choix pour chaque date</span>
               </button>
-              {pendingWishCount && onConvertWishes ? (
-                <button type="button" className="request-wish-choice request-wish-convert" onClick={onConvertWishes}>
-                  <strong>Transformer mes souhaits <b>{pendingWishCount}</b></strong>
-                  <span>En CA, RTT ou autre congé, au choix pour chaque date</span>
-                </button>
-              ) : null}
             </section>
           ) : null}
         </div>

@@ -37,8 +37,6 @@ type PlanningDayCellProps = {
   /** Couleur des dates choisies dans une sélection de plusieurs dates :
    *  le vert des souhaits, sinon la couleur des congés. */
   rangePreviewColor?: string;
-  /** Souhait en cours de sélection, en demi-journée. */
-  pendingWishMoment?: "morning" | "afternoon";
   recoveryRangeSelecting: boolean;
   noteSelecting: boolean;
   noteColor: string;
@@ -76,7 +74,6 @@ export function PlanningDayCell({
   inPendingRange,
   rangeSelecting,
   rangePreviewColor,
-  pendingWishMoment,
   recoveryRangeSelecting,
   noteSelecting,
   noteColor,
@@ -190,7 +187,7 @@ export function PlanningDayCell({
   return (
     <button
       type="button"
-      className={`${compact ? "mini-day" : "day"} ${info.kind}${date.getDay() === 0 || date.getDay() === 6 ? " weekend" : ""}${visibleLeave && !myRecovery && !myHalfMoment ? ` leave-day leave-${myLeaveType}` : ""}${personalDay ? " personal-day" : ""}${myRecovery || fullHourlyRecovery ? " recovery-day" : ""}${hasHourlyRecovery ? " hourly-recovery-day" : ""}${hourlyMoment ? ` half-${hourlyMoment} half-hours` : ""}${hasTrainingRecovery ? " training-recovery-day" : ""}${myHalfMoment ? ` half-${myHalfMoment}${myHalfBalance === "annual" ? "" : ` half-${myHalfBalance}`}` : ""}${wishOutline ? ` wish-day${entry?.wishMoment ? ` wish-${entry.wishMoment}` : ""}` : ""}${agnesLeave ? " agnes-leave-day" : ""}${today ? " today" : ""}${visibleNote ? " has-note" : ""}${exceptionalClosure ? " exceptional-closure-day" : ""}${exchange ? ` exchange-day exchange-${trainingSwap ? "return" : exchangeRole}` : ""}${workAccident ? " work-accident-day" : ""}${schoolVacation ? " school-vacation-day" : ""}${selected || cleanupSelected ? " request-selected" : ""}${selected?.type === "strike" ? " request-selected-strike" : ""}${cleanupSelected ? " cleanup-selected" : ""}${inPendingRange ? ` range-selected range-edge${pendingWishMoment ? ` range-wish-${pendingWishMoment}` : ""}` : ""}`}
+      className={`${compact ? "mini-day" : "day"} ${info.kind}${date.getDay() === 0 || date.getDay() === 6 ? " weekend" : ""}${visibleLeave && !myRecovery && !myHalfMoment ? ` leave-day leave-${myLeaveType}` : ""}${personalDay ? " personal-day" : ""}${myRecovery || fullHourlyRecovery ? " recovery-day" : ""}${hasHourlyRecovery ? " hourly-recovery-day" : ""}${hourlyMoment ? ` half-${hourlyMoment} half-hours` : ""}${hasTrainingRecovery ? " training-recovery-day" : ""}${myHalfMoment ? ` half-${myHalfMoment}${myHalfBalance === "annual" ? "" : ` half-${myHalfBalance}`}` : ""}${wishOutline ? ` wish-day${entry?.wishMoment ? ` wish-${entry.wishMoment}` : ""}` : ""}${agnesLeave ? " agnes-leave-day" : ""}${today ? " today" : ""}${visibleNote ? " has-note" : ""}${exceptionalClosure ? " exceptional-closure-day" : ""}${exchange ? ` exchange-day exchange-${trainingSwap ? "return" : exchangeRole}` : ""}${workAccident ? " work-accident-day" : ""}${schoolVacation ? " school-vacation-day" : ""}${selected || cleanupSelected ? " request-selected" : ""}${selected?.type === "strike" ? " request-selected-strike" : ""}${cleanupSelected ? " cleanup-selected" : ""}${inPendingRange ? " range-selected range-edge" : ""}`}
       style={selectionStyle}
       onClick={onClick}
       title={title}

@@ -29,7 +29,8 @@ export type SelectionType =
   | "recovery_half"
   | "recovery_hours"
   | "recovery_holiday"
-  | "recovery_training";
+  | "recovery_training"
+  | "wish";
 
 /** Toute absence ou récupération posée retire immédiatement la date des
  * prochains jours de présence, avant même le retour du formulaire officiel. */
@@ -197,6 +198,7 @@ export const TYPE_LABELS: Record<SelectionType, string> = {
   recovery_hours: "Récupération en heures",
   recovery_holiday: "Récupération jour férié",
   recovery_training: "Formation",
+  wish: "Congé souhaité",
 };
 export const TYPE_COLORS: Record<SelectionType, string> = {
   annual: "#6cbdf0",
@@ -216,6 +218,7 @@ export const TYPE_COLORS: Record<SelectionType, string> = {
   recovery_hours: "#c64f62",
   recovery_holiday: "#b87518",
   recovery_training: "#2f68d1",
+  wish: "#2f8a57",
 };
 /** Maladie, garde d'enfant et jours exceptionnels n'ouvrent aucun droit :
     ils sont comptés, jamais décomptés du solde de congés. */
@@ -767,6 +770,7 @@ const PLURAL_TYPE_LABELS: Partial<Record<SelectionType, string>> = {
   recovery_hours: "Récupérations en heures",
   recovery_holiday: "Récupérations jour férié",
   recovery_training: "Formations en récupération",
+  wish: "Congés souhaités",
 };
 
 /** Le libellé d'un type accordé au nombre d'éléments qu'il compte. */

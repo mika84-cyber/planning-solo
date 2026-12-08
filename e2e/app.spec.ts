@@ -3714,19 +3714,20 @@ test("plusieurs congés souhaités se posent d’un coup puis se transforment en
     await day.click();
   };
 
-  // « Poser un congé » ne propose pas les souhaits : ils partent d’une case.
+  // « Poser un congé » propose Congé souhaité comme les autres types de congés,
+  // sans « Transformer mes souhaits » tant qu’on ne part pas d’un souhait.
   await page.getByRole("button", { name: "Poser un congé" }).first().click();
-  await expect(chooser.getByRole("button", { name: /Congés souhaités|Transformer mes souhaits/ })).toHaveCount(0);
-  await chooser.getByRole("button", { name: "Fermer" }).click();
-
-  await pick(-1);
-  await dayDialog.getByRole("button", { name: /^Congé/ }).first().click();
+  await expect(chooser.getByRole("button", { name: /Congé souhaité/ })).toBeVisible();
   await expect(chooser.getByRole("button", { name: /Transformer mes souhaits/ })).toHaveCount(0);
-  await chooser.getByRole("button", { name: /Congés souhaités/ }).click();
-  const panel = page.locator("#range-selection-panel");
-  for (const index of [-2, -3]) await pick(index);
-  await expect(panel.getByRole("heading")).toHaveText("3 souhaits sélectionnés");
-  await panel.getByRole("button", { name: "Enregistrer les souhaits" }).click();
+  await chooser.getByRole("button", { name: /Congé souhaité/ }).click();
+
+  const wishRequest = page.locator("#request-panel");
+  await expect(wishRequest.getByRole("heading", { name: "Congé souhaité" })).toBeVisible();
+  await expect(wishRequest.locator(".lrw-pdf-switch")).toHaveCount(0);
+  const reqDays = wishRequest.locator(".lrw-days .lrw-day.work");
+  for (const index of [-1, -2, -3]) await reqDays.nth(index).click();
+  await expect(wishRequest.locator(".lrw-detail-toggle")).toContainText("3 dates choisies");
+  await wishRequest.locator(".lrw-cta").click();
   await expect(page.locator(".calendar-grid .day.wish-day")).toHaveCount(3);
 
   // Une case qui n’est pas souhaitée ne propose pas de transformer les souhaits.
@@ -3928,15 +3929,16 @@ test("depuis une case du planning, les souhaits se posent et se transforment par
   const dayDialog = page.locator(".day-modal, [role=dialog]").filter({ hasText: "Que souhaitez-vous faire pour cette journée" });
   const chooser = page.getByRole("dialog", { name: "Poser un congé" });
 
-  // La case touchée ouvre la fiche, puis « Congé » : les souhaits y sont proposés.
+  // La case touchée ouvre la fiche, puis « Congé » : Congé souhaité ouvre la
+  // même fenêtre de demande que les autres congés, avec la date pré-sélectionnée.
   await openDay(-1);
   await dayDialog.getByRole("button", { name: /^Congé/ }).first().click();
-  await chooser.getByRole("button", { name: /Congés souhaités/ }).click();
-  const panel = page.locator("#range-selection-panel");
-  await expect(panel.getByRole("heading")).toHaveText("1 souhait sélectionné");
-  await openDay(-2);
-  await expect(panel.getByRole("heading")).toHaveText("2 souhaits sélectionnés");
-  await panel.getByRole("button", { name: "Enregistrer les souhaits" }).click();
+  await chooser.getByRole("button", { name: /Congé souhaité/ }).click();
+  const wishPanel = page.locator("#request-panel");
+  await expect(wishPanel.locator(".lrw-detail-toggle")).toContainText("1 date choisie");
+  await wishPanel.locator(".lrw-days .lrw-day.work").nth(-2).click();
+  await expect(wishPanel.locator(".lrw-detail-toggle")).toContainText("2 dates choisies");
+  await wishPanel.locator(".lrw-cta").click();
   await expect(page.locator(".calendar-grid .day.wish-day")).toHaveCount(2);
 
   // La fiche d’un jour souhaité le transforme en congé, nature au choix ;
@@ -3979,25 +3981,29 @@ test("un congé souhaité se pose aussi le matin ou l’après-midi et se transf
   };
   const dayDialog = page.locator(".day-modal, [role=dialog]").filter({ hasText: "Que souhaitez-vous faire pour cette journée" });
 
-  // Depuis une case : le jour touché est choisi en journée, puis « Matin »
-  // s'applique aux dates touchées ensuite.
+  // Depuis une case : la fenêtre Congé souhaité ouvre le jour touché en journée,
+  // puis « Matin » s'applique à la date seule et aux dates touchées ensuite.
   await pick(-1);
   await dayDialog.getByRole("button", { name: /^Congé/ }).first().click();
-  await page.getByRole("dialog", { name: "Poser un congé" }).getByRole("button", { name: /Congés souhaités/ }).click();
-  const panel = page.locator("#range-selection-panel");
-  const moments = panel.getByRole("group", { name: "Durée des souhaits" });
-  await expect(moments.getByRole("button", { name: "Journée" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("dialog", { name: "Poser un congé" }).getByRole("button", { name: /Congé souhaité/ }).click();
+  const panel = page.locator("#request-panel");
+  const reqDays = panel.locator(".lrw-days .lrw-day.work");
+  const durationBtn = panel.getByRole("button", { name: "Durée du congé" });
+  await expect(durationBtn).toContainText("Journée");
   // « Matin » s’applique aussi à la date de départ, déjà choisie.
-  await moments.getByRole("button", { name: "Matin" }).click();
-  await expect(workDays.nth(-1)).toHaveClass(/range-wish-morning/);
-  await pick(-2);
-  await expect(workDays.nth(-2)).toHaveClass(/range-wish-morning/);
+  await durationBtn.click();
+  await panel.getByRole("menuitemradio", { name: /^Matin/ }).click();
+  await expect(reqDays.nth(-1)).toHaveClass(/is-half half-morning/);
+  await reqDays.nth(-2).click();
+  await expect(reqDays.nth(-2)).toHaveClass(/is-half half-morning/);
   // Une date déjà choisie, touchée avec un autre moment, en change.
-  await moments.getByRole("button", { name: "Après-midi" }).click();
-  await pick(-1);
-  await expect(workDays.nth(-1)).toHaveClass(/range-wish-afternoon/);
-  await expect(panel.getByRole("heading")).toHaveText("2 souhaits sélectionnés");
-  await panel.getByRole("button", { name: "Enregistrer les souhaits" }).click();
+  await durationBtn.click();
+  await panel.getByRole("menuitemradio", { name: /^Après-midi/ }).click();
+  await reqDays.nth(-1).click();
+  await expect(reqDays.nth(-1)).toHaveClass(/is-half half-afternoon/);
+  await expect(panel.locator(".lrw-detail-toggle")).toContainText("2 dates choisies");
+  await expect(panel.locator(".lrw-cta")).toContainText("Enregistrer · 1 jour");
+  await panel.locator(".lrw-cta").click();
   await expect(workDays.nth(-2)).toHaveClass(/wish-day wish-morning/);
   await expect(workDays.nth(-1)).toHaveClass(/wish-day wish-afternoon/);
   await expect(workDays.nth(-1)).toHaveAttribute("aria-label", /congé souhaité l’après-midi/);
@@ -6322,18 +6328,19 @@ test("un congé souhaité s’ajoute et se retire sans enregistrer", async ({ pa
   const workDay = page.locator(".month-card .day.work").first();
   await workDay.click();
   const dayDialog = page.getByRole("dialog", { name: /2026/ });
-  await (await openDayLeaveChooser(dayDialog)).getByRole("button", { name: /^Congés souhaités/ }).click();
+  await (await openDayLeaveChooser(dayDialog)).getByRole("button", { name: /^Congé souhaité/ }).click();
   await expect(dayDialog).toHaveCount(0);
   // Le jour touché est déjà choisi : d’autres dates peuvent s’ajouter, même
   // le mois suivant, avant d’enregistrer.
-  const panel = page.locator("#range-selection-panel");
-  await expect(panel.getByRole("heading")).toHaveText("1 souhait sélectionné");
+  const panel = page.locator("#request-panel");
+  await expect(panel.locator(".lrw-detail-toggle")).toContainText("1 date choisie");
   // Pendant la sélection, le mois se change aussi au-dessus des jours.
-  await page.locator(".month-card-nav").getByRole("button", { name: "Mois suivant" }).click();
+  await panel.locator(".month-card-nav").getByRole("button", { name: "Mois suivant" }).click();
+  const nextMonthReqDay = panel.locator(".lrw-days .lrw-day.work").last();
+  await nextMonthReqDay.click();
+  await expect(panel.locator(".lrw-detail-toggle")).toContainText("2 dates choisies");
+  await panel.locator(".lrw-cta").click();
   const nextMonthDay = page.locator(".month-card .day.work").last();
-  await nextMonthDay.click();
-  await expect(panel.getByRole("heading")).toHaveText("2 souhaits sélectionnés");
-  await panel.getByRole("button", { name: "Enregistrer les souhaits" }).click();
   await expect(nextMonthDay).toHaveClass(/wish-day/);
   await page.locator(".month-card-nav").getByRole("button", { name: "Mois précédent" }).click();
   await expect(workDay).toHaveClass(/wish-day/);

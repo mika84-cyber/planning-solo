@@ -50,6 +50,7 @@ export function seedAlone(selections: Record<string, unknown>, seedDate: string)
 }
 
 export function durationLeaveDay(date: string, type: SelectionType, moment: LeaveMoment, hours: LeaveHours): SelectedDay {
+  if (type === "wish") return moment === "full" ? { date, type } : { date, type, halfMoment: moment };
   if (!(DURATION_LEAVE_TYPES as readonly string[]).includes(type) || moment === "full") return { date, type };
   return validLeaveHours(hours)
     ? { date, type: "half", start: hours.start, end: hours.end }
@@ -76,6 +77,13 @@ export function useRequestTypeSelection({ planningUi, formProfile }: RequestType
    *  qu'elles ne sont pas saisies. */
   function selectLeaveMoment(moment: LeaveMoment) {
     setLeaveMoment(moment);
+    if (requestSeedDate) {
+      setSelections((current) => {
+        const seed = current[requestSeedDate];
+        if (!seed || seed.type !== "wish" || !seedAlone(current, requestSeedDate)) return current;
+        return { ...current, [requestSeedDate]: durationLeaveDay(requestSeedDate, "wish", moment, NO_HOURS) };
+      });
+    }
     if (moment === "full") return;
     const known = leaveHours[moment];
     if (!known.start && !known.end) setLeaveHours({ ...leaveHours, [moment]: usualHalfHours(formProfile?.workSchedule, moment) });

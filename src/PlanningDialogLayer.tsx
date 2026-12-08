@@ -85,7 +85,7 @@ type Props = {
   pay: Pick<ReturnType<typeof usePayProfileValues>, "baseSalary" | "deductionPayMonths">;
   actions: Pick<
     ReturnType<typeof usePlanningInteractionActions>,
-    "openDay" | "beginWishSelection" | "beginWishConversion" | "beginMultipleDateSelectionFromDay" | "beginNoteDateSelection"
+    "openDay" | "beginWishConversion" | "beginMultipleDateSelectionFromDay" | "beginNoteDateSelection"
   >
     & Pick<ReturnType<typeof usePlanningEntryActions>, "saveWishDateDirect">
     & Pick<ReturnType<typeof usePlanningEditorActions>, "saveDay" | "saveWorkPost" | "editDayLeavePeriod">
@@ -127,7 +127,7 @@ export function PlanningDialogLayer({
   } = day;
   const { baseSalary, deductionPayMonths } = pay;
   const {
-    openDay, beginWishSelection, beginWishConversion, beginMultipleDateSelectionFromDay, beginNoteDateSelection,
+    openDay, beginWishConversion, beginMultipleDateSelectionFromDay, beginNoteDateSelection,
     saveWishDateDirect, saveDay, saveWorkPost, editDayLeavePeriod, deleteRecoveryUse, deleteOvertimeEntry,
     deleteAgnesNote, openManualAdjustments, changeGroup, openRequestChooser, beginChosenRequest,
   } = actions;
@@ -172,11 +172,6 @@ export function PlanningDialogLayer({
           onClose={() => setRequestChooser(false)}
           onChoose={beginChosenRequest}
           usualHalfHours={(moment) => usualHalfHours(formProfile?.workSchedule, moment)}
-          onChooseWish={() => {
-            const initialDate = requestChooserDate || undefined;
-            setRequestChooserDate(null);
-            beginWishSelection(initialDate);
-          }}
           onConvertWishes={() => {
             setRequestChooser(false);
             setRequestChooserDate(null);

@@ -8,7 +8,7 @@ import {
 import { prepareAbsenceReplacement } from "./absenceReplacement";
 import { createClientId } from "./clientId";
 import { normalizeLeaveRequest } from "./leaveRequest";
-import { type BalanceType, type FormProfile, type LeavePeriod, type SelectedDay } from "./appModel";
+import { emptyEntry, type BalanceType, type Entries, type FormProfile, type LeavePeriod, type SelectedDay } from "./appModel";
 import { cetBalance } from "./cet";
 import {
   minutesLabel,
@@ -99,8 +99,10 @@ type PlanningRequestActionsOptions = {
   /** Solde de chaque année touchée par la demande. */
   leaveRemainingByYear?: LeaveRemainingByYear;
   periods: LeavePeriod[];
+  entries?: Entries;
   recoveryUses: RecoveryUse[];
   setPeriods: Dispatch<SetStateAction<LeavePeriod[]>>;
+  setEntries?: Dispatch<SetStateAction<Entries>>;
   setRecoveryUses: Dispatch<SetStateAction<RecoveryUse[]>>;
   reloadCalendar: () => Promise<void>;
   cancelRequest: () => void;
@@ -122,8 +124,10 @@ export function usePlanningRequestActions({
   leaveRemaining,
   leaveRemainingByYear,
   periods,
+  entries = {},
   recoveryUses,
   setPeriods,
+  setEntries,
   setRecoveryUses,
   reloadCalendar,
   cancelRequest,
@@ -189,6 +193,52 @@ export function usePlanningRequestActions({
     // Leur « formulaire » reste donc dans l'application : choix des dates,
     // validation explicite, puis enregistrement synchronisé. Divers est un
     // repère de planning uniquement et est exclu plus bas de tous les calculs.
+    if (requestKind === "wish") {
+      const conflict = selectedList.find((item) => periods.some((period) =>
+        item.date >= period.from && item.date <= period.to,
+      ));
+      if (conflict) {
+        notify(`${longDate(fromKey(conflict.date))} comporte déjà une absence. Modifiez ou retirez-la avant de continuer.`);
+        return;
+      }
+      setSavingRequest(true);
+      try {
+        if (demoMode) {
+          setEntries?.((current) => {
+            const next = { ...current };
+            for (const item of selectedList) {
+              const previous = next[item.date] || emptyEntry();
+              next[item.date] = { ...previous, wish: true, wishMoment: item.halfMoment || undefined };
+            }
+            return next;
+          });
+        } else {
+          await postCalendarBatch(selectedList.map((item) => {
+            const current = entries[item.date];
+            return {
+              action: "save-leaves",
+              date: item.date,
+              leave: Boolean(current?.leave),
+              wish: true,
+              wishMoment: item.halfMoment || "",
+              expectedUpdatedAt: current?.updatedAt || "",
+            };
+          }));
+          await reloadCalendar();
+        }
+        cancelRequest();
+        confirm(
+          selectedList.length > 1
+            ? `Les ${selectedList.length} congés souhaités sont ajoutés au planning.`
+            : "Le congé souhaité est ajouté au planning.",
+        );
+      } catch (error) {
+        notify(calendarErrorMessage(error, "Les congés souhaités n’ont pas pu être enregistrés."));
+      } finally {
+        setSavingRequest(false);
+      }
+      return;
+    }
     if (requestKind === "other" || requestKind === "strike" || sickRequest) {
       const leaveType: LeaveType =
         requestKind === "other"
