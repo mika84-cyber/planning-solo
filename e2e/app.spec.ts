@@ -4195,7 +4195,7 @@ test("une galerie d’« Ouvert aujourd’hui » affiche sa programmation", asyn
   }
 });
 
-test("les notes d’une journée portent un point rond, même celles écrites avec un trait", async ({ page }) => {
+test("les notes d’une journée s’affichent en cartes séparées, se modifient, se suppriment directement et se posent sur plusieurs dates", async ({ page }) => {
   await prepareDemo(page);
   const free = page.locator(".calendar-grid .day.work:not(.has-note)").last();
   const dayName = (await free.getAttribute("aria-label"))!.split(",")[0];
@@ -4206,38 +4206,43 @@ test("les notes d’une journée portent un point rond, même celles écrites av
     await cell.click();
     await expect(dialog).toBeVisible();
   };
-  const save = async () => {
-    await dialog.getByRole("button", { name: "Enregistrer", exact: true }).click();
-    await expect(dialog).toBeHidden();
-  };
-  // Une note écrite avant ce changement, avec son trait.
+
+  // Une note écrite avec un trait devient une carte propre sans tiret superflu.
   await open();
   await dialog.getByRole("button", { name: "Ajouter une note" }).click();
-  await dialog.locator("textarea").fill("– Psy 11h45");
-  await save();
-  await open();
-  const saved = dialog.locator(".saved-note-card");
-  await expect(saved.locator(".note-text-line.bullet")).toHaveCount(1);
-  await expect(saved).toContainText("•Psy 11h45");
-  await expect(saved).not.toContainText("–");
-  // « Ajouter une note » écrit le point rond, et le donne aussi à la ligne déjà là.
+  await dialog.locator("#note-text").fill("– Psy 11h45");
+  await dialog.getByRole("button", { name: "Enregistrer", exact: true }).click();
+  const cards = dialog.locator(".dn-card:not(.ag)");
+  await expect(cards).toHaveCount(1);
+  await expect(cards.first()).toContainText("Psy 11h45");
+  await expect(cards.first()).not.toContainText("–");
+
+  // Un second ajout crée une deuxième carte et affiche 2 points blancs sur le ruban de la case.
   await dialog.getByRole("button", { name: "Ajouter une note" }).click();
-  const field = dialog.locator("textarea");
-  await expect(field).toHaveValue("• Psy 11h45\n\n• ");
-  // L'appli donne la main au champ et place le curseur à la fin de la note
-  // une image après l'appui. On attend qu'il y soit avant d'écrire : sur une
-  // machine lente, la frappe partait sinon du début de la note (« Mécénat
-  // 18h30• Psy 11h45 »), ce qui a fait échouer ce parcours sur GitHub le
-  // 22 novembre 2026.
-  await expect.poll(() => field.evaluate((node: HTMLTextAreaElement) => (
-    document.activeElement === node && node.selectionStart === node.value.length && node.selectionEnd === node.value.length
-  ))).toBe(true);
-  await field.pressSequentially("Mécénat 18h30 / 22h30");
-  await expect(field).toHaveValue("• Psy 11h45\n\n• Mécénat 18h30 / 22h30");
-  await save();
+  await dialog.locator("#note-text").fill("Mécénat 18h30 / 22h30");
+  await dialog.getByRole("button", { name: "Enregistrer", exact: true }).click();
+  await expect(cards).toHaveCount(2);
+  await expect(cards.nth(1)).toContainText("Mécénat 18h30 / 22h30");
+  await dialog.getByRole("button", { name: "Fermer" }).click();
+  await expect(cell.locator(".note-band .note-dot")).toHaveCount(2);
+
+  // Modifier une carte précise, puis supprimer l’autre directement après confirmation.
   await open();
-  await expect(saved.locator(".note-text-line.bullet")).toHaveCount(2);
-  await expect(saved).toContainText("•Mécénat 18h30 / 22h30");
+  await cards.first().getByRole("button", { name: /Modifier la note :/ }).click();
+  await dialog.locator("#note-text").fill("Psy 12h00");
+  await dialog.getByRole("button", { name: "Enregistrer", exact: true }).click();
+  await expect(cards.first()).toContainText("Psy 12h00");
+  await cards.nth(1).getByRole("button", { name: /Supprimer la note :/ }).click();
+  await answerConfirm(page, true, "Supprimer cette note");
+  await expect(cards).toHaveCount(1);
+
+  // Sélecteur multi-dates intégré directement dans la fenêtre.
+  await dialog.getByRole("button", { name: "Ajouter une note" }).click();
+  await dialog.locator("#note-text").fill("Note multi-dates");
+  await dialog.getByRole("button", { name: "Choisir le ou les jours" }).click();
+  await dialog.locator(".dn-day.work:not(.on)").first().click();
+  await dialog.getByRole("button", { name: "Enregistrer sur 2 dates" }).click();
+  await expect(dialog).toBeHidden();
 });
 
 test("un congé posé un jour de fermeture garde sa nature par-dessus le tampon", async ({ page }) => {

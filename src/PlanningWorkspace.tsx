@@ -25,9 +25,6 @@ import { WorkExchangePanel } from "./WorkExchangePanel";
 import type { SelectedDay } from "./appModel";
 
 const deferred = () => import("./deferredScreens");
-const NoteSelectionPanel = lazy(() =>
-  deferred().then(({ NoteSelectionPanel: Component }) => ({ default: Component })),
-);
 const RecoveryDatePickingPanel = lazy(() =>
   deferred().then(({ RecoveryDatePickingPanel: Component }) => ({ default: Component })),
 );
@@ -54,8 +51,8 @@ type Props = {
   planning: Pick<
     ReturnType<typeof usePlanningUiState>,
     | "recoveryRangeSelecting" | "recoveryRangeDates" | "rangeSelecting" | "separatePeople"
-    | "rangeLeaveType" | "separateDates" | "savingRange" | "noteSelecting" | "noteColor" | "noteText" | "noteDates"
-    | "savingDay" | "requestKind" | "sickRequest" | "activeType" | "setActiveType" | "leaveMoment" | "leaveHours" | "savingRequest"
+    | "rangeLeaveType" | "separateDates" | "savingRange"
+    | "requestKind" | "sickRequest" | "activeType" | "setActiveType" | "leaveMoment" | "leaveHours" | "savingRequest"
     | "setSelections" | "requestRangeMode" | "setRequestRangeMode" | "requestRangeAnchor" | "setRequestRangeAnchor"
   >;
   workTime: Pick<
@@ -90,10 +87,10 @@ type Props = {
   renderDay: ComponentProps<typeof MonthCalendar>["renderDay"];
   actions: Pick<
     ReturnType<typeof usePlanningInteractionActions>,
-    "beginRequest" | "cancelRangeSelection" | "cancelNoteSelection" | "goToday" | "startMonthSwipe" | "endMonthSwipe"
+    "beginRequest" | "cancelRangeSelection" | "goToday" | "startMonthSwipe" | "endMonthSwipe"
   >
     & Pick<ReturnType<typeof useWorkTimeActions>, "cancelRecoveryRangeSelection" | "saveRecoveryRangeDates">
-    & Pick<ReturnType<typeof usePlanningEditorActions>, "saveNoteAcrossDates" | "saveSeparateLeaveDates">
+    & Pick<ReturnType<typeof usePlanningEditorActions>, "saveSeparateLeaveDates">
     & { openRequestChooser: (origin: "general" | "planning") => void };
 };
 
@@ -113,8 +110,8 @@ export function PlanningWorkspace({
   } = shell;
   const {
     recoveryRangeSelecting, recoveryRangeDates, rangeSelecting, separatePeople,
-    rangeLeaveType, separateDates, savingRange, noteSelecting, noteColor, noteText, noteDates,
-    savingDay, requestKind, sickRequest, activeType, leaveMoment, leaveHours, savingRequest,
+    rangeLeaveType, separateDates, savingRange,
+    requestKind, sickRequest, activeType, leaveMoment, leaveHours, savingRequest,
     setSelections, requestRangeAnchor, setRequestRangeAnchor,
   } = planning;
   const { recoveryDraft, setRecoveryDraft, savingOvertime, recoveryDatePicking, setRecoveryDatePicking, setRecoveryDialogOpen } = workTime;
@@ -149,8 +146,8 @@ export function PlanningWorkspace({
   const { pdfDialogOpen, setPdfDialogOpen, pdfExporting, exportAnnualPlanning } = pdf;
   const { exchanges: workExchanges, openNew: openWorkExchange, openEdit: editWorkExchange } = exchange;
   const {
-    openRequestChooser, beginRequest, cancelRangeSelection, cancelNoteSelection, goToday, startMonthSwipe, endMonthSwipe,
-    cancelRecoveryRangeSelection, saveRecoveryRangeDates, saveNoteAcrossDates, saveSeparateLeaveDates,
+    openRequestChooser, beginRequest, cancelRangeSelection, goToday, startMonthSwipe, endMonthSwipe,
+    cancelRecoveryRangeSelection, saveRecoveryRangeDates, saveSeparateLeaveDates,
   } = actions;
   return (
       <div className={`planning-workspace-shell${homeSection === "home" ? " framed" : ""}`}>
@@ -238,20 +235,6 @@ export function PlanningWorkspace({
         />
         </Suspense>
       )}
-
-      {noteSelecting ? (
-        <Suspense fallback={null}>
-        <NoteSelectionPanel
-          open={noteSelecting}
-          noteColor={noteColor}
-          noteText={noteText}
-          noteDates={noteDates}
-          savingDay={savingDay}
-          onCancel={cancelNoteSelection}
-          onSave={saveNoteAcrossDates}
-        />
-        </Suspense>
-      ) : null}
 
       {requestKind ? (
         <Suspense fallback={null}>

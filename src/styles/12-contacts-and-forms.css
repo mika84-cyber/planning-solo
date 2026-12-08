@@ -473,7 +473,7 @@
 
 .balance-detail-taken>summary{background:var(--surface);color: var(--muted)}.balance-detail-upcoming>summary{background:#fff;color:#23764e}.balance-detail-taken>summary:hover,.balance-detail-taken>summary:focus-visible{background:var(--bg)}.balance-detail-upcoming>summary:hover,.balance-detail-upcoming>summary:focus-visible{background:#fff}
 
-@media (min-width: 721px) { .request-choice{width:min(760px,100%)}.calendar-request-panel .request-bottom{display:grid;grid-template-columns:minmax(170px,1fr) minmax(420px,1.6fr);align-items:center;column-gap:20px;row-gap:7px}.calendar-request-panel .request-actions{grid-column:2}
+@media (min-width: 721px) { .request-choice{width:min(760px,100%)}
   [data-section="pdf"] .header-section-title h1 { font-size: clamp(1.35rem, 2.7vw, 2rem); line-height: 1.04; }
 }
 

@@ -9,7 +9,9 @@ import { createClientId } from "./clientId";
 import { saveWorkPostOptimistically } from "./workPost";
 import {
   emptyEntry,
+  noteLines,
   rangeKeys,
+  serializeNoteItems,
   type Entries,
   type LeavePeriod,
   type SharedEntry,
@@ -253,9 +255,6 @@ export function usePlanningEditorActions({
     setNoteColor,
     noteGroupId,
     setNoteGroupId,
-    noteDates,
-    setNoteDates,
-    setNoteSelecting,
     dayLeave,
     setDayLeave,
     dayPersonalLeave,
@@ -353,38 +352,7 @@ export function usePlanningEditorActions({
       } else
         setEntries((currentEntries) => {
           const next = { ...currentEntries };
-          if (noteGroupId) {
-            for (const [key, entry] of Object.entries(next))
-              if (entry.noteGroupId === noteGroupId) {
-                const cleared = {
-                  ...entry,
-                  noteText: "",
-                  noteUpdatedAt: "",
-                  noteGroupId: "",
-                };
-                if (
-                  !cleared.leave &&
-                  !cleared.wish &&
-                  !cleared.holidayPay &&
-                  !cleared.closureOverride &&
-                  !cleared.workPost
-                )
-                  delete next[key];
-                else next[key] = cleared;
-              }
-          }
-          // Même condition que le serveur : un congé souhaité ou un choix de
-          // compensation suffit à garder la journée, même sans note ni congé.
-          if (
-            !nextEntry.noteText &&
-            !nextEntry.leave &&
-            !nextEntry.wish &&
-            !nextEntry.holidayPay &&
-            !nextEntry.closureOverride &&
-            !nextEntry.workPost
-          )
-            delete next[dayDate];
-          else next[dayDate] = nextEntry;
+          applyLocalEntryNote(next, dayDate, nextEntry, noteGroupId);
           return next;
         });
       if (demo && useLeaveRange) {
@@ -419,17 +387,74 @@ export function usePlanningEditorActions({
     }
   }
 
-  async function saveNoteAcrossDates() {
-    const trimmedNote = noteText.trim();
-    if (!trimmedNote || !noteDates.length) return;
+  function applyLocalEntryNote(next: Entries, date: string, nextEntry: SharedEntry, clearingGroupId: string) {
+    if (clearingGroupId) {
+      for (const [key, entry] of Object.entries(next)) {
+        if (entry.noteGroupId !== clearingGroupId) continue;
+        const cleared = { ...entry, noteText: "", noteUpdatedAt: "", noteGroupId: "" };
+        if (!cleared.leave && !cleared.wish && !cleared.holidayPay && !cleared.closureOverride && !cleared.workPost)
+          delete next[key];
+        else next[key] = cleared;
+      }
+    }
+    if (!nextEntry.noteText && !nextEntry.leave && !nextEntry.wish && !nextEntry.holidayPay && !nextEntry.closureOverride && !nextEntry.workPost)
+      delete next[date];
+    else next[date] = nextEntry;
+  }
+
+  async function saveDayNoteText(date: string, nextNoteText: string, clearGroup = false) {
+    const current = entries[date] || emptyEntry();
+    const trimmed = nextNoteText.trim();
+    const clearingGroupId = clearGroup ? current.noteGroupId : "";
+    const nextEntry: SharedEntry = {
+      ...current,
+      noteText: trimmed,
+      noteColor: current.noteColor || noteColor,
+      noteGroupId: clearingGroupId ? "" : current.noteGroupId,
+      noteUpdatedAt: trimmed ? new Date().toISOString() : "",
+    };
+    const operations: Array<Record<string, unknown>> = clearingGroupId ? [{ action: "delete-note-period", groupId: clearingGroupId }] : [];
+    operations.push({ action: "save-entry", date, ...nextEntry, expectedUpdatedAt: current.updatedAt || "" });
     setSavingDay(true);
     try {
-      const demo = demoMode;
-      const groupId = noteGroupId || createClientId("note");
+      if (!demoMode) {
+        await postCalendarBatch(operations);
+        await loadCalendar();
+      } else {
+        setEntries((currentEntries) => {
+          const next = { ...currentEntries };
+          applyLocalEntryNote(next, date, nextEntry, clearingGroupId);
+          return next;
+        });
+      }
+      setNoteText(trimmed);
+      if (clearingGroupId) setNoteGroupId("");
+      return true;
+    } catch (error) {
+      notify(calendarErrorMessage(error, "La note n’a pas pu être enregistrée. Réessayez."));
+      return false;
+    } finally {
+      setSavingDay(false);
+    }
+  }
+
+  async function saveNoteAcrossDates(dates: string[], text: string) {
+    const uniqueDates = [...new Set(dates)].sort();
+    const trimmedNote = text.trim();
+    if (!trimmedNote || !uniqueDates.length) return false;
+    if (uniqueDates.length === 1) {
+      const target = uniqueDates[0];
+      const existing = noteLines(entries[target]?.noteText || "");
+      const merged = serializeNoteItems([...existing, trimmedNote]);
+      return saveDayNoteText(target, merged, false);
+    }
+    setSavingDay(true);
+    try {
+      const groupId = createClientId("note");
       const updatedAt = new Date().toISOString();
-      if (!demo) {
+      if (!demoMode) {
         await postCalendarBatch(
-          groupConsecutive(noteDates).map((range) => ({
+          groupConsecutive(uniqueDates).map((range) => ({
             action: "save-note-period",
             groupId,
             from: range.from,
@@ -442,20 +467,7 @@ export function usePlanningEditorActions({
       } else {
         setEntries((currentEntries) => {
           const next = { ...currentEntries };
-          if (noteGroupId)
-            for (const [key, entry] of Object.entries(next))
-              if (entry.noteGroupId === noteGroupId) {
-                const cleared = {
-                  ...entry,
-                  noteText: "",
-                  noteUpdatedAt: "",
-                  noteGroupId: "",
-                };
-                if (!cleared.leave && !cleared.wish && !cleared.holidayPay)
-                  delete next[key];
-                else next[key] = cleared;
-              }
-          for (const date of noteDates) {
+          for (const date of uniqueDates) {
             const previous = next[date] || emptyEntry();
             next[date] = {
               ...previous,
@@ -468,11 +480,10 @@ export function usePlanningEditorActions({
           return next;
         });
       }
-      setNoteSelecting(false);
-      setNoteDates([]);
       setNoteText("");
       setNoteGroupId("");
       setNoteColor("#D3943D");
+      return true;
     } catch (error) {
       notify(
         calendarErrorMessage(
@@ -480,6 +491,7 @@ export function usePlanningEditorActions({
           "La note n’a pas pu être enregistrée. Réessayez.",
         ),
       );
+      return false;
     } finally {
       setSavingDay(false);
     }
@@ -872,6 +884,7 @@ export function usePlanningEditorActions({
   return {
     editDayLeavePeriod,
     saveDay,
+    saveDayNoteText,
     saveWorkPost,
     saveNoteAcrossDates,
     saveSeparateLeaveDates,

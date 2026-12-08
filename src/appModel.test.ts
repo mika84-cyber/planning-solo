@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appendNoteBullet, groupNoteItemsByDate, noteDateLabel, noteDisplayLines, noteLines, personalPresenceForDate, roundCurrency, presenceShownToColleagues, workedDayCount, type Entries, type NoteListItem } from "./appModel";
+import { appendNoteBullet, groupNoteItemsByDate, noteDateLabel, noteDisplayLines, noteLines, personalPresenceForDate, roundCurrency, presenceShownToColleagues, serializeNoteItems, workedDayCount, type Entries, type NoteListItem } from "./appModel";
 import { dateKey, getDayInfo } from "./planningLogic";
 
 describe("groupNoteItemsByDate", () => {
@@ -59,6 +59,12 @@ describe("groupNoteItemsByDate", () => {
     // Deux lignes identiques gardent chacune leur clé.
     const [first, second] = noteDisplayLines("– Psy\n– Psy");
     expect(first.key).not.toBe(second.key);
+  });
+
+  it("recompose proprement une ou plusieurs notes distinctes pour l’enregistrement", () => {
+    expect(serializeNoteItems([])).toBe("");
+    expect(serializeNoteItems(["– Psy 11h45"])).toBe("Psy 11h45");
+    expect(serializeNoteItems(["Psy 11h45", "Mécénat 18h30 / 22h30"])).toBe("• Psy 11h45\n\n• Mécénat 18h30 / 22h30");
   });
 });
 

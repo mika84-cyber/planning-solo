@@ -25,7 +25,6 @@ export { PdfDownloadPage } from "./PdfDownloadPage";
 export { createAnnualPlanningIcs } from "./planningIcs";
 export {
   GroupChooserDialog,
-  NoteSelectionPanel,
   RecoveryDatePickingPanel,
   RequestChooserDialog,
   WishConversionDialog,

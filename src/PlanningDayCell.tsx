@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import type { LeavePeriod, SelectedDay, SharedEntry, WorkExchange } from "./appModel";
-import { WORK_POSTS } from "./appModel";
+import { WORK_POSTS, noteLines } from "./appModel";
 import type { RecoveryUse } from "./overtime";
 import { minutesLabel } from "./overtime";
 import {
@@ -17,6 +17,8 @@ import {
   type SchoolVacation,
 } from "./planningLogic";
 import { isTrainingExchange } from "./workExchange";
+
+const DOT_KEYS = ["a", "b", "c"];
 
 type PlanningDayCellProps = {
   date: Date;
@@ -38,8 +40,6 @@ type PlanningDayCellProps = {
    *  le vert des souhaits, sinon la couleur des congés. */
   rangePreviewColor?: string;
   recoveryRangeSelecting: boolean;
-  noteSelecting: boolean;
-  noteColor: string;
   exceptionalClosure?: { label: string };
   exchange?: WorkExchange | null;
   workAccident?: boolean;
@@ -75,8 +75,6 @@ export function PlanningDayCell({
   rangeSelecting,
   rangePreviewColor,
   recoveryRangeSelecting,
-  noteSelecting,
-  noteColor,
   exceptionalClosure,
   exchange,
   workAccident = false,
@@ -137,6 +135,8 @@ export function PlanningDayCell({
   const hasMikaNote = Boolean(showNotes && entry?.noteText);
   const hasAgnesNote = Boolean(showNotes && sharedNoteText);
   const visibleNote = hasMikaNote || hasAgnesNote;
+  const mikaNoteDots = hasMikaNote ? Math.min(hasAgnesNote ? 2 : 3, Math.max(1, noteLines(entry!.noteText).length)) : 0;
+  const agnesNoteDots = hasAgnesNote ? Math.min(hasMikaNote ? 2 : 3, Math.max(1, noteLines(sharedNoteText).length)) : 0;
   const leaveLabel = [
     visibleLeave
       ? myRecovery
@@ -180,9 +180,7 @@ export function PlanningDayCell({
       ? ({ "--selection-color": "#c43d43" } as CSSProperties)
       : rangeSelecting || recoveryRangeSelecting
         ? ({ "--range-preview": recoveryRangeSelecting ? "#f3b3a6" : rangePreviewColor || "var(--leave)" } as CSSProperties)
-        : noteSelecting
-          ? ({ "--range-preview": noteColor } as CSSProperties)
-          : undefined;
+        : undefined;
 
   return (
     <button
@@ -228,8 +226,19 @@ export function PlanningDayCell({
       {(selected || cleanupSelected) ? <span className="selection-corner" aria-hidden="true" /> : null}
       {selected && selectedKind && !compact ? <span className="selection-label">{selectedKind !== selected.type ? `½ ${TYPE_LABELS[selectedKind]}` : TYPE_LABELS[selected.type]}{selected.start && selectedKind === selected.type ? ` · ${selected.start}–${selected.end}` : ""}</span> : null}
       {visibleNote ? (
-        <span className={`note-band${hasMikaNote && hasAgnesNote ? " dual-note-band" : hasAgnesNote ? " agnes-note-band" : " mika-note-band"}${myHalfMoment ? ` note-band-half-${myHalfMoment}` : ""}`} aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="m6 18 1.2-4.3L16.4 4.5l3.1 3.1-9.2 9.2L6 18Z" /><path d="m14.8 6.1 3.1 3.1" /></svg>
+        <span className={`note-band${hasMikaNote && hasAgnesNote ? " dual-note-band" : hasAgnesNote ? " agnes-note-band" : " mika-note-band"}`} aria-hidden="true">
+          {hasMikaNote && hasAgnesNote ? (
+            <>
+              <span className="note-band-part">
+                {DOT_KEYS.slice(0, mikaNoteDots).map((dot) => <i key={dot} className="note-dot" />)}
+              </span>
+              <span className="note-band-part">
+                {DOT_KEYS.slice(0, agnesNoteDots).map((dot) => <i key={dot} className="note-dot" />)}
+              </span>
+            </>
+          ) : (
+            DOT_KEYS.slice(0, hasAgnesNote ? agnesNoteDots : mikaNoteDots).map((dot) => <i key={dot} className="note-dot" />)
+          )}
         </span>
       ) : null}
       {exceptionalClosure ? <img className={`exceptional-closure-marker${compact ? " compact" : ""}`} src="/exceptional-closure-icon.webp" alt="" aria-hidden="true" title={exceptionalClosure.label} /> : null}

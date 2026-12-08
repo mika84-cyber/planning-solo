@@ -180,8 +180,6 @@ export function usePlanningInteractionActions({
     setNoteText,
     setNoteColor,
     setNoteGroupId,
-    setNoteSelecting,
-    setNoteDates,
     dayLeave,
     setDayLeave,
     dayPersonalLeave,
@@ -235,7 +233,6 @@ export function usePlanningInteractionActions({
     setWarningDate,
     recoveryRangeSelecting,
     setRecoveryRangeDates,
-    noteSelecting,
     rangeSelecting,
   } = planningUi;
   const {
@@ -301,23 +298,6 @@ export function usePlanningInteractionActions({
     setRequestChooser(false);
   }
 
-  function beginNoteDateSelection() {
-    if (!dayDate) return;
-    setNoteDates((current) => (current.includes(dayDate) ? current : [dayDate]));
-    setDayDate(null);
-    setNoteSelecting(true);
-    setTimeout(
-      () =>
-        document
-          .getElementById("note-selection-panel")
-          ?.scrollIntoView({ behavior: "smooth", block: "start" }),
-      80,
-    );
-  }
-  function cancelNoteSelection() {
-    setNoteSelecting(false);
-    setNoteDates([]);
-  }
   function openRange(initialType: LeaveType = "annual", initialDate?: string) {
     if (requestKind) {
       notify(
@@ -544,10 +524,6 @@ export function usePlanningInteractionActions({
       setSeparateDates((current) => toggleSortedDate(current, key));
       return;
     }
-    if (noteSelecting) {
-      setNoteDates((current) => toggleSortedDate(current, key));
-      return;
-    }
     if (!requestKind) {
       openDay(date);
       return;
@@ -689,7 +665,6 @@ export function usePlanningInteractionActions({
   function startCalendarCleanup() {
     cancelRequest();
     cancelRangeSelection();
-    cancelNoteSelection();
     setCalendarDeleteDates([]);
     setCalendarDeleteMode(true);
     if (window.matchMedia("(min-width: 721px)").matches)
@@ -707,8 +682,6 @@ export function usePlanningInteractionActions({
   return {
     openDay,
     beginQuickNote,
-    beginNoteDateSelection,
-    cancelNoteSelection,
     openRange,
     beginRangeSelection,
     cancelRangeSelection,

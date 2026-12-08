@@ -4,33 +4,6 @@
   font-size: 11px !important;
   font-weight: 750;
 }
-.note-hint {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 10px 0 0 !important;
-  color: var(--muted);
-  font-size: 11px !important;
-}
-.note-hint-band {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 12px;
-  flex: 0 0 auto;
-  border-radius: 4px;
-  background: #f6c445;
-  color: #513900;
-}
-.note-hint-band svg {
-  width: 9px;
-  height: 9px;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 2;
-}
 .leave-range-box {
   margin: 10px 0 4px;
   border: 0;
@@ -360,8 +333,7 @@ dialog.confirm-dialog .modal-card {
     padding: 15px 13px;
     border-radius: 18px;
   }
-  .request-heading,
-  .request-bottom {
+  .request-heading {
     align-items: flex-start;
     flex-direction: column;
   }
@@ -380,12 +352,6 @@ dialog.confirm-dialog .modal-card {
   }
   .validate-button {
     width: 100%;
-  }
-  .request-actions {
-    width: 100%;
-  }
-  .request-actions .validate-button {
-    flex: 1 1 100%;
   }
   .range-selection-panel {
     align-items: stretch;

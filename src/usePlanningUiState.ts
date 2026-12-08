@@ -17,8 +17,6 @@ export function usePlanningUiState() {
   const [noteText, setNoteText] = useState("");
   const [noteColor, setNoteColor] = useState("#D3943D");
   const [noteGroupId, setNoteGroupId] = useState("");
-  const [noteSelecting, setNoteSelecting] = useState(false);
-  const [noteDates, setNoteDates] = useState<string[]>([]);
   const [dayLeave, setDayLeave] = useState(false);
   const [dayPersonalLeave, setDayPersonalLeave] = useState(false);
   const [dayWish, setDayWish] = useState(false);
@@ -75,7 +73,7 @@ export function usePlanningUiState() {
 
   return {
     dayDate, setDayDate, dayPanelTab, setDayPanelTab, noteText, setNoteText, noteColor, setNoteColor,
-    noteGroupId, setNoteGroupId, noteSelecting, setNoteSelecting, noteDates, setNoteDates,
+    noteGroupId, setNoteGroupId,
     dayLeave, setDayLeave, dayPersonalLeave, setDayPersonalLeave, dayWish, setDayWish,
     dayLeaveType, setDayLeaveType, dayHalfMoment, setDayHalfMoment, dayHalfBalance, setDayHalfBalance,
     dayHolidayPay, setDayHolidayPay, leaveRangeEnabled, setLeaveRangeEnabled,

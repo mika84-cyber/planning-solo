@@ -227,6 +227,7 @@ html[data-theme="dark"] [data-folder="tickets"] { --row-tone:#cf8f48 !important;
 /* Notes du compte principal : le vert de Mika et le rose d'Agnès restent
    reconnaissables sur fond sombre. */
 [data-theme="dark"] .upcoming-item.note-card.note-card-colored .note-author-mika { background: #29321b; }
+[data-theme="dark"] .note-dot { background: rgba(255, 255, 255, .95); }
 [data-theme="dark"] .upcoming-item.note-card.note-card-colored .note-author-agnes { background: #3a2029; }
 /* La date de chaque note garde son allure de petit calendrier, en terracotta
    fondu dans le sombre ; le nom de l'auteur en vert ou en rose lisibles. */

@@ -527,30 +527,24 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 3px;
   height: 9px;
-  background: #f6c445;
-  color: #513900;
+  background: #2f9e66;
+  color: #fff;
   pointer-events: none;
 }
-.note-band svg {
-  width: 9px;
-  height: 9px;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 2;
+.note-band-part {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2.5px;
 }
-/* Demi-journée posée sur un jour à note : le crayon, sinon centré pile là où
-   le liseré rejoint le ruban au milieu de la case, part du côté opposé à la
-   moitié marquée pour rester lisible plutôt que de longer le liseré. */
-.note-band.note-band-half-afternoon {
-  justify-content: flex-start;
-  padding-left: 4px;
-}
-.note-band.note-band-half-morning {
-  justify-content: flex-end;
-  padding-right: 4px;
+.note-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.94);
 }
 .selection-label {
   position: absolute;
@@ -884,18 +878,12 @@
     display: none;
   }
   .day .note-band {
-    height: 6px;
+    height: 7px;
+    gap: 2.5px;
   }
-  .day .note-band svg {
-    width: 6px;
-    height: 6px;
-    stroke-width: 2.3;
-  }
-  .day .note-band.note-band-half-afternoon {
-    padding-left: 3px;
-  }
-  .day .note-band.note-band-half-morning {
-    padding-right: 3px;
+  .day .note-dot {
+    width: 3.5px;
+    height: 3.5px;
   }
   .selection-corner {
     width: 22px;

@@ -267,6 +267,17 @@ export function appendNoteBullet(current: string) {
   return `${previous}\n\n• `;
 }
 
+/** Recompose le champ texte enregistré à partir de notes distinctes. */
+export function serializeNoteItems(items: string[]) {
+  const clean = items
+    .map((line) => line.replace(/^[–—\-•>]\s*/, "").trim())
+    .filter(Boolean);
+  if (!clean.length) return "";
+  return clean.length === 1
+    ? clean[0]
+    : clean.map((line) => `• ${line}`).join("\n\n");
+}
+
 const NOTE_MONTHS = ["janv", "févr", "mars", "avr", "mai", "juin", "juil", "août", "sept", "oct", "nov", "déc"];
 export function noteDateLabel(key: string) {
   const date = fromKey(key);

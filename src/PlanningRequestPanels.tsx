@@ -3,7 +3,6 @@ import { useState, type CSSProperties } from "react";
 import "./requestChoiceFamilies.css";
 import { minutesLabel } from "./overtime";
 import type { RequestKind } from "./appModel";
-import { NoteText } from "./NoteText";
 import {
   GROUP_OPTIONS,
   TYPE_COLORS,
@@ -14,61 +13,6 @@ import {
   type HalfMoment,
   type LeaveHours,
 } from "./planningLogic";
-
-/** Bandeau de préparation d'une note posée sur plusieurs dates. */
-export function NoteSelectionPanel({
-  open,
-  noteColor,
-  noteText,
-  noteDates,
-  savingDay,
-  onCancel,
-  onSave,
-}: {
-  open: boolean;
-  noteColor: string;
-  noteText: string;
-  noteDates: string[];
-  savingDay: boolean;
-  onCancel: () => void;
-  onSave: () => void;
-}) {
-  if (!open) return null;
-
-  return (
-    <section
-      className="request-panel calendar-request-panel"
-      id="note-selection-panel"
-      style={{ "--active-color": noteColor } as CSSProperties}
-    >
-      <div className="request-heading">
-        <div>
-          <span className="step-label">Note en préparation</span>
-          <h2>Choisir plusieurs dates</h2>
-        </div>
-        <button className="text-button danger" type="button" onClick={onCancel}>
-          Annuler
-        </button>
-      </div>
-      <p className="request-help"><NoteText text={noteText} /></p>
-      <div className="request-bottom">
-        <p>
-          <strong>{noteDates.length}</strong>{" "}
-          {noteDates.length > 1 ? "dates sélectionnées" : "date sélectionnée"}.
-          Cliquez sur une date colorée pour la retirer.
-        </p>
-        <button
-          className="validate-button"
-          type="button"
-          onClick={onSave}
-          disabled={!noteDates.length || !noteText.trim() || savingDay}
-        >
-          {savingDay ? "Synchronisation…" : "Enregistrer la note"}
-        </button>
-      </div>
-    </section>
-  );
-}
 
 /** Invite à toucher une date du calendrier pour situer une récupération. */
 export function RecoveryDatePickingPanel({

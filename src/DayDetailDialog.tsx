@@ -1,4 +1,4 @@
-import { type RefObject } from "react";
+import { useEffect, useState, type RefObject } from "react";
 import { useConfirm } from "./confirmDialog";
 import { ChoicePicker } from "./ChoicePicker";
 import "./dayActionGrid.css";
@@ -15,19 +15,49 @@ import type {
   WorkPost,
   WorkExchange,
 } from "./appModel";
-import { HOLIDAY_PAY_OPTIONS, WORK_POSTS, euros, noteDateLabel } from "./appModel";
-import { NoteText } from "./NoteText";
+import { HOLIDAY_PAY_OPTIONS, WORK_POSTS, euros, noteDateLabel, noteLines, serializeNoteItems } from "./appModel";
 import { DayLeavePeriods } from "./DayLeavePeriods";
 import { minutesLabel, type OvertimeEntry, type RecoveryUse } from "./overtime";
 import {
   HALF_MOMENT_OPTIONS,
   LEAVE_TYPE_OPTIONS,
+  dateKey,
   dateTimeLabel,
   fromKey,
+  getDayInfo,
   holidayAllowance,
+  localDate,
   longDate,
   type LeaveType,
 } from "./planningLogic";
+
+const NOTE_SHORT_DATE = new Intl.DateTimeFormat("fr-FR", { weekday: "short", day: "numeric", month: "short" });
+const NOTE_MONTH_TITLE = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric" });
+const MINI_WEEKDAYS: Array<[string, string]> = [["lun", "L"], ["mar", "M"], ["mer", "M"], ["jeu", "J"], ["ven", "V"], ["sam", "S"], ["dim", "D"]];
+
+function keyedLines(items: string[]) {
+  const counts = new Map<string, number>();
+  return items.map((text, index) => {
+    const seen = (counts.get(text) ?? 0) + 1;
+    counts.set(text, seen);
+    return { key: `${text}-${seen}`, text, index };
+  });
+}
+
+function noteMonthCells(monthDate: Date) {
+  const year = monthDate.getFullYear();
+  const month = monthDate.getMonth();
+  const first = localDate(year, month, 1);
+  const offset = (first.getDay() + 6) % 7;
+  const total = localDate(year, month + 1, 0).getDate();
+  const cells: Array<{ key: string; date: Date | null }> = [];
+  for (let i = 0; i < offset; i += 1) cells.push({ key: `e-${i}`, date: null });
+  for (let day = 1; day <= total; day += 1) {
+    const date = localDate(year, month, day);
+    cells.push({ key: dateKey(date), date });
+  }
+  return cells;
+}
 
 /** État de la fiche jour, repris tel quel du magasin de l'écran planning. */
 type DayPlanningState = Pick<
@@ -83,14 +113,14 @@ export type DayDetailDialogProps = {
   pendingWishCount: number;
   convertAllWishes: () => void;
   saveDay: (overrides?: Partial<SharedEntry>) => Promise<void>;
+  saveDayNoteText: (date: string, nextNoteText: string, clearGroup?: boolean) => Promise<boolean>;
+  saveNoteAcrossDates: (dates: string[], text: string) => Promise<boolean>;
   saveWorkPost: (date: string, workPost: WorkPost | "") => Promise<void>;
   beginMultipleDateSelectionFromDay: () => void;
-  beginNoteDateSelection: () => void;
   editDayLeavePeriod: (period: LeavePeriod) => void;
   deleteRecoveryUse: (entry: RecoveryUse) => Promise<void>;
   deleteOvertimeEntry: (entry: OvertimeEntry) => Promise<void>;
   deleteAgnesNote: (date: string) => Promise<void>;
-  appendNoteLine: () => void;
 };
 
 /** Fiche d'une journée : congés et récupérations d'un côté, notes de l'autre. */
@@ -120,14 +150,14 @@ export function DayDetailDialog({
   pendingWishCount,
   convertAllWishes,
   saveDay,
+  saveDayNoteText,
+  saveNoteAcrossDates,
   saveWorkPost,
   beginMultipleDateSelectionFromDay,
-  beginNoteDateSelection,
   editDayLeavePeriod,
   deleteRecoveryUse,
   deleteOvertimeEntry,
   deleteAgnesNote,
-  appendNoteLine,
 }: DayDetailDialogProps) {
   const confirmAction = useConfirm();
   const {
@@ -147,15 +177,108 @@ export function DayDetailDialog({
     savingDay,
     setDeletingPeriod,
     setDeletingPeriodDate,
-    noteText,
-    setNoteText,
     noteGroupId,
   } = planning;
   const ownDayNote = dayDate ? entries[dayDate]?.noteText || "" : "";
   const agnesDayNote = dayDate && partnerEntries[dayDate]?.noteAuthor === "agnes" ? partnerEntries[dayDate]?.noteText || "" : "";
-  const dayNoteCount = (ownDayNote ? 1 : 0) + (agnesDayNote ? 1 : 0);
+  const ownItems = noteLines(ownDayNote);
+  const agnesItems = noteLines(agnesDayNote);
+  const dayNoteCount = ownItems.length + agnesItems.length;
+
+  const [editingNoteIndex, setEditingNoteIndex] = useState<number | null>(null);
+  const [draftNote, setDraftNote] = useState("");
+  const [selectedNoteDates, setSelectedNoteDates] = useState<string[]>([]);
+  const [noteCalendarOpen, setNoteCalendarOpen] = useState(false);
+  const [noteCalendarMonth, setNoteCalendarMonth] = useState<Date>(() => localDate(new Date().getFullYear(), new Date().getMonth(), 1));
+
+  useEffect(() => {
+    if (!dayDate) return;
+    setEditingNoteIndex(null);
+    setDraftNote("");
+    setSelectedNoteDates([dayDate]);
+    setNoteCalendarOpen(false);
+    const current = fromKey(dayDate);
+    setNoteCalendarMonth(localDate(current.getFullYear(), current.getMonth(), 1));
+  }, [dayDate]);
 
   if (!dayDate) return null;
+
+  const composerOpen = quickNoteMode || noteEditorOpen;
+  const effectiveDates = selectedNoteDates.length ? selectedNoteDates : [dayDate];
+  const openAddComposer = () => {
+    setEditingNoteIndex(null);
+    setDraftNote("");
+    setSelectedNoteDates([dayDate]);
+    setNoteCalendarOpen(false);
+    setNoteEditorOpen(true);
+    requestAnimationFrame(() => noteFieldRef.current?.focus());
+  };
+  const openEditComposer = (index: number) => {
+    setEditingNoteIndex(index);
+    setDraftNote(ownItems[index] || "");
+    setSelectedNoteDates([dayDate]);
+    setNoteCalendarOpen(false);
+    setNoteEditorOpen(true);
+    requestAnimationFrame(() => {
+      const field = noteFieldRef.current;
+      if (!field) return;
+      field.focus();
+      field.setSelectionRange(field.value.length, field.value.length);
+    });
+  };
+  const deleteOwnNoteItem = async (index: number) => {
+    const isLastOfPeriod = ownItems.length === 1 && Boolean(noteGroupId);
+    const ok = await confirmAction({
+      title: isLastOfPeriod
+        ? `Supprimer votre note du ${noteDateLabel(dayDate)} sur toute sa période ?`
+        : "Supprimer cette note ?",
+      confirmLabel: "Supprimer",
+      tone: "danger",
+    });
+    if (!ok) return;
+    const remaining = ownItems.filter((_, itemIndex) => itemIndex !== index);
+    await saveDayNoteText(dayDate, serializeNoteItems(remaining), isLastOfPeriod);
+    if (editingNoteIndex === index) {
+      setEditingNoteIndex(null);
+      setDraftNote("");
+      setNoteEditorOpen(false);
+    }
+  };
+  const toggleNoteDate = (key: string) => {
+    setSelectedNoteDates((current) => {
+      const base = current.length ? current : [dayDate];
+      if (base.includes(key)) {
+        if (base.length <= 1) return base;
+        return base.filter((item) => item !== key);
+      }
+      return [...base, key].sort();
+    });
+  };
+  const submitNote = async () => {
+    const cleaned = draftNote.trim();
+    if (editingNoteIndex !== null) {
+      const nextItems = cleaned
+        ? ownItems.map((item, idx) => (idx === editingNoteIndex ? cleaned : item))
+        : ownItems.filter((_, idx) => idx !== editingNoteIndex);
+      const ok = await saveDayNoteText(dayDate, serializeNoteItems(nextItems), nextItems.length === 0 && Boolean(noteGroupId));
+      if (ok) {
+        setEditingNoteIndex(null);
+        setDraftNote("");
+        setNoteEditorOpen(false);
+      }
+      return;
+    }
+    if (!cleaned) return;
+    const ok = await saveNoteAcrossDates(effectiveDates, cleaned);
+    if (!ok) return;
+    setDraftNote("");
+    setNoteCalendarOpen(false);
+    if (quickNoteMode || effectiveDates.length > 1) {
+      setDayDate(null);
+    } else {
+      setNoteEditorOpen(false);
+    }
+  };
 
   return (
     <div
@@ -240,111 +363,178 @@ export function DayDetailDialog({
             </div>
           </fieldset>
         ) : null}
-        <div className={`day-notes-editor${!quickNoteMode && !noteEditorOpen ? " day-notes-reading" : ""}`} role="group" aria-label="Notes de la journée">
-          {!quickNoteMode && (dayNoteCount > 0 || noteEditorOpen) ? <div className="day-notes-section-heading"><h3>Notes du jour</h3></div> : null}
-          {partnerEntries[dayDate]?.noteAuthor === "agnes" && partnerEntries[dayDate].noteText ? (
-            <section
-              className="day-author-note day-author-note-agnes"
-              style={{ position: "relative", paddingRight: 52 }}
-            >
-              <strong>Agnès</strong>
-              <p><NoteText text={partnerEntries[dayDate].noteText} /></p>
+        <div className={`day-notes-editor${!composerOpen ? " day-notes-reading" : ""}`} role="group" aria-label="Notes de la journée">
+          {(dayNoteCount > 0 || composerOpen) ? <div className="day-notes-section-heading"><h3>Notes du jour</h3></div> : null}
+          {keyedLines(agnesItems).map(({ key, text: line, index }) => (
+            <article className="dn-card ag" key={`agnes-${key}`}>
+              <i className="dn-bar" aria-hidden="true" />
+              <div className="dn-main">
+                <strong>Agnès</strong>
+                <p>{line}</p>
+              </div>
+              {index === 0 ? (
+                <button
+                  className="dn-ico del"
+                  type="button"
+                  aria-label={`Supprimer la note d’Agnès du ${noteDateLabel(dayDate)}`}
+                  title="Supprimer la note d’Agnès"
+                  onClick={() => void deleteAgnesNote(dayDate)}
+                >
+                  ×
+                </button>
+              ) : null}
+            </article>
+          ))}
+          {keyedLines(ownItems).map(({ key, text: line, index }) => (
+            <article className={`dn-card${editingNoteIndex === index && composerOpen ? " ed" : ""}`} key={`mika-${key}`}>
+              <i className="dn-bar" aria-hidden="true" />
               <button
-                className="note-delete-button"
                 type="button"
-                aria-label={`Supprimer la note d’Agnès du ${noteDateLabel(dayDate)}`}
-                title="Supprimer la note d’Agnès"
-                onClick={() => void deleteAgnesNote(dayDate)}
+                className="dn-main dn-open"
+                onClick={() => openEditComposer(index)}
+                aria-label={`Modifier la note de ${ownNoteAuthorLabel} : ${line}`}
               >
-                ×
+                <strong>{ownNoteAuthorLabel}</strong>
+                <p>{line}</p>
               </button>
+              <div className="dn-acts">
+                <button
+                  className="dn-ico"
+                  type="button"
+                  aria-label={`Modifier la note : ${line}`}
+                  title="Modifier"
+                  onClick={() => openEditComposer(index)}
+                >
+                  ✎
+                </button>
+                <button
+                  className="dn-ico del"
+                  type="button"
+                  aria-label={`Supprimer la note : ${line}`}
+                  title="Supprimer"
+                  disabled={savingDay}
+                  onClick={() => void deleteOwnNoteItem(index)}
+                >
+                  ×
+                </button>
+              </div>
+            </article>
+          ))}
+          {composerOpen ? (
+            <section className="dn-form">
+              <div className="note-field-heading">
+                <label className="field-label" htmlFor="note-text">
+                  <strong>{editingNoteIndex !== null ? "Modifier la note" : "Nouvelle note"}</strong>
+                  <span>{ownNoteAuthorLabel}</span>
+                </label>
+              </div>
+              {quickNoteMode ? (
+                <label className="leave-type-field note-date-direct-choice">
+                  <span>Date de la note</span>
+                  <input
+                    type="date"
+                    aria-label="Date de la note"
+                    value={dayDate}
+                    onChange={(event) => {
+                      const date = event.target.value;
+                      if (!date) return;
+                      setDayDate(date);
+                      setLeaveRangeFrom(date);
+                      setLeaveRangeTo(date);
+                      setSelectedNoteDates([date]);
+                    }}
+                  />
+                </label>
+              ) : null}
+              <textarea
+                id="note-text"
+                ref={noteFieldRef}
+                value={draftNote}
+                onChange={(event) => setDraftNote(event.target.value)}
+                maxLength={300}
+                placeholder="Ex. Dentiste à 15 h…"
+              />
+              {editingNoteIndex === null ? (
+                <div className="dn-dates">
+                  <div className="dn-head">
+                    <div>
+                      <strong>
+                        {effectiveDates.length > 1
+                          ? `${effectiveDates.length} dates choisies`
+                          : `1 date · ${NOTE_SHORT_DATE.format(fromKey(effectiveDates[0]))}`}
+                      </strong>
+                      <span>
+                        {effectiveDates.length > 1
+                          ? `${noteDateLabel(effectiveDates[0])} → ${noteDateLabel(effectiveDates[effectiveDates.length - 1])}`
+                          : "Ajouter d’autres jours dans cette fenêtre"}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      className="dn-tog"
+                      aria-expanded={noteCalendarOpen}
+                      onClick={() => setNoteCalendarOpen((open) => !open)}
+                    >
+                      {noteCalendarOpen ? "Masquer" : "Choisir le ou les jours"}
+                    </button>
+                  </div>
+                  {noteCalendarOpen ? (
+                    <div className="dn-cal" role="group" aria-label="Choisir les dates de la note">
+                      <div className="dn-nav">
+                        <button
+                          type="button"
+                          aria-label="Mois précédent"
+                          onClick={() => setNoteCalendarMonth((m) => localDate(m.getFullYear(), m.getMonth() - 1, 1))}
+                        >
+                          ‹
+                        </button>
+                        <strong>{NOTE_MONTH_TITLE.format(noteCalendarMonth)}</strong>
+                        <button
+                          type="button"
+                          aria-label="Mois suivant"
+                          onClick={() => setNoteCalendarMonth((m) => localDate(m.getFullYear(), m.getMonth() + 1, 1))}
+                        >
+                          ›
+                        </button>
+                      </div>
+                      <div className="dn-wk" aria-hidden="true">
+                        {MINI_WEEKDAYS.map(([id, label]) => <span key={id}>{label}</span>)}
+                      </div>
+                      <div className="dn-grid">
+                        {noteMonthCells(noteCalendarMonth).map((slot) => {
+                          if (!slot.date) return <span key={slot.key} aria-hidden="true" />;
+                          const info = getDayInfo(slot.date, exchangeGroup || 1);
+                          const chosen = effectiveDates.includes(slot.key);
+                          return (
+                            <button
+                              key={slot.key}
+                              type="button"
+                              className={`dn-day ${info.kind}${chosen ? " on" : ""}`}
+                              aria-pressed={chosen}
+                              aria-label={longDate(slot.date)}
+                              onClick={() => toggleNoteDate(slot.key)}
+                            >
+                              {slot.date.getDate()}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
             </section>
           ) : null}
-          {entries[dayDate]?.noteText && !noteEditorOpen && !quickNoteMode ? (
-            <button
-              className="day-author-note day-author-note-mika saved-note-card"
-              type="button"
-              onClick={() => setNoteEditorOpen(true)}
-              aria-label={`Modifier la note de ${ownNoteAuthorLabel}`}
-            >
-              <strong>{ownNoteAuthorLabel}</strong>
-              <p><NoteText text={entries[dayDate].noteText} /></p>
-            </button>
-          ) : null}
-          {/* Le champ ne s'ouvre qu'à la demande, par la tuile « Notes ». */}
-          {!quickNoteMode && !noteEditorOpen ? (
-            null
-          ) : (
-          <section className="day-author-note day-author-note-mika">
-            <div className="note-field-heading">
-              <label className="field-label" htmlFor="note-text">
-                <strong>{ownNoteAuthorLabel}</strong>
-                <span>{quickNoteMode ? "Contenu de la note" : "Rendez-vous ou note"}</span>
-              </label>
-            </div>
-        {quickNoteMode ? (
-          <label className="leave-type-field note-date-direct-choice">
-            <span>Date de la note</span>
-            <input
-              type="date"
-              aria-label="Date de la note"
-              value={dayDate}
-              onChange={(event) => {
-                const date = event.target.value;
-                if (!date) return;
-                setDayDate(date);
-                setLeaveRangeFrom(date);
-                setLeaveRangeTo(date);
-              }}
-            />
-          </label>
-        ) : null}
-            <textarea
-              id="note-text"
-              ref={noteFieldRef}
-              value={noteText}
-              onChange={(event) => setNoteText(event.target.value)}
-              maxLength={300}
-              placeholder="Ex. Dentiste à 15 h…"
-            />
-          </section>
-          )}
         </div>
-        {quickNoteMode || noteEditorOpen ? (
-        <div className="leave-range-box note-date-choice">
-          <button
-            className="separate-date-button"
-            type="button"
-            onClick={beginNoteDateSelection}
-          >
-            <strong>Choisir le ou les jours</strong>
-            <span>
-              Sélectionnez un seul jour ou plusieurs dates, même dans des
-              mois différents
-            </span>
-          </button>
-        </div>
-        ) : null}
-        {(quickNoteMode || noteEditorOpen) && entries[dayDate]?.noteText && entries[dayDate].noteUpdatedAt && (
+        {composerOpen && entries[dayDate]?.noteText && entries[dayDate].noteUpdatedAt && (
           <p className="note-meta">
             Modifiée le {dateTimeLabel(entries[dayDate].noteUpdatedAt)}
           </p>
         )}
-        {quickNoteMode || noteEditorOpen ? (
-        <p className="note-hint">
-          <span className="note-hint-band" aria-hidden="true">
-            <svg viewBox="0 0 24 24">
-              <path d="m6 18 1.2-4.3L16.4 4.5l3.1 3.1-9.2 9.2L6 18Z" />
-              <path d="m14.8 6.1 3.1 3.1" />
-            </svg>
-          </span>
-          Vert pour votre note, rose pour une note d’Agnès.
-        </p>
-        ) : null}
         {/* Une seule fiche : les notes du jour en haut, puis deux grandes
             tuiles — Congé et Notes. Tous les types, récupération comprise,
             se choisissent après « Congé ». */}
-        {!quickNoteMode && !noteEditorOpen ? (
+        {!composerOpen ? (
           <>
             <p className="day-modal-prompt">
               Que souhaitez-vous faire pour cette journée&nbsp;?
@@ -368,14 +558,7 @@ export function DayDetailDialog({
               <button
                 type="button"
                 className="day-note-tile"
-                onClick={() => {
-                  if (entries[dayDate]?.noteText) {
-                    appendNoteLine();
-                    return;
-                  }
-                  setNoteEditorOpen(true);
-                  requestAnimationFrame(() => noteFieldRef.current?.focus());
-                }}
+                onClick={openAddComposer}
               >
                 <i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4h12v16H6z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></i>
                 Notes
@@ -545,52 +728,36 @@ export function DayDetailDialog({
             ))}
           </>
         ) : null}
-        {quickNoteMode || noteEditorOpen ? (
+        {composerOpen ? (
         <div className="modal-actions">
-          {entries[dayDate]?.noteText && (
-            <button
-              className="delete-button"
-              type="button"
-              onClick={() => {
-                void confirmAction({
-                  title: `Supprimer votre note du ${noteDateLabel(dayDate)}${noteGroupId ? " sur toute sa période" : ""} ?`,
-                  confirmLabel: "Supprimer",
-                  tone: "danger",
-                }).then((ok) => {
-                  if (!ok) return;
-                  setNoteText("");
-                  setNoteEditorOpen(true);
-                });
-              }}
-            >
-              {noteGroupId ? "Effacer toute la période" : "Effacer la note"}
-            </button>
-          )}
           <button
             className="secondary-button"
             type="button"
             onClick={() => {
-              // Pendant l'écriture d'une note, « Annuler » revient aux tuiles.
               if (quickNoteMode) {
                 setDayDate(null);
                 return;
               }
-              setNoteText(entries[dayDate]?.noteText || "");
+              setEditingNoteIndex(null);
+              setDraftNote("");
+              setNoteCalendarOpen(false);
               setNoteEditorOpen(false);
             }}
           >
             Annuler
           </button>
-          {quickNoteMode || noteEditorOpen ? (
           <button
             className="save-button"
             type="button"
-            onClick={() => saveDay()}
-            disabled={savingDay}
+            onClick={() => void submitNote()}
+            disabled={savingDay || (editingNoteIndex === null && !draftNote.trim())}
           >
-            {savingDay ? "Synchronisation…" : "Enregistrer"}
+            {savingDay
+              ? "Synchronisation…"
+              : editingNoteIndex === null && effectiveDates.length > 1
+                ? `Enregistrer sur ${effectiveDates.length} dates`
+                : "Enregistrer"}
           </button>
-          ) : null}
         </div>
         ) : null}
       </section>

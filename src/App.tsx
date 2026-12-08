@@ -80,7 +80,6 @@ import {
   postCalendarBatch,
 } from "./calendarApi";
 import {
-  appendNoteBullet,
   emptyEntry,
   fullDayRecoveryMinutes,
   type BalanceType,
@@ -191,8 +190,7 @@ export default function Home() {
   } = workTimeUi;
   const planningUi = usePlanningUiState();
   const {
-    dayDate, setDayDate, setNoteText, noteColor,
-    noteSelecting, noteDates,
+    dayDate, setDayDate,
     dayPersonalLeave,
     setSavingDay,
     rangeSelecting, separateDates,
@@ -378,20 +376,6 @@ export default function Home() {
     // Le champ de note ne s'ouvre qu'à la demande, par « Ajouter une note ».
     setNoteEditorOpen(false);
   }, [dayDate]);
-  /** Ouvre une entrée sous la note existante. */
-  function appendNoteLine() {
-    setNoteEditorOpen(true);
-    setNoteText(appendNoteBullet);
-    // Le champ n'a pas encore la nouvelle valeur au moment du clic : on attend
-    // le rendu pour poser le curseur à la fin.
-    requestAnimationFrame(() => {
-      const field = noteFieldRef.current;
-      if (!field) return;
-      field.focus();
-      const end = field.value.length;
-      field.setSelectionRange(end, end);
-    });
-  }
 
   const openNotificationDay = useEffectEvent((date: Date) => {
     setView(localDate(date.getFullYear(), date.getMonth(), 1));
@@ -554,14 +538,11 @@ export default function Home() {
     homeSection === "home" ||
     Boolean(requestKind) ||
     rangeSelecting ||
-    recoveryRangeSelecting ||
-    noteSelecting;
+    recoveryRangeSelecting;
 
   const {
     openDay,
     beginQuickNote,
-    beginNoteDateSelection,
-    cancelNoteSelection,
     beginRangeSelection,
     cancelRangeSelection,
     beginMultipleDateSelectionFromDay,
@@ -664,6 +645,7 @@ export default function Home() {
   const {
     editDayLeavePeriod,
     saveDay,
+    saveDayNoteText,
     saveWorkPost,
     saveNoteAcrossDates,
     saveSeparateLeaveDates,
@@ -774,8 +756,7 @@ export default function Home() {
     );
     const inPendingRange = Boolean(
       (rangeSelecting && separateDates.includes(key)) ||
-        (recoveryRangeSelecting && recoveryRangeDates.includes(key)) ||
-        (noteSelecting && noteDates.includes(key)),
+        (recoveryRangeSelecting && recoveryRangeDates.includes(key)),
     );
     return (
       <PlanningDayCell
@@ -795,8 +776,6 @@ export default function Home() {
         inPendingRange={inPendingRange}
         rangeSelecting={rangeSelecting}
         recoveryRangeSelecting={recoveryRangeSelecting}
-        noteSelecting={noteSelecting}
-        noteColor={noteColor}
         exceptionalClosure={exceptionalClosureFor(key)}
         exchange={workExchangeForDate(entries, key)}
         workAccident={periods.some((period) => period.leaveType === "work_accident" && key >= period.from && key <= period.to)}
@@ -1115,8 +1094,8 @@ export default function Home() {
         exchange={workExchangeUi}
         renderDay={renderDay}
         actions={{
-          openRequestChooser, beginRequest, cancelRangeSelection, cancelNoteSelection, goToday, startMonthSwipe, endMonthSwipe,
-          cancelRecoveryRangeSelection, saveRecoveryRangeDates, saveNoteAcrossDates, saveSeparateLeaveDates,
+          openRequestChooser, beginRequest, cancelRangeSelection, goToday, startMonthSwipe, endMonthSwipe,
+          cancelRecoveryRangeSelection, saveRecoveryRangeDates, saveSeparateLeaveDates,
         }}
       />
       <PlanningDialogLayer
@@ -1132,11 +1111,11 @@ export default function Home() {
         exchange={workExchangeUi}
         balances={{ ...leaveBalances, recoveryBalance, balanceDetailType, setBalanceDetailType }}
         wishes={{ wishDates, pendingWishDates, wishConversionDates, setWishConversionDates }}
-        day={{ ...dayDetailData, noteEditorOpen, setNoteEditorOpen, noteFieldRef, appendNoteLine }}
+        day={{ ...dayDetailData, noteEditorOpen, setNoteEditorOpen, noteFieldRef }}
         pay={payProfileValues}
         actions={{
-          openDay, beginWishConversion, beginMultipleDateSelectionFromDay, beginNoteDateSelection,
-          saveWishDateDirect, saveDay, saveWorkPost, editDayLeavePeriod, deleteRecoveryUse, deleteOvertimeEntry,
+          openDay, beginWishConversion, beginMultipleDateSelectionFromDay,
+          saveWishDateDirect, saveDay, saveDayNoteText, saveNoteAcrossDates, saveWorkPost, editDayLeavePeriod, deleteRecoveryUse, deleteOvertimeEntry,
           deleteAgnesNote, openManualAdjustments, changeGroup, openRequestChooser, beginChosenRequest,
         }}
       />

@@ -319,16 +319,6 @@
   backdrop-filter: blur(9px);
 }
 
-.request-panel .request-bottom {
-  position: sticky;
-  z-index: 5;
-  bottom: env(safe-area-inset-bottom);
-  margin: 0 -0.45rem -0.45rem;
-  padding: 0.85rem 0.45rem 0.45rem;
-  background: #fff;
-  backdrop-filter: blur(9px);
-}
-
 @media (max-width: 720px) {
 
   .calendar-delete-actions .delete-notes-button,

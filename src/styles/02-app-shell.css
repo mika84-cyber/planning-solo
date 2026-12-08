@@ -342,19 +342,6 @@ h1 {
   font-size: 12px;
   line-height: 1.45;
 }
-.request-bottom {
-  border-top: 1px solid var(--surface);
-  padding-top: 14px;
-}
-.request-bottom p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 13px;
-}
-.request-bottom strong {
-  color: var(--text);
-  font-size: 18px;
-}
 .validate-button {
   min-height: 42px;
   box-shadow: none;

@@ -80,15 +80,14 @@ type Props = {
     noteEditorOpen: boolean;
     setNoteEditorOpen: Dispatch<SetStateAction<boolean>>;
     noteFieldRef: DayDetailProps["noteFieldRef"];
-    appendNoteLine: () => void;
   };
   pay: Pick<ReturnType<typeof usePayProfileValues>, "baseSalary" | "deductionPayMonths">;
   actions: Pick<
     ReturnType<typeof usePlanningInteractionActions>,
-    "openDay" | "beginWishConversion" | "beginMultipleDateSelectionFromDay" | "beginNoteDateSelection"
+    "openDay" | "beginWishConversion" | "beginMultipleDateSelectionFromDay"
   >
     & Pick<ReturnType<typeof usePlanningEntryActions>, "saveWishDateDirect">
-    & Pick<ReturnType<typeof usePlanningEditorActions>, "saveDay" | "saveWorkPost" | "editDayLeavePeriod">
+    & Pick<ReturnType<typeof usePlanningEditorActions>, "saveDay" | "saveDayNoteText" | "saveNoteAcrossDates" | "saveWorkPost" | "editDayLeavePeriod">
     & Pick<ReturnType<typeof useWorkTimeActions>, "deleteRecoveryUse" | "deleteOvertimeEntry">
     & Pick<ReturnType<typeof usePartnerNoteActions>, "deleteAgnesNote">
     & Pick<ReturnType<typeof useProfileAdjustmentActions>, "openManualAdjustments">
@@ -123,12 +122,12 @@ export function PlanningDialogLayer({
   const {
     dayHolidayChoiceVisible, dayStoredPeriods, dayRecoveryUses, dayOvertime,
     dayExceptionalClosure, dayExchange, dayWorkPostVisible,
-    noteEditorOpen, setNoteEditorOpen, noteFieldRef, appendNoteLine,
+    noteEditorOpen, setNoteEditorOpen, noteFieldRef,
   } = day;
   const { baseSalary, deductionPayMonths } = pay;
   const {
-    openDay, beginWishConversion, beginMultipleDateSelectionFromDay, beginNoteDateSelection,
-    saveWishDateDirect, saveDay, saveWorkPost, editDayLeavePeriod, deleteRecoveryUse, deleteOvertimeEntry,
+    openDay, beginWishConversion, beginMultipleDateSelectionFromDay,
+    saveWishDateDirect, saveDay, saveDayNoteText, saveNoteAcrossDates, saveWorkPost, editDayLeavePeriod, deleteRecoveryUse, deleteOvertimeEntry,
     deleteAgnesNote, openManualAdjustments, changeGroup, openRequestChooser, beginChosenRequest,
   } = actions;
   return (
@@ -260,14 +259,14 @@ export function PlanningDialogLayer({
               setWishConversionDates(pendingWishDates);
             }}
             saveDay={saveDay}
+            saveDayNoteText={saveDayNoteText}
+            saveNoteAcrossDates={saveNoteAcrossDates}
             saveWorkPost={saveWorkPost}
             beginMultipleDateSelectionFromDay={beginMultipleDateSelectionFromDay}
-            beginNoteDateSelection={beginNoteDateSelection}
             editDayLeavePeriod={editDayLeavePeriod}
             deleteRecoveryUse={deleteRecoveryUse}
             deleteOvertimeEntry={deleteOvertimeEntry}
             deleteAgnesNote={deleteAgnesNote}
-            appendNoteLine={appendNoteLine}
           />
         </Suspense>
       ) : null}

@@ -13,8 +13,6 @@ const baseProps = {
   inPendingRange: false,
   rangeSelecting: false,
   recoveryRangeSelecting: false,
-  noteSelecting: false,
-  noteColor: "#d3943d",
   onClick: vi.fn(),
 };
 
@@ -86,6 +84,21 @@ describe("PlanningDayCell", () => {
     );
     expect(html).toContain("note-band dual-note-band");
     expect(html).toContain("note d’Agnès");
+    expect(html.match(/class="note-dot"/g)).toHaveLength(2);
+  });
+
+  it("compte plusieurs notes d’un même jour par des points dans le ruban", () => {
+    const html = renderToStaticMarkup(
+      <PlanningDayCell
+        {...baseProps}
+        entry={{
+          noteText: "• Grand audition\n\n• Colis", noteColor: "#d3943d", noteUpdatedAt: "v1", noteGroupId: "",
+          leave: false, wish: false, holidayPay: "", closureOverride: "", updatedAt: "v1",
+        }}
+      />,
+    );
+    expect(html).toContain("note-band mika-note-band");
+    expect(html.match(/class="note-dot"/g)).toHaveLength(2);
   });
 
   it("conserve le tampon de fermeture et sa date accessible", () => {
