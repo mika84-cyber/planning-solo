@@ -162,6 +162,7 @@ export function AppHeader({
   onOpenAdminTools,
   onOpenHelp,
 }: AppHeaderProps) {
+  const [reminderSlot, setReminderSlot] = useState<HTMLDivElement | null>(null);
   const updateLabel = checkingAppUpdate
     ? "Mise à jour en cours…"
     : appUpdateAvailable
@@ -201,7 +202,7 @@ export function AppHeader({
         <div className="header-control-cluster">
           <div className="header-actions">
             <Suspense fallback={null}>
-              <NoteReminderButton demoMode={demoMode} notify={notify} showSuccess={showSuccess} />
+              <NoteReminderButton demoMode={demoMode} notify={notify} showSuccess={showSuccess} menuSlot={accountMenuOpen ? reminderSlot : null} />
             </Suspense>
             {/* La mise à jour reste à portée de doigt, au gabarit des autres
                 commandes ; une pastille signale une version prête. */}
@@ -246,6 +247,7 @@ export function AppHeader({
                   ) : null}
                   {/* L'apparence est un réglage personnel : elle vit avec le compte. */}
                   <ThemeSwitch />
+                  <div ref={setReminderSlot} className="account-reminder-slot" />
                   {/* Les outils de l'ancien menu principal, sous l'apparence. */}
                   {profile ? <button className="account-menu-data" type="button" role="menuitem" onClick={profile.onOpen}>
                     Mon profil<small>{profile.summary}</small>

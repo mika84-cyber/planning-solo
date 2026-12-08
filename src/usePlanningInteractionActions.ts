@@ -17,7 +17,6 @@ import {
   halfMomentFromStart,
   localDate,
   longDate,
-  type LeaveType,
   type MultiDatePerson,
   type SelectionType,
   type LeaveMoment,
@@ -176,7 +175,6 @@ export function usePlanningInteractionActions({
   const {
     dayDate,
     setDayDate,
-    setDayPanelTab,
     setNoteText,
     setNoteColor,
     setNoteGroupId,
@@ -254,7 +252,6 @@ export function usePlanningInteractionActions({
     const key = dateKey(date);
     const entry = entries[key];
     setDayDate(key);
-    setDayPanelTab("leave");
     setQuickNoteMode(false);
     // Le champ s'ouvre sur le texte existant tel quel : c'est le bouton
     // « Ajouter une note » qui ouvre une ligne en dessous, à la demande.
@@ -283,7 +280,6 @@ export function usePlanningInteractionActions({
     const key = dateKey(date);
     setQuickNoteMode(true);
     setDayDate(key);
-    setDayPanelTab("notes");
     setNoteText("");
     setNoteColor("#D3943D");
     setNoteGroupId("");
@@ -298,22 +294,6 @@ export function usePlanningInteractionActions({
     setRequestChooser(false);
   }
 
-  function openRange(initialType: LeaveType = "annual", initialDate?: string) {
-    if (requestKind) {
-      notify(
-        "Terminez ou annulez d’abord la demande professionnelle en cours.",
-      );
-      return;
-    }
-    setRangeLeaveType(initialType);
-    setRangeHalfBalance("annual");
-    setRangePrefillDate(initialDate || null);
-    setEditingPeriodId(null);
-    setEditingLegacyPeriod(null);
-    setSeparateDates([]);
-    setSeparatePeople([]);
-    setRangeOpen(true);
-  }
   function beginRangeSelection() {
     setSeparatePeople(["leave"]);
     setSeparateDates(rangePrefillDate ? [rangePrefillDate] : []);
@@ -682,7 +662,6 @@ export function usePlanningInteractionActions({
   return {
     openDay,
     beginQuickNote,
-    openRange,
     beginRangeSelection,
     cancelRangeSelection,
     beginMultipleDateSelectionFromDay,

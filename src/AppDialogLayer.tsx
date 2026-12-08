@@ -15,7 +15,6 @@ import { ConfirmDialog, type ConfirmRequest } from "./confirmDialog";
    fermée, elle ne rendait déjà rien. */
 const deferred = () => import("./deferredScreens");
 const ManualAdjustmentsDialog = lazy(() => deferred().then(({ ManualAdjustmentsDialog: Component }) => ({ default: Component })));
-const RangeLeaveDialog = lazy(() => deferred().then(({ RangeLeaveDialog: Component }) => ({ default: Component })));
 const MecenatDialog = lazy(() => deferred().then(({ MecenatDialog: Component }) => ({ default: Component })));
 const OvertimeDialog = lazy(() => deferred().then(({ OvertimeDialog: Component }) => ({ default: Component })));
 const SolidarityHoursDialog = lazy(() => deferred().then(({ SolidarityHoursDialog: Component }) => ({ default: Component })));
@@ -154,7 +153,6 @@ export function AppDialogLayer({
   mecenatWarnings = [],
   overtimePayPreview = null,
   recoveryRemainingMinutes,
-  onStartRangeSelection,
   onSaveMecenat,
   onSaveOvertime,
   onSaveSolidarityHours,
@@ -176,20 +174,6 @@ export function AppDialogLayer({
       {manualAdjustments.open ? (
         <Suspense fallback={null}>
           <ManualAdjustmentsDialog {...manualAdjustments} />
-        </Suspense>
-      ) : null}
-
-      {planning.rangeOpen ? (
-        <Suspense fallback={null}>
-      <RangeLeaveDialog
-        open={planning.rangeOpen}
-        leaveType={planning.rangeLeaveType}
-        setLeaveType={planning.setRangeLeaveType}
-        halfMoment={planning.rangeHalfMoment}
-        setHalfMoment={planning.setRangeHalfMoment}
-        onClose={() => planning.setRangeOpen(false)}
-        onStartSelection={onStartRangeSelection}
-      />
         </Suspense>
       ) : null}
 

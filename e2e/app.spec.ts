@@ -7660,8 +7660,22 @@ test("le groupe, les notes, les sauvegardes et le retour du formulaire restent a
   await expect(note.locator("textarea")).toHaveValue("Contrôle du parcours de note");
   await note.getByRole("button", { name: "Fermer" }).click();
 
-  // La gestion des données est dans le menu du compte.
-  await (await openAccountMenu(page)).getByRole("menuitem", { name: "Mes données" }).click();
+  // Le rappel veille de note et la gestion des données sont dans le menu du compte.
+  const accountMenu = await openAccountMenu(page);
+  const reminderToggle = accountMenu.getByRole("menuitemcheckbox", { name: /Rappel veille de note/ });
+  await expect(reminderToggle).toHaveAttribute("aria-checked", "true");
+  await expect(reminderToggle).toContainText("La veille à 20 h");
+  const reminderHour = accountMenu.getByLabel("Heure du rappel");
+  await reminderHour.selectOption("19");
+  await expect(reminderToggle).toContainText("La veille à 19 h");
+  await accountMenu.getByRole("button", { name: "Tester" }).click();
+  await expect(page.getByText(/rappel prévu la veille à 19 h/i)).toBeVisible();
+  await reminderToggle.click();
+  await expect(reminderToggle).toHaveAttribute("aria-checked", "false");
+  await expect(reminderToggle).toContainText("En pause");
+  await expect(reminderHour).toHaveCount(0);
+
+  await accountMenu.getByRole("menuitem", { name: "Mes données" }).click();
   await expect(page.getByRole("dialog")).toContainText(/sauvegarde|données/i);
 
   await page.goto("/formulaire/index.html?planning=1");

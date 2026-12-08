@@ -13,7 +13,7 @@ export { DataManagementDialog } from "./DataManagementDialog";
 export { DayDetailDialog } from "./DayDetailDialog";
 export { HelpSheet, ProfileSheet } from "./HelpSheet";
 export { LeaveBalancesSection } from "./LeaveBalancesSection";
-export { ManualAdjustmentsDialog, RangeLeaveDialog } from "./LeaveDialogs";
+export { ManualAdjustmentsDialog } from "./LeaveDialogs";
 export { LeaveManagementPage } from "./LeaveManagementPage";
 export { LeaveRequestWindow } from "./LeaveRequestWindow";
 export { LongAbsenceNotice } from "./LongAbsenceNotice";

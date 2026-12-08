@@ -13,7 +13,6 @@ import type {
 /** État des fiches jour et des sélections de congés/récupérations. */
 export function usePlanningUiState() {
   const [dayDate, setDayDate] = useState<string | null>(null);
-  const [dayPanelTab, setDayPanelTab] = useState<"leave" | "notes">("leave");
   const [noteText, setNoteText] = useState("");
   const [noteColor, setNoteColor] = useState("#D3943D");
   const [noteGroupId, setNoteGroupId] = useState("");
@@ -72,7 +71,7 @@ export function usePlanningUiState() {
   const [warningDate, setWarningDate] = useState<string | null>(null);
 
   return {
-    dayDate, setDayDate, dayPanelTab, setDayPanelTab, noteText, setNoteText, noteColor, setNoteColor,
+    dayDate, setDayDate, noteText, setNoteText, noteColor, setNoteColor,
     noteGroupId, setNoteGroupId,
     dayLeave, setDayLeave, dayPersonalLeave, setDayPersonalLeave, dayWish, setDayWish,
     dayLeaveType, setDayLeaveType, dayHalfMoment, setDayHalfMoment, dayHalfBalance, setDayHalfBalance,

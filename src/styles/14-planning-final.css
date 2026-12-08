@@ -436,11 +436,6 @@
 .work-exchange-list article button:hover {
   background: #f4ede4;
 }
-/* Poser un congé : le panneau, au-dessus du calendrier, grandit à chaque
-   date touchée (résumé, boutons). Sans cette règle, le navigateur garde le
-   panneau en place et le calendrier descend sous le doigt ; en l'excluant de
-   l'ancrage, c'est le calendrier qui reste fixe. */
-.calendar-request-panel { overflow-anchor: none; }
 /* Les échanges passés, repliés sous la liste. */
 .work-exchange-empty { margin: 12px 0 0; color: var(--muted); font-size: 0.86rem; }
 .work-exchange-history { margin-top: 12px; }
