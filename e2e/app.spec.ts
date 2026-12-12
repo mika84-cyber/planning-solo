@@ -4411,6 +4411,7 @@ test("une modification repérée par la veille montre l’ancien et le nouveau t
 });
 
 test("une soirée d’ouverture validée s’ajoute à son exposition sans la remplacer, cas de Girls", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-10T10:00:00"));
   const soiree = {
     id: "soiree-girls",
     title: "Soirée d'ouverture ! Exposition \"Girls. Adolescence, mode, rébellion\"",
