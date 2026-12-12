@@ -3,7 +3,7 @@ import { recoveryRequestMinutes } from "../../../src/overtime.ts";
 import { addDays, dateKey, fromKey, getDayInfo, LEAVE_ALLOWANCES } from "../../../src/planningLogic.ts";
 import { fractionAllowance, isOffSeasonDate } from "../../../src/fractionRules.ts";
 import { annualCharges } from "../../../src/annualCarryOver.ts";
-import { json, listBlobs, type FormProfile, type LeavePeriod, type LeaveType, type RecoveryUse } from "../calendarShared.mts";
+import { json, listBlobs, type CalendarEntry, type FormProfile, type LeavePeriod, type LeaveType, type RecoveryUse } from "../calendarShared.mts";
 import { acquireAtomicLock } from "../calendarAtomic.mts";
 import { readRecoveryBalance } from "../recoveryBalance.mts";
 import type { CalendarActionContext } from "./context.mts";
@@ -239,6 +239,22 @@ export async function handleSaveRequest(
       else await store.setJSON(targets[index].key, previous[index]);
     }
     return json({ error: "La demande n’a pas pu être enregistrée. Aucune donnée n’a été modifiée." }, 500);
+  }
+  // Un congé ou une récupération validé réalise le souhait éventuel posé sur
+  // ces dates : on retire le drapeau wish tout en conservant les notes.
+  const coveredDates = new Set<string>(recoveryTargets.map(({ value }) => value.date));
+  for (const { value } of periodTargets) {
+    for (let d = fromKey(value.from); dateKey(d) <= value.to; d = addDays(d, 1))
+      coveredDates.add(dateKey(d));
+  }
+  for (const date of coveredDates) {
+    const entryKey = scopedKey(`entry/${date}`);
+    const entry = (await store.get(entryKey, { type: "json" }).catch(() => null)) as CalendarEntry | null;
+    if (!entry?.wish) continue;
+    const cleaned: CalendarEntry = { ...entry, wish: false, wish_moment: undefined, updated_at: new Date().toISOString() };
+    if (!cleaned.note_text && !cleaned.leave && !cleaned.holiday_pay && !cleaned.closure_override && !cleaned.work_post && !cleaned.exchange_id)
+      await store.delete(entryKey).catch(() => {});
+    else await store.setJSON(entryKey, cleaned).catch(() => {});
   }
   return json({
     ok: true,

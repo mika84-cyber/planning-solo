@@ -241,12 +241,13 @@ describe("HomeDashboard", () => {
     expect(longStatus).toContain('<strong class="is-long">Billetterie</strong>');
   });
 
-  it("affiche les espaces ouverts aujourd’hui avec des libellés lisibles et un chevron SVG", () => {
+  it("affiche les espaces ouverts aujourd’hui avec des libellés courts et un chevron SVG", () => {
     const html = renderToStaticMarkup(<HomeDashboard {...baseProps} now={new Date(2026, 11, 7)} />);
     expect(html).toContain("Ouvert aujourd’hui");
-    expect(html).toContain("Galeries 3/4");
-    expect(html).toContain("Galerie 7");
-    expect(html).toContain("Palais des enfants");
-    expect(html).toContain('<span class="today-galleries-meta">3 espaces<svg viewBox="0 0 24 24"');
+    expect(html).toContain("Gal 3/4");
+    expect(html).toContain("Gal 7");
+    expect(html).toContain("PDE");
+    expect(html).not.toContain("3 espaces");
+    expect(html).toContain('<span class="today-galleries-meta is-chevron"><svg viewBox="0 0 24 24"');
   });
 });

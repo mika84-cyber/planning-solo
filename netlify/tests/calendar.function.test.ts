@@ -2088,4 +2088,27 @@ describe("API principale du calendrier", () => {
     }
     expect(data.has("user/user-a/form-sheets")).toBe(false);
   });
+
+  it("retire le drapeau de congé souhaité quand save-request valide la date, sans effacer une note", async () => {
+    mockedGetUser.mockResolvedValue({ id: "user-a", email: "a@example.test" } as never);
+    await calendarHandler(request({ action: "save-leaves", date: "2026-10-14", wish: true, wishMoment: "morning" }));
+    await calendarHandler(request({ action: "save-entry", date: "2026-10-15", noteText: "Dentiste", noteColor: "#D3943D", wish: true }));
+    expect(data.get("user/user-a/entry/2026-10-14")).toMatchObject({ wish: true, wish_moment: "morning" });
+    expect(data.get("user/user-a/entry/2026-10-15")).toMatchObject({ wish: true, note_text: "Dentiste" });
+
+    const res = await calendarHandler(request({
+      action: "save-request",
+      requestId: "req-wish-clear-1",
+      requestKind: "leave",
+      group: 2,
+      periods: [{ from: "2026-10-14", to: "2026-10-15", type: "rtt" }],
+      timed: [],
+    }));
+    expect(res.status).toBe(200);
+    // Date sans autre contenu : l'entrée est supprimée proprement.
+    expect(data.has("user/user-a/entry/2026-10-14")).toBe(false);
+    // Date avec note : wish et wish_moment disparaissent, la note reste intacte.
+    expect(data.get("user/user-a/entry/2026-10-15")).toMatchObject({ wish: false, note_text: "Dentiste" });
+    expect((data.get("user/user-a/entry/2026-10-15") as { wish_moment?: string }).wish_moment).toBeUndefined();
+  });
 });

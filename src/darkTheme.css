@@ -451,7 +451,6 @@ html[data-theme="dark"] .app-shell .today-overview-heading h2.today-heading-date
 [data-theme="dark"] .today-next-holiday { --block-ink:#cfa2f7; }
 [data-theme="dark"] .today-next-extra { --block-ink:#7de0cb; }
 [data-theme="dark"] .today-next-note { --block-ink:#f78fa9; }
-[data-theme="dark"] .today-block > strong.is-today { color:#1b1215; }
 [data-theme="dark"] .today-blocks { --today-line:rgba(255,244,232,.075); }
 [data-theme="dark"] .today-block:hover:not(:disabled) { background: rgba(255, 244, 232, 0.04); }
 html[data-theme="dark"] .today-overview-heading .soft-detail-button.group-heading-action { border-color: color-mix(in srgb, var(--split-fg) 28%, transparent); background: rgba(255, 255, 255, .13); color: #f7f4ef; }

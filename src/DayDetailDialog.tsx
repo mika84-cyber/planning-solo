@@ -588,7 +588,10 @@ export function DayDetailDialog({
               Fermeture exceptionnelle&nbsp;: {dayExceptionalClosure ? "retirer CLOSED" : "ajouter CLOSED"}
             </button>
             {entries[dayDate]?.wish &&
-              !dayLeave && (
+              !dayLeave &&
+              !dayStoredPeriods.length &&
+              !dayRecoveryUses.length &&
+              !dayPersonalLeave && (
                 <div className="wish-decision">
                   <div className="wish-decision-head">
                     <span className="wish-decision-badge">

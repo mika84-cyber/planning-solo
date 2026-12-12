@@ -33,10 +33,20 @@ describe("galeries ouvertes aujourd’hui", () => {
         heading: "Palais des enfants",
         schedule: { 2026: [{ title: "Transparence", period: "", startsOn: "2025-06-20", endsOn: "2027-03-17" }] },
       },
+      gallery7: {
+        label: "Galerie 7",
+        heading: "Galerie 7",
+        schedule: { 2026: [{ title: "Expo 7", period: "", startsOn: "2026-12-01", endsOn: "2027-01-31" }] },
+      },
+      gallery8: {
+        label: "Galerie 8",
+        heading: "Galerie 8",
+        schedule: { 2026: [{ title: "Expo 8", period: "", startsOn: "2026-12-01", endsOn: "2027-01-31" }] },
+      },
     };
     const result = openGalleriesToday("2026-12-15", [], program);
     expect(result.closedLabel).toBeUndefined();
-    expect(result.items.map((item) => item.shortLabel)).toEqual(["Gal 3/4", "PDE", "Nef"]);
+    expect(result.items.map((item) => item.shortLabel)).toEqual(["Gal 3/4", "Gal 8", "Gal 7", "PDE", "Nef"]);
     expect(shortGalleryEndLabel("2027-01-17", "2026-12-15")).toBe("jusqu’au 17 janv.");
     expect(shortGalleryEndLabel("2026-12-15", "2026-12-15")).toBe("dernier jour");
   });

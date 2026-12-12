@@ -323,10 +323,16 @@ export default function Home() {
     () =>
       new Set(
         Object.entries(entries)
-          .filter(([key, entry]) => entry.wish && !periods.some((period) => period.from <= key && key <= period.to))
+          .filter(
+            ([key, entry]) =>
+              entry.wish &&
+              !entry.leave &&
+              !periods.some((period) => period.from <= key && key <= period.to) &&
+              !recoveryUses.some((item) => item.date === key),
+          )
           .map(([key]) => key),
       ),
-    [entries, periods],
+    [entries, periods, recoveryUses],
   );
   // Souhaits en cours de transformation : la fenêtre choisit leur nature.
   const [wishConversionDates, setWishConversionDates] = useState<string[] | null>(null);

@@ -187,11 +187,8 @@
   grid-area: value;
   justify-self: end;
   align-self: center;
-  padding: 4.5px 10.5px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--block-ink) 14%, transparent);
   color: var(--block-ink);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
   letter-spacing: -.01em;
   line-height: 1.2;
@@ -199,7 +196,6 @@
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-.today-block > strong.is-today { background: var(--block-ink); color: #fff; }
 
 .app-shell .today-blocks .today-block-label { font-size: 11px; font-weight: 750; letter-spacing: 0; text-transform: none; }
 .today-block-label { grid-area: label; min-width: 0; color: color-mix(in srgb, var(--block-ink) 82%, var(--muted)); line-height: 1.25; }
@@ -250,6 +246,7 @@
 .today-galleries-dot { width: 7px; height: 7px; border-radius: 50%; background: #24b36d; box-shadow: 0 0 0 3px rgba(36,179,109,.24); }
 .today-galleries-title.is-closed .today-galleries-dot { background: var(--muted); box-shadow: none; }
 .today-galleries-meta { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px 3px 9px; border: 1px solid var(--g6); border-radius: 999px; background: var(--g5); color: var(--text); font-size: 11px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+.today-galleries-meta.is-chevron { padding: 4px; border: 0; background: none; color: var(--muted); }
 .today-galleries-meta svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; transition: transform .18s ease; }
 .today-galleries.is-open .today-galleries-meta { border-color: color-mix(in srgb, var(--accent-strong) 35%, transparent); color: var(--accent-strong); }
 .today-galleries.is-open .today-galleries-meta svg { transform: rotate(180deg); }

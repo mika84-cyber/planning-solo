@@ -3975,9 +3975,10 @@ test("depuis une case du planning, les souhaits se posent et se transforment par
   await saveRequestPlanningOnly(request);
   await expect(page.locator(".calendar-grid .day.wish-day")).toHaveCount(1);
 
-  // Depuis une case souhaitée, « Transformer mes souhaits » reprend ceux qui
-  // restent ; une case ordinaire ne le propose pas.
+  // Une case dont le souhait a été validé ne redemande plus quoi faire du souhait
+  // et ne propose plus « Transformer mes souhaits » ; seule une case encore souhaitée le fait.
   await openDay(-3);
+  await expect(dayDialog.locator(".wish-decision")).toHaveCount(0);
   await dayDialog.getByRole("button", { name: /^Congé/ }).first().click();
   await expect(chooser.getByRole("button", { name: /Transformer mes souhaits/ })).toHaveCount(0);
   await chooser.getByRole("button", { name: "Fermer" }).click();

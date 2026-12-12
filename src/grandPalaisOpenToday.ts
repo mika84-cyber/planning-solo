@@ -21,8 +21,8 @@ export type OpenGalleriesToday = {
 
 const VENUE_ORDER = [
   "galleries34",
-  "gallery7",
   "gallery8",
+  "gallery7",
   "gallery910",
   "other:galerie-6-1",
   "childrenPalace",

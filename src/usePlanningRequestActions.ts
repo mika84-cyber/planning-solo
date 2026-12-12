@@ -8,7 +8,7 @@ import {
 import { prepareAbsenceReplacement } from "./absenceReplacement";
 import { createClientId } from "./clientId";
 import { normalizeLeaveRequest } from "./leaveRequest";
-import { emptyEntry, type BalanceType, type Entries, type FormProfile, type LeavePeriod, type SelectedDay } from "./appModel";
+import { emptyEntry, rangeKeys, type BalanceType, type Entries, type FormProfile, type LeavePeriod, type SelectedDay } from "./appModel";
 import { cetBalance } from "./cet";
 import {
   minutesLabel,
@@ -490,6 +490,26 @@ export function usePlanningRequestActions({
               updatedAt,
             })),
           ]);
+          const clearedWishDates = new Set([
+            ...normalized.periods.flatMap((period) => rangeKeys(period.from, period.to)),
+            ...normalized.recoverySelections.map((selection) => selection.date),
+          ]);
+          if (clearedWishDates.size) {
+            setEntries?.((current) => {
+              let changed = false;
+              const next = { ...current };
+              for (const key of clearedWishDates) {
+                const existing = next[key];
+                if (!existing?.wish) continue;
+                changed = true;
+                const cleaned = { ...existing, wish: false, wishMoment: undefined };
+                if (!cleaned.noteText && !cleaned.leave && !cleaned.holidayPay && !cleaned.closureOverride && !cleaned.workPost && !cleaned.exchangeId)
+                  delete next[key];
+                else next[key] = cleaned;
+              }
+              return changed ? next : current;
+            });
+          }
         } else {
           await postCalendarIdempotent({ action: "save-request", ...payload });
           await reloadCalendar();

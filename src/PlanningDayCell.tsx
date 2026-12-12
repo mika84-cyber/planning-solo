@@ -118,7 +118,7 @@ export function PlanningDayCell({
   const personalDay = Boolean(showLeaves && entry?.leave);
   const wishDay = Boolean(showLeaves && entry?.wish);
   const visibleLeave = Boolean(showLeaves && hasLeavePeriod && info.kind !== "off");
-  const wishOutline = wishDay && info.kind !== "off" && !hasLeavePeriod;
+  const wishOutline = wishDay && info.kind !== "off" && !hasLeavePeriod && !hasHourlyRecovery && !personalDay;
   const myLeaveType = visibleLeave ? leavePeriod?.leaveType || "" : "";
   const myRecovery = myLeaveType === "recovery";
   const myHalfMoment = myLeaveType === "half" ? leavePeriod?.halfMoment || "" : "";
