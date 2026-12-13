@@ -497,9 +497,9 @@ describe("finitions d’interface", () => {
     expect(planningLogic).toContain('"recovery_hours",');
     expect(planningLogic).toContain('"recovery_holiday",');
     expect(planningLogic).toContain('"recovery_training",');
-    expect(leaveRequestWindow).toContain("Avec formulaire PDF");
-    expect(leaveRequestWindow).toContain("Planning seul");
-    expect(leaveRequestWindow).toContain("Mode d’enregistrement");
+    expect(leaveRequestWindow).toContain("Préparer le formulaire PDF");
+    expect(leaveRequestWindow).toContain("enregistrement sur le planning seul");
+    expect(leaveRequestWindow).toContain('role="switch"');
     expect(app).toContain('<div className="day-action-grid">');
     expect(app).toContain('className="day-note-tile"');
     expect(app).not.toContain('role="tablist" aria-label="Contenu de la journée"');

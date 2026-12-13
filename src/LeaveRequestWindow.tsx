@@ -341,13 +341,16 @@ export function LeaveRequestWindow({
     }
     if (requestKind === "other") return `Enregistrer Divers · ${selectedList.length} j`;
     if (sickRequest) return `Enregistrer l’arrêt · ${selectedList.length} j`;
+    const action = saveTarget === "form" ? "Préparer le formulaire" : "Enregistrer au planning";
     if (requestKind === "recovery") {
-      return recoveryMinutes > 0 ? `Enregistrer · ${minutesLabel(recoveryMinutes)}` : `Enregistrer · ${selectedList.length} date${s(selectedList.length)}`;
+      return recoveryMinutes > 0
+        ? `${action} · ${minutesLabel(recoveryMinutes)}`
+        : `${action} · ${selectedList.length} date${s(selectedList.length)}`;
     }
     const daysText = totalDeductedDays > 0
       ? `${totalDeductedDays.toLocaleString("fr-FR")} jour${s(totalDeductedDays)}`
       : `${selectedList.length} date${s(selectedList.length)}`;
-    return `Enregistrer · ${daysText}`;
+    return `${action} · ${daysText}`;
   })();
 
   const title = requestKind === "leave"
@@ -697,32 +700,33 @@ export function LeaveRequestWindow({
           </p>
         ) : null}
 
-        {/* 6. Pied épuré : switch Formulaire / Planning seul + 1 grand bouton CTA */}
+        {/* 6. Pied épuré : interrupteur Formulaire PDF + 1 grand bouton CTA dynamique */}
         {requestKind !== "strike" ? (
           <footer className="lrw-foot">
             {supportsForm ? (
-              <div className="lrw-mode-switch" role="radiogroup" aria-label="Mode d’enregistrement">
-                <button
-                  type="button"
-                  role="radio"
-                  data-mode="form"
-                  aria-checked={saveTarget === "form"}
-                  className={saveTarget === "form" ? "on" : undefined}
-                  onClick={() => setSaveTarget("form")}
-                >
-                  Avec formulaire PDF
-                </button>
-                <button
-                  type="button"
-                  role="radio"
-                  data-mode="planning"
-                  aria-checked={saveTarget === "planning"}
-                  className={saveTarget === "planning" ? "on" : undefined}
-                  onClick={() => setSaveTarget("planning")}
-                >
-                  Planning seul
-                </button>
-              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={saveTarget === "form"}
+                className={`lrw-pdf-switch${saveTarget === "form" ? " on" : ""}`}
+                onClick={() => setSaveTarget((current) => (current === "form" ? "planning" : "form"))}
+              >
+                <span className="lrw-pdf-copy">
+                  <strong>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+                      <path d="M14 2v6h6M9 13h6M9 17h4" />
+                    </svg>
+                    Préparer le formulaire PDF
+                  </strong>
+                  <small>
+                    {saveTarget === "form"
+                      ? "Feuille officielle préremplie + ajout au planning"
+                      : "Désactivé · enregistrement sur le planning seul"}
+                  </small>
+                </span>
+                <span className="lrw-switch-track" aria-hidden="true"><i /></span>
+              </button>
             ) : null}
             <button
               type="button"

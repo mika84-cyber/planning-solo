@@ -343,14 +343,18 @@ async function openRequestDetail(request: Locator) {
 }
 
 async function saveRequestPlanningOnly(request: Locator) {
-  const toggle = request.getByRole("radio", { name: "Planning seul" });
-  if (await toggle.count()) await toggle.click();
+  const toggle = request.getByRole("switch", { name: /Préparer le formulaire PDF/ });
+  if ((await toggle.count()) && (await toggle.getAttribute("aria-checked")) === "true") {
+    await toggle.click();
+  }
   await request.locator(".lrw-cta").click();
 }
 
 async function saveRequestWithForm(request: Locator) {
-  const toggle = request.getByRole("radio", { name: "Avec formulaire PDF" });
-  if (await toggle.count()) await toggle.click();
+  const toggle = request.getByRole("switch", { name: /Préparer le formulaire PDF/ });
+  if ((await toggle.count()) && (await toggle.getAttribute("aria-checked")) !== "true") {
+    await toggle.click();
+  }
   await request.locator(".lrw-cta").click();
 }
 
@@ -8955,7 +8959,15 @@ test("la fenêtre de pose de congé et l’annulation sélective du mois fonctio
   await pickWorkDay(page, 1);
   await chooseRequestType(request, /^RTT/);
   await pickWorkDay(page, 4);
-  await saveRequestPlanningOnly(request);
+  const pdfSwitch = request.getByRole("switch", { name: /Préparer le formulaire PDF/ });
+  await expect(pdfSwitch).toHaveAttribute("aria-checked", "true");
+  await expect(pdfSwitch).toContainText("Feuille officielle préremplie + ajout au planning");
+  await expect(request.locator(".lrw-cta")).toContainText("Préparer le formulaire");
+  await pdfSwitch.click();
+  await expect(pdfSwitch).toHaveAttribute("aria-checked", "false");
+  await expect(pdfSwitch).toContainText("Désactivé · enregistrement sur le planning seul");
+  await expect(request.locator(".lrw-cta")).toContainText("Enregistrer au planning");
+  await request.locator(".lrw-cta").click();
   await expect(page.locator(".month-card .day.leave-day")).toHaveCount(3);
 
   // Ouvrir le 1er jour posé, cliquer Annuler le congé : tous les jours posés du mois sont proposés.

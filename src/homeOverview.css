@@ -187,8 +187,11 @@
   grid-area: value;
   justify-self: end;
   align-self: center;
+  padding: 4.5px 10.5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--block-ink) 14%, transparent);
   color: var(--block-ink);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: -.01em;
   line-height: 1.2;
@@ -196,6 +199,7 @@
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
+.today-block > strong.is-today { background: var(--block-ink); color: #fff; }
 
 .app-shell .today-blocks .today-block-label { font-size: 11px; font-weight: 750; letter-spacing: 0; text-transform: none; }
 .today-block-label { grid-area: label; min-width: 0; color: color-mix(in srgb, var(--block-ink) 82%, var(--muted)); line-height: 1.25; }
