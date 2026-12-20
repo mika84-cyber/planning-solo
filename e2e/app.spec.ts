@@ -7895,11 +7895,15 @@ test("une date d’inscription à un mécénat se retient en déclaration, ou s�
   await expect(signups).toContainText("Aucune date d’inscription pour l’instant.");
   // Deux dates notées dans le mini-calendrier : elles s'affichent dans l'ordre, et on peut les modifier, retenir ou effacer.
   const pickMiniCalendarDate = async (container: Locator, target: Date) => {
-    const targetMonth = target.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
-    for (let step = 0; step < 6; step += 1) {
+    const months = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+    const targetYm = target.getFullYear() * 12 + target.getMonth();
+    for (let step = 0; step < 12; step += 1) {
       const heading = (await container.locator(".mecenat-mini-cal-head strong").textContent())?.trim().toLowerCase() ?? "";
-      if (heading === targetMonth.toLowerCase()) break;
-      await container.getByRole("button", { name: "Mois suivant" }).click();
+      const [monthName, yearText] = heading.split(/\s+/);
+      const currentMonth = months.indexOf(monthName);
+      const currentYm = Number(yearText) * 12 + currentMonth;
+      if (currentYm === targetYm) break;
+      await container.getByRole("button", { name: currentYm < targetYm ? "Mois suivant" : "Mois précédent" }).click();
     }
     const dayLabel = target.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
     await container.getByRole("button", { name: new RegExp(`^${dayLabel}$`, "i") }).click();
