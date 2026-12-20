@@ -8,6 +8,7 @@ import type {
   PartnerSharingStatus,
   PayProfile,
 } from "./appModel";
+import { validAdvanceBalanceYear } from "./annualCarryOver";
 import { workPostOf } from "./appModel";
 import { cetAccountFromApi } from "./cet";
 import { sanitizeDeductionPayMonths } from "./deductionPayMonth";
@@ -205,13 +206,16 @@ function periodsFromApi(value: unknown): LeavePeriod[] {
     const halfMoment = halfMoments.has(raw.half_moment as HalfMoment)
       ? (raw.half_moment as HalfMoment)
       : "";
+    const halfBalance = halfBalanceFromApi({ leave_type: leaveType, half_balance: raw.half_balance });
+    const balanceYear = validAdvanceBalanceYear(from, to, leaveType, halfBalance.halfBalance, raw.balance_year);
     return [{
       id,
       from,
       to,
       leaveType,
       halfMoment,
-      ...halfBalanceFromApi({ leave_type: leaveType, half_balance: raw.half_balance }),
+      ...halfBalance,
+      ...(balanceYear ? { balanceYear } : {}),
       group: optionalFiniteNumber(raw.group),
       updatedAt: text(raw.updated_at),
     }];

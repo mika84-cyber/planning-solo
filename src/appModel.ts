@@ -108,6 +108,8 @@ export type LeavePeriod = {
   halfMoment?: HalfMoment | "";
   /** Solde débité par une demi-journée ; absent, ce sont les congés annuels. */
   halfBalance?: HalfBalance;
+  /** Année de solde anticipée (année suivante), pour un CA posé une fois les compteurs épuisés. */
+  balanceYear?: number;
   group?: number;
   updatedAt: string;
   legacy?: boolean;
@@ -190,6 +192,8 @@ export type SelectedDay = {
   /** Demi-journée sans horaires de travail renseignés : seul le moment est
    *  gardé, aucune heure n'est inventée. */
   halfMoment?: HalfMoment;
+  /** Année de solde anticipée (année suivante) pour un CA posé quand tous les compteurs sont à zéro. */
+  balanceYear?: number;
 };
 export type NoteListItem = {
   key: string;

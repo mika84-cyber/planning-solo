@@ -2111,4 +2111,72 @@ describe("API principale du calendrier", () => {
     expect(data.get("user/user-a/entry/2026-10-15")).toMatchObject({ wish: false, note_text: "Dentiste" });
     expect((data.get("user/user-a/entry/2026-10-15") as { wish_moment?: string }).wish_moment).toBeUndefined();
   });
+
+  it("n’autorise un congé annuel anticipé sur l’année suivante que quand tous les compteurs de l’année sont à zéro, et le décompte sur l’année suivante", async () => {
+    mockedGetUser.mockResolvedValue({ id: "user-a", email: "a@example.test" } as never);
+    // Deux vrais jours travaillés du groupe 2 en décembre 2026.
+    const decWorkDays: string[] = [];
+    for (let day = 14; decWorkDays.length < 2 && day <= 31; day++) {
+      const key = `2026-12-${String(day).padStart(2, "0")}`;
+      const info = getDayInfo(fromKey(key), 2);
+      if (!info.holiday && info.kind !== "off") decWorkDays.push(key);
+    }
+    const [day1, day2] = decWorkDays;
+    // Il reste encore 1 RTT en 2026 -> refusé en 409.
+    data.set("user/user-a/form-profile", {
+      full_name: "Test",
+      group: "2",
+      signature: "",
+      manual_adjustments: {
+        "2026": { annual_used: 29, rtt_used: 14, fraction_used: 2, sunday_leave_jan_jun: 0, sunday_leave_jul_sep: 0, sunday_leave_oct_nov: 0, sunday_leave_dec: 0 },
+      },
+    });
+    const refused = await calendarHandler(request({
+      action: "save-request",
+      requestId: "req-advance-refused",
+      requestKind: "leave",
+      group: 2,
+      periods: [{ from: day1, to: day1, type: "annual", balanceYear: 2027 }],
+      timed: [],
+    }));
+    expect(refused.status).toBe(409);
+    expect((await refused.json()).error).toContain("encore des congés disponibles en 2026");
+
+    // Tous les compteurs 2026 à zéro (29 CA, 15 RTT, 2 Fract.) et déjà 28 CA utilisés en 2027 -> il reste 1 CA en 2027.
+    data.set("user/user-a/form-profile", {
+      full_name: "Test",
+      group: "2",
+      signature: "",
+      manual_adjustments: {
+        "2026": { annual_used: 29, rtt_used: 15, fraction_used: 2, sunday_leave_jan_jun: 0, sunday_leave_jul_sep: 0, sunday_leave_oct_nov: 0, sunday_leave_dec: 0 },
+        "2027": { annual_used: 28, rtt_used: 0, fraction_used: 0, sunday_leave_jan_jun: 0, sunday_leave_jul_sep: 0, sunday_leave_oct_nov: 0, sunday_leave_dec: 0 },
+      },
+    });
+    const ok = await calendarHandler(request({
+      action: "save-request",
+      requestId: "req-advance-ok-1",
+      requestKind: "leave",
+      group: 2,
+      periods: [{ from: day1, to: day1, type: "annual", balanceYear: 2027 }],
+      timed: [],
+    }));
+    expect(ok.status).toBe(200);
+    expect(data.get("user/user-a/period/req-advance-ok-1-1")).toMatchObject({
+      from: day1,
+      leave_type: "annual",
+      balance_year: 2027,
+    });
+
+    // Le 29e et dernier CA de 2027 est consommé : un second jour anticipé est refusé en 409.
+    const overNextYear = await calendarHandler(request({
+      action: "save-request",
+      requestId: "req-advance-over-2",
+      requestKind: "leave",
+      group: 2,
+      periods: [{ from: day2, to: day2, type: "annual", balanceYear: 2027 }],
+      timed: [],
+    }));
+    expect(overNextYear.status).toBe(409);
+    expect((await overNextYear.json()).error).toContain("plus de congés annuels");
+  });
 });

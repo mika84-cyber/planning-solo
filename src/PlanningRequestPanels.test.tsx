@@ -78,4 +78,29 @@ describe("fenêtre « Que voulez-vous poser ? »", () => {
     expect(divers).toBeGreaterThan(family);
     expect(wish).toBeGreaterThan(family);
   });
+
+  it("propose le congé annuel anticipé sur l’année suivante uniquement quand tous les compteurs sont à zéro", () => {
+    const withRemaining = renderToStaticMarkup(
+      <RequestChooserDialog
+        open
+        requestChooserDate={null}
+        balances={{ year: 2026, otherYear: false, leave: { annual: 0, rtt: 1, fraction: 0 }, recoveryMinutes: 0, cetDays: null }}
+        onClose={vi.fn()}
+        onChoose={vi.fn()}
+      />,
+    );
+    expect(withRemaining).not.toContain("anticipé");
+
+    const allZero = renderToStaticMarkup(
+      <RequestChooserDialog
+        open
+        requestChooserDate={null}
+        balances={{ year: 2026, otherYear: false, leave: { annual: 0, rtt: 0, fraction: 0 }, nextYearAnnual: 29, recoveryMinutes: 0, cetDays: null }}
+        onClose={vi.fn()}
+        onChoose={vi.fn()}
+      />,
+    );
+    expect(allZero).toContain("<strong>Congés annuels 2027 (anticipé)</strong>");
+    expect(allZero).toContain("29 jours restants en 2027");
+  });
 });

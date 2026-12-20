@@ -9255,3 +9255,67 @@ test("une indemnisation CET en attente s’intègre à la paie depuis Ma paie ou
   await banner.getByRole("button", { name: "Valider" }).click();
   await expect(banner).toHaveCount(0);
 });
+
+test("quand tous les compteurs de l’année sont à zéro, on peut poser un CA anticipé sur l’année suivante et il est décompté sur l’année suivante", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-10T10:00:00"));
+  await prepareDemo(page);
+
+  // 1. Tant qu’il reste des congés en 2026, le congé anticipé sur 2027 n’apparaît pas.
+  await page.locator(".planning-leave-panel .planning-leave-action").click();
+  const chooserBefore = page.getByRole("dialog", { name: "Poser un congé" });
+  await expect(chooserBefore.getByRole("button", { name: /Congés annuels 2027/ })).toHaveCount(0);
+  await chooserBefore.getByRole("button", { name: "Fermer" }).click();
+
+  // 2. Mettre tous les compteurs 2026 à zéro (29 CA, 15 RTT, 2 Fractionnement) via la reprise sans dates.
+  await goToSection(page, "leave");
+  await page.locator(".manual-adjustments-trigger").click();
+  const manualDialog = page.getByRole("dialog", { name: "Absences déjà prises en 2026" });
+  const annualInput = manualDialog.locator("#manual-annualUsed");
+  await annualInput.click();
+  await annualInput.fill("29");
+  await expect(annualInput).toHaveValue("29");
+  await manualDialog.locator("#manual-rttUsed").fill("15");
+  await manualDialog.locator("#manual-fractionUsed").fill("2");
+  await manualDialog.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(manualDialog).toHaveCount(0);
+  await expect(page.locator(".leave-balance-grid > button.annual")).toContainText("0 restant");
+
+  // 3. Depuis Poser un congé, le CA anticipé 2027 est proposé avec les 29 jours disponibles.
+  await page.locator(".leave-primary-action-bar .planning-leave-action").click();
+  const chooserZero = page.getByRole("dialog", { name: "Poser un congé" });
+  const advanceChoice = chooserZero.getByRole("button", { name: /Congés annuels 2027 \(anticipé\)/ });
+  await expect(advanceChoice).toBeVisible();
+  await expect(advanceChoice).toContainText("29 jours restants en 2027");
+  await advanceChoice.click();
+
+  // 4. La fenêtre de pose active l’interrupteur anticipé et décompte sur les CA 2027.
+  const request = page.locator("#request-panel");
+  await expect(request).toBeVisible();
+  const advanceSwitch = request.getByRole("switch", { name: /Prendre sur les CA 2027 \(anticipé\)/ });
+  await expect(advanceSwitch).toBeVisible();
+  await expect(advanceSwitch).toHaveAttribute("aria-checked", "true");
+
+  await pickWorkDay(page);
+  await expect(request.locator(".lrw-cta")).toContainText("29 → 28 CA 2027");
+  await expect(request.locator(".lrw-alert")).toHaveCount(0);
+  await saveRequestPlanningOnly(request);
+  await expect(request).toHaveCount(0);
+
+  // 5. Dans Mes soldes de congés : 2026 reste à 0, et 2027 passe à 28 CA restants (1 déduit par anticipation).
+  await goToSection(page, "leave");
+  await expect(page.locator(".leave-balance-grid > button.annual")).toContainText("0");
+  await page.getByRole("button", { name: "Choisir l’année des absences" }).click();
+  await page.getByRole("option", { name: "2027" }).click();
+  const annual2027 = page.locator(".leave-balance-grid > button.annual");
+  await expect(annual2027).toContainText("28");
+  await expect(annual2027).toContainText("1");
+  await annual2027.click();
+  const detailDialog = page.getByRole("dialog", { name: "Congés annuels" });
+  await expect(detailDialog).toContainText("28");
+  await detailDialog.locator(".balance-detail-months > details").first().locator("summary").click();
+  await expect(detailDialog).toContainText("Pris par anticipation (2026)");
+
+  // 6. Ouvrir cette journée depuis le détail de solde vérifie la mention « solde 2027 » dans la fiche du jour.
+  await detailDialog.locator(".balance-detail-open").first().click();
+  await expect(page.locator(".day-leave-periods")).toContainText("solde 2027");
+});

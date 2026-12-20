@@ -178,7 +178,9 @@ export function BalanceDetailDialog({
                                 ? "Retenue à calculer · voir et gérer"
                                 : `Retenue estimée : −${euros(deduction)} brut · voir et gérer`;
                             })()
-                          : `${isUpcoming ? "À venir" : balanceDetail.quota ? "Déjà pris" : "Passé"} · voir et gérer cette absence`}
+                          : balanceDetail.quota && Number(detail.date.slice(0, 4)) < absenceYear
+                            ? `Pris par anticipation (${detail.date.slice(0, 4)}) · voir et gérer cette absence`
+                            : `${isUpcoming ? "À venir" : balanceDetail.quota ? "Déjà pris" : "Passé"} · voir et gérer cette absence`}
                       </small>
                     </span>
                     <span className="balance-detail-value">

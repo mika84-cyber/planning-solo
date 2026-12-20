@@ -46,6 +46,8 @@ export function usePlanningUiState() {
   const [sickRequest, setSickRequest] = useState(false);
   const [savingRequest, setSavingRequest] = useState(false);
   const [activeType, setActiveType] = useState<SelectionType>("annual");
+  /** Année de solde anticipée (année suivante) lorsqu'un CA est pris avec tous les compteurs à zéro. */
+  const [advanceBalanceYear, setAdvanceBalanceYear] = useState<number | null>(null);
   // CA, RTT, fractionnement : journée entière, matin ou après-midi, pour les
   // dates touchées ensuite.
   const [leaveMoment, setLeaveMoment] = useState<LeaveMoment>("full");
@@ -74,7 +76,7 @@ export function usePlanningUiState() {
     savingRange, setSavingRange, requestChooser, setRequestChooser,
     requestChooserDate, setRequestChooserDate, requestSeedDate, setRequestSeedDate, directDurationSave, setDirectDurationSave,
     requestKind, setRequestKind, sickRequest, setSickRequest, savingRequest, setSavingRequest,
-    activeType, setActiveType, leaveMoment, setLeaveMoment, leaveHours, setLeaveHours, selections, setSelections,
+    activeType, setActiveType, advanceBalanceYear, setAdvanceBalanceYear, leaveMoment, setLeaveMoment, leaveHours, setLeaveHours, selections, setSelections,
     timeDate, setTimeDate,
     timeStart, setTimeStart, timeEnd, setTimeEnd, timeHalfBalance, setTimeHalfBalance, warningDate, setWarningDate,
   };

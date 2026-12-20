@@ -1,3 +1,4 @@
+import { validAdvanceBalanceYear } from "./annualCarryOver";
 import type { BalanceType, RequestKind, SelectedDay } from "./appModel";
 import { isOffSeasonDate, usesFractionRule } from "./fractionRules";
 import { minutesLabel, recoveryRequestMinutes, type RecoveryRequestType, type WorkQuota } from "./overtime";
@@ -23,11 +24,18 @@ export type LeaveRemaining = Partial<Record<BalanceType, number>>;
  *  donc une date de 2027 posée dès 2026 compte sur le solde de 2027. */
 export type LeaveRemainingByYear = Record<string, LeaveRemaining>;
 
-/** Dates regroupées par année, dans l'ordre. */
+/** Année de solde effectivement imputée par une date choisie (année de la date,
+ *  ou année suivante lorsqu'un CA anticipé est choisi). */
+export function effectiveBalanceYear(item: SelectedDay) {
+  const advance = validAdvanceBalanceYear(item.date, item.date, item.type, item.halfBalance, item.balanceYear);
+  return advance ? String(advance) : item.date.slice(0, 4);
+}
+
+/** Dates regroupées par année de solde, dans l'ordre. */
 function itemsByYear(items: SelectedDay[]) {
   const groups = new Map<string, SelectedDay[]>();
   [...items].sort((a, b) => a.date.localeCompare(b.date)).forEach((item) => {
-    const year = item.date.slice(0, 4);
+    const year = effectiveBalanceYear(item);
     groups.set(year, [...(groups.get(year) || []), item]);
   });
   return [...groups.entries()];
@@ -219,7 +227,10 @@ export function RequestValidationSummary({
           <article key={item.date}>
             <span>
               <strong>{longDate(fromKey(item.date))}</strong>
-              <small>{item.type === "half" ? periodTypeLabel({ leaveType: "half", halfBalance: item.halfBalance }) : TYPE_LABELS[item.type]}</small>
+              <small>
+                {item.type === "half" ? periodTypeLabel({ leaveType: "half", halfBalance: item.halfBalance }) : TYPE_LABELS[item.type]}
+                {item.balanceYear ? ` · solde ${item.balanceYear}` : ""}
+              </small>
             </span>
             <div className="request-validation-date-end">
               {item.type.startsWith("recovery_") ? (
@@ -306,7 +317,7 @@ function yearGroupsOffSeason(items: SelectedDay[], group: number) {
   for (const item of items) {
     const itemType = item.type === "half" ? halfBalanceOf(item) : item.type;
     if (itemType !== "annual") continue;
-    const year = Number(item.date.slice(0, 4));
+    const year = Number(effectiveBalanceYear(item));
     if (!usesFractionRule(year) || !isOffSeasonDate(item.date)) continue;
     const info = getDayInfo(fromKey(item.date), group);
     if (info.holiday || info.kind === "off") continue;

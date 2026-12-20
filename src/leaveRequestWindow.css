@@ -379,6 +379,11 @@ html[data-theme="dark"] #request-panel .lrw-day.has-leave::before { background: 
 }
 html:not([data-theme="dark"]) .lrw-alert { color: #a5283a; background: #fdf0f1; }
 
+.lrw-advance-switch { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: calc(100% - 32px); margin: 0 16px 8px; border: 1px solid color-mix(in srgb, #4a66a8 32%, var(--lrw-line)); border-radius: 12px; padding: 7px 11px; background: color-mix(in srgb, #4a66a8 9%, var(--lrw-elev)); color: var(--lrw-text); font: inherit; text-align: left; cursor: pointer; }
+.lrw-advance-switch.on .lrw-switch-track { background: #4a66a8; }
+html[data-theme="dark"] .lrw-advance-switch.on .lrw-switch-track { background: #5574bd; }
+.lrw-advance-switch.on .lrw-switch-track i { transform: translateX(18px); }
+
 .lrw-fraction-note {
   margin: 0 18px 8px;
   color: #5bb884;

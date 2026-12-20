@@ -190,7 +190,7 @@ export default function Home() {
     setSavingDay,
     rangeSelecting, separateDates,
     setRequestChooser, requestChooserDate, setRequestChooserDate, directDurationSave, setDirectDurationSave, timeDate,
-    requestKind, setRequestKind, setSickRequest,
+    requestKind, setRequestKind, setSickRequest, setAdvanceBalanceYear,
     selections, setSelections, setTimeDate,
     setWarningDate,
   } = planningUi;
@@ -447,7 +447,7 @@ export default function Home() {
       ),
     [selectedList],
   );
-  const { selectRecoveryType, selectLeaveType, selectLeaveMoment, selectLeaveHours, leaveDay } = useRequestTypeSelection({
+  const { selectRecoveryType, selectLeaveType, selectLeaveMoment, selectLeaveHours, toggleAdvanceBalanceYear, leaveDay } = useRequestTypeSelection({
     planningUi, formProfile,
   });
 
@@ -497,7 +497,7 @@ export default function Home() {
   );
 
   const leaveBalances = useLeaveBalances({
-    absenceYear, now, periods, group, manualAdjustments: formProfile?.manualAdjustments,
+    absenceYear, viewYear: view.getFullYear(), now, periods, group, manualAdjustments: formProfile?.manualAdjustments,
     cetAccount: formProfile?.cetAccount,
     selectedList, requestKind, balanceDetailType,
   });
@@ -652,6 +652,7 @@ export default function Home() {
     setDirectDurationSave(false);
     setRequestKind(null);
     setSickRequest(false);
+    setAdvanceBalanceYear(null);
     setSelections({});
     setWarningDate(null);
     setTimeDate(null);
@@ -822,7 +823,13 @@ export default function Home() {
     setRequestChooser(true);
   }
 
-  function beginChosenRequest(kind: RequestKind, requestedType: SelectionType, moment?: LeaveMoment, hours?: LeaveHours) {
+  function beginChosenRequest(
+    kind: RequestKind,
+    requestedType: SelectionType,
+    moment?: LeaveMoment,
+    hours?: LeaveHours,
+    advanceBalanceYear?: number,
+  ) {
     const initialDate = requestChooserDate || undefined;
     setRequestChooserDate(null);
     // La grève s'ajoute d'un toucher : depuis une case, elle est enregistrée
@@ -834,7 +841,7 @@ export default function Home() {
     }
     const landing = requestFromHelp.current ? "calendar" : "panel";
     requestFromHelp.current = false;
-    beginRequest(kind, initialDate, requestedType, landing, moment, hours);
+    beginRequest(kind, initialDate, requestedType, landing, moment, hours, advanceBalanceYear);
   }
 
   const payslipVerifications = usePayslipVerifications({
@@ -1051,7 +1058,7 @@ export default function Home() {
           recoveryBalance, recoverySelectionInsufficient, recoverySelectionIncomplete,
           cancelRequest, onSelectDay: handleDay,
           hasExistingAbsence: (key) => periods.some((period) => key >= period.from && key <= period.to),
-          selectLeaveType, selectLeaveMoment, selectLeaveHours, selectRecoveryType, validateAndOpenForm, saveRequestToPlanning,
+          selectLeaveType, toggleAdvanceBalanceYear, selectLeaveMoment, selectLeaveHours, selectRecoveryType, validateAndOpenForm, saveRequestToPlanning,
         }}
         cleanup={{
           calendarDeleteMode, calendarDeleteDates, deletingMultipleDates,

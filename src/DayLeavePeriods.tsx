@@ -5,9 +5,12 @@ import { HALF_MOMENT_OPTIONS, TYPE_COLORS, halfBalanceOf, periodLabel, periodTyp
 /** Ce qui est dit sous le type : journée entière, matin ou après-midi pour
  *  une absence d'un jour, ses dates sinon. */
 function periodDetail(period: LeavePeriod) {
-  if (period.from !== period.to) return periodLabel(period.from, period.to);
-  if (period.leaveType !== "half") return "Journée entière";
-  return HALF_MOMENT_OPTIONS.find((option) => option.value === period.halfMoment)?.label ?? "Demi-journée";
+  const base = period.from !== period.to
+    ? periodLabel(period.from, period.to)
+    : period.leaveType !== "half"
+      ? "Journée entière"
+      : HALF_MOMENT_OPTIONS.find((option) => option.value === period.halfMoment)?.label ?? "Demi-journée";
+  return period.balanceYear ? `${base} · solde ${period.balanceYear}` : base;
 }
 
 /**

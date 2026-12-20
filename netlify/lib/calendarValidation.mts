@@ -1,3 +1,5 @@
+import { validAdvanceBalanceYear } from "../../src/annualCarryOver.ts";
+
 export const MAX_CALENDAR_BODY_BYTES = 5_000_000;
 
 const BULK_LEAVE_TYPES = new Set([
@@ -34,6 +36,7 @@ export type NormalizedBulkPeriod = {
     | "work_accident";
   half_moment: "morning" | "afternoon" | "";
   half_balance?: "rtt" | "fraction" | "exceptional" | "other";
+  balance_year?: number;
   group?: number;
   updated_at: string;
 };
@@ -110,15 +113,18 @@ export function normalizeBulkPeriods(
     if (![1, 2, 3].includes(group))
       return { error: "Groupe invalide dans le lot" };
     ids.add(id);
+    const halfBalance = leaveType === "half" && (item.halfBalance === "rtt" || item.halfBalance === "fraction" || item.halfBalance === "exceptional" || item.halfBalance === "other")
+      ? item.halfBalance
+      : undefined;
+    const balanceYear = validAdvanceBalanceYear(from, to, leaveType, halfBalance, item.balanceYear ?? item.balance_year);
     periods.push({
       id,
       from,
       to,
       leave_type: leaveType as NormalizedBulkPeriod["leave_type"],
       half_moment: leaveType === "half" ? halfMoment : "",
-      ...(leaveType === "half" && (item.halfBalance === "rtt" || item.halfBalance === "fraction" || item.halfBalance === "exceptional" || item.halfBalance === "other")
-        ? { half_balance: item.halfBalance }
-        : {}),
+      ...(halfBalance ? { half_balance: halfBalance } : {}),
+      ...(balanceYear ? { balance_year: balanceYear } : {}),
       group,
       updated_at: updatedAt,
     });

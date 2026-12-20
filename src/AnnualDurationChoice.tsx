@@ -10,10 +10,13 @@ import { validLeaveHours } from "./useRequestTypeSelection";
  * quand le profil les connaît.
  */
 export function AnnualDurationChoice({
+  label = "Congés annuels",
   hint,
   usualHalfHours,
   onChoose,
 }: {
+  /** Intitulé de la ligne (ex. « Congés annuels 2027 (anticipé) »). */
+  label?: string;
   /** Ce qu'il reste de congés annuels. */
   hint: string;
   usualHalfHours?: (moment: HalfMoment) => LeaveHours;
@@ -25,7 +28,7 @@ export function AnnualDurationChoice({
   return (
     <>
       <button type="button" className="request-choice-row leave-choice-annual" onClick={() => onChoose("full")}>
-        <i aria-hidden="true" /><strong>Congés annuels</strong><span>{hint}</span>
+        <i aria-hidden="true" /><strong>{label}</strong><span>{hint}</span>
       </button>
       {step ? (
         <div className="request-choice-hours leave-choice-annual" role="group" aria-label={step.moment === "morning" ? "Heures du CA le matin" : "Heures du CA l’après-midi"}>

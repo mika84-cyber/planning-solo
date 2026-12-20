@@ -20,6 +20,9 @@ export type RequestChooserBalances = {
   /** L'année n'est pas l'année en cours : elle est nommée. */
   otherYear: boolean;
   leave: Partial<Record<"annual" | "rtt" | "fraction", number>>;
+  /** CA disponibles sur l'année suivante, proposé uniquement lorsque tous les
+   *  compteurs de l'année en cours (CA, RTT, fractionnement) sont à zéro. */
+  nextYearAnnual?: number;
   recoveryMinutes: number;
   /** Jours CET disponibles ; null sans compte ouvert. */
   cetDays: number | null;
@@ -51,9 +54,15 @@ export function RequestChooserDialog({
    *  lorsque la case touchée n'est pas elle-même un souhait. */
   pendingWishCount?: number;
   onClose: () => void;
-  /** Le congé choisi ; pour un CA, sa durée et ses heures quand elles sont
-   *  choisies ici. */
-  onChoose: (kind: RequestKind, requestedType: SelectionType, moment?: LeaveMoment, hours?: LeaveHours) => void;
+  /** Le congé choisi ; pour un CA, sa durée, ses heures et éventuellement
+   *  l'année suivante en cas de congé anticipé. */
+  onChoose: (
+    kind: RequestKind,
+    requestedType: SelectionType,
+    moment?: LeaveMoment,
+    hours?: LeaveHours,
+    advanceBalanceYear?: number,
+  ) => void;
   /** Les heures habituelles d'une moitié de journée, proposées d'avance. */
   usualHalfHours?: (moment: HalfMoment) => LeaveHours;
   onConvertWishes?: () => void;
@@ -110,6 +119,14 @@ export function RequestChooserDialog({
                   heures d'une moitié de journée avant les dates. Un RTT ou
                   un fractionnement se pose en journée. */}
               <AnnualDurationChoice hint={annualHint} usualHalfHours={usualHalfHours} onChoose={(moment, hours) => onChoose("leave", "annual", moment, hours)} />
+              {balances?.nextYearAnnual && balances.nextYearAnnual > 0 ? (
+                <AnnualDurationChoice
+                  label={`Congés annuels ${balances.year + 1} (anticipé)`}
+                  hint={`${balances.nextYearAnnual.toLocaleString("fr-FR")} jour${balances.nextYearAnnual > 1 ? "s" : ""} restant${balances.nextYearAnnual > 1 ? "s" : ""} en ${balances.year + 1}`}
+                  usualHalfHours={usualHalfHours}
+                  onChoose={(moment, hours) => onChoose("leave", "annual", moment, hours, balances.year + 1)}
+                />
+              ) : null}
               <button type="button" className="request-choice-row leave-choice-rtt" onClick={() => onChoose("leave", "rtt")}><i aria-hidden="true" /><strong>RTT</strong><span>{rttHint}</span></button>
               <button type="button" className="request-choice-row leave-choice-fraction" onClick={() => onChoose("leave", "fraction")}><i aria-hidden="true" /><strong>Fractionnement</strong><span>{fractionHint}</span></button>
               <button type="button" className="request-choice-row leave-choice-cet" onClick={() => onChoose("leave", "cet")}><i aria-hidden="true" /><strong>CET</strong><span>{cetHint}</span></button>

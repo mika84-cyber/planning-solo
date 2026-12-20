@@ -1,5 +1,6 @@
 import { useEffect, useState, type CSSProperties, type TouchEvent } from "react";
 import { createPortal } from "react-dom";
+import { allLeaveBalancesZero } from "./annualCarryOver";
 import type { BalanceType, RequestKind, SelectedDay } from "./appModel";
 import { ClockTimePicker } from "./ClockTimePicker";
 import { isOffSeasonDate, usesFractionRule } from "./fractionRules";
@@ -23,6 +24,7 @@ import {
   type SelectionType,
 } from "./planningLogic";
 import {
+  effectiveBalanceYear,
   exceededLeaveBalance,
   leaveBalanceShortageMessage,
   recoveryBalanceShortageMessage,
@@ -95,9 +97,10 @@ function chipTypeLabel(item: SelectedDay, workQuota: WorkQuota) {
   if (item.type === "half") {
     const halfMoment = item.halfMoment ?? (item.start ? halfMomentFromStart(item.start) : "morning");
     const balance = halfBalanceOf(item);
-    const short = balance === "rtt" ? "RTT" : balance === "fraction" ? "Fract." : "CA";
+    const short = balance === "rtt" ? "RTT" : balance === "fraction" ? "Fract." : item.balanceYear ? `CA ${item.balanceYear}` : "CA";
     return `½ ${short} ${halfMoment === "afternoon" ? "PM" : "AM"}`;
   }
+  if (item.type === "annual" && item.balanceYear) return `CA ${item.balanceYear}`;
   if (item.type === "wish") {
     return item.halfMoment ? `½ Souhaité ${item.halfMoment === "afternoon" ? "PM" : "AM"}` : "Souhaité";
   }
@@ -143,6 +146,7 @@ export type LeaveRequestWindowProps = {
   requestKind: RequestKind;
   sickRequest: boolean;
   activeType: SelectionType;
+  advanceBalanceYear?: number | null;
   leaveMoment: LeaveMoment;
   leaveHours: LeaveHours;
   view: Date;
@@ -165,6 +169,7 @@ export type LeaveRequestWindowProps = {
   onTouchEnd: (event: TouchEvent<HTMLElement>) => void;
   onSelectDay: (date: Date) => void;
   onSelectLeaveType: (type: SelectionType) => void;
+  onToggleAdvanceBalanceYear?: (year: number | null) => void;
   onSelectLeaveMoment: (moment: LeaveMoment) => void;
   onSelectLeaveHours: (hours: LeaveHours) => void;
   onSelectRecoveryType: (type: SelectionType) => void;
@@ -185,6 +190,7 @@ export function LeaveRequestWindow({
   requestKind,
   sickRequest,
   activeType,
+  advanceBalanceYear = null,
   leaveMoment,
   leaveHours,
   view,
@@ -207,6 +213,7 @@ export function LeaveRequestWindow({
   onTouchEnd,
   onSelectDay,
   onSelectLeaveType,
+  onToggleAdvanceBalanceYear,
   onSelectLeaveMoment,
   onSelectLeaveHours,
   onSelectRecoveryType,
@@ -239,19 +246,36 @@ export function LeaveRequestWindow({
 
   if (typeof document === "undefined") return null;
 
-  const yearKey = String(view.getFullYear());
+  const viewYear = view.getFullYear();
+  const yearKey = String(viewYear);
+  const nextYear = viewYear + 1;
+  const nextYearKey = String(nextYear);
   const selectedByDate = new Map(selectedList.map((item) => [item.date, item]));
   const todayKey = dateKey(now);
-  const cells = buildMonthCells(view.getFullYear(), view.getMonth());
+  const cells = buildMonthCells(viewYear, view.getMonth());
   const activeColor = TYPE_COLORS[activeType] ?? TYPE_COLORS.annual;
 
-  // Soldes en direct pour l'année affichée.
+  // Soldes en direct pour l'année affichée (et l'année suivante pour le CA anticipé).
   const yearBalances = leaveRemainingByYear?.[yearKey] ?? leaveRemainingByType;
+  const nextYearBalances = leaveRemainingByYear?.[nextYearKey];
   const usageAll = requestLeaveBalanceUsage(selectedList, group);
   const usageInViewYear = requestLeaveBalanceUsage(
-    selectedList.filter((item) => item.date.startsWith(yearKey)),
+    selectedList.filter((item) => effectiveBalanceYear(item) === yearKey),
     group,
   );
+  const usageInNextYear = requestLeaveBalanceUsage(
+    selectedList.filter((item) => effectiveBalanceYear(item) === nextYearKey),
+    group,
+  );
+  const canUseAdvance =
+    requestKind === "leave" &&
+    !sickRequest &&
+    allLeaveBalancesZero(yearBalances) &&
+    (nextYearBalances?.annual ?? 0) > 0;
+  const isAdvanceActive = Boolean(canUseAdvance && activeType === "annual" && advanceBalanceYear === nextYear);
+  const nextYearAnnualRemaining = nextYearBalances?.annual === undefined
+    ? undefined
+    : Math.round((nextYearBalances.annual - usageInNextYear.annual) * 100) / 100;
   const selectedCetDays = selectedList.filter((item) => {
     if (item.type !== "cet") return false;
     const info = getDayInfo(fromKey(item.date), group);
@@ -270,7 +294,11 @@ export function LeaveRequestWindow({
 
   const activeLeaveMeta = LEAVE_MENU_TYPES.find((item) => item.type === activeType) ?? LEAVE_MENU_TYPES[0];
   const activeRecoveryMeta = RECOVERY_MENU_TYPES.find((item) => item.type === activeType) ?? RECOVERY_MENU_TYPES[0];
-  const activeRemaining = requestKind === "leave" && !sickRequest ? remainingFor(activeLeaveMeta.balanceKey) : undefined;
+  const activeRemaining = requestKind === "leave" && !sickRequest
+    ? isAdvanceActive
+      ? nextYearAnnualRemaining
+      : remainingFor(activeLeaveMeta.balanceKey)
+    : undefined;
   const supportsDuration = requestKind === "wish" || (requestKind === "leave" && !sickRequest && (DURATION_LEAVE_TYPES as readonly string[]).includes(activeType));
   const supportsForm = requestKind !== "other" && requestKind !== "strike" && requestKind !== "wish" && !sickRequest;
 
@@ -317,6 +345,9 @@ export function LeaveRequestWindow({
         : "";
     }
     if (requestKind === "leave" && !sickRequest) {
+      if (isAdvanceActive && nextYearBalances?.annual !== undefined && usageInNextYear.annual > 0) {
+        return `${nextYearBalances.annual.toLocaleString("fr-FR")} → ${Math.max(0, Math.round((nextYearBalances.annual - usageInNextYear.annual) * 100) / 100).toLocaleString("fr-FR")} CA ${nextYear}`;
+      }
       const balanceKey = activeLeaveMeta.balanceKey;
       if (balanceKey === "cet" && cetRemaining !== undefined && selectedCetDays > 0) {
         return `${cetRemaining} → ${Math.max(0, cetRemaining - selectedCetDays)} CET`;
@@ -411,7 +442,9 @@ export function LeaveRequestWindow({
                   <i className="lrw-dot" style={{ background: activeColor }} aria-hidden="true" />
                   <strong>
                     {requestKind === "leave" && !sickRequest
-                      ? activeLeaveMeta.short
+                      ? isAdvanceActive
+                        ? `CA ${nextYear}`
+                        : activeLeaveMeta.short
                       : requestKind === "wish"
                         ? "Souhaité"
                         : requestKind === "recovery"
@@ -437,26 +470,47 @@ export function LeaveRequestWindow({
               <div className="lrw-menu" role="menu" aria-label="Types d’absence">
                 {LEAVE_MENU_TYPES.map((item) => {
                   const rem = remainingFor(item.balanceKey);
-                  const isCurrent = requestKind === "leave" && !sickRequest && activeType === item.type;
+                  const isCurrent = requestKind === "leave" && !sickRequest && activeType === item.type && !(item.type === "annual" && isAdvanceActive);
                   return (
-                    <button
-                      type="button"
-                      role="menuitemradio"
-                      aria-checked={isCurrent}
-                      key={item.type}
-                      className={isCurrent ? "active" : undefined}
-                      onClick={() => {
-                        if (requestKind === "leave" && !sickRequest) onSelectLeaveType(item.type);
-                        else onSwitchRequest?.("leave", item.type);
-                        setOpenMenu(null);
-                      }}
-                    >
-                      <i className="lrw-dot" style={{ background: TYPE_COLORS[item.type] }} aria-hidden="true" />
-                      <span>{item.label}</span>
-                      {rem !== undefined ? (
-                        <small className={rem < 0 ? "warn" : undefined}>{`${rem.toLocaleString("fr-FR")}\u00A0j`}</small>
+                    <span key={item.type} style={{ display: "contents" }}>
+                      <button
+                        type="button"
+                        role="menuitemradio"
+                        aria-checked={isCurrent}
+                        className={isCurrent ? "active" : undefined}
+                        onClick={() => {
+                          onToggleAdvanceBalanceYear?.(null);
+                          if (requestKind === "leave" && !sickRequest) onSelectLeaveType(item.type);
+                          else onSwitchRequest?.("leave", item.type);
+                          setOpenMenu(null);
+                        }}
+                      >
+                        <i className="lrw-dot" style={{ background: TYPE_COLORS[item.type] }} aria-hidden="true" />
+                        <span>{item.label}</span>
+                        {rem !== undefined ? (
+                          <small className={rem < 0 ? "warn" : undefined}>{`${rem.toLocaleString("fr-FR")}\u00A0j`}</small>
+                        ) : null}
+                      </button>
+                      {item.type === "annual" && canUseAdvance ? (
+                        <button
+                          type="button"
+                          role="menuitemradio"
+                          aria-checked={isAdvanceActive}
+                          className={isAdvanceActive ? "active" : undefined}
+                          onClick={() => {
+                            if (requestKind !== "leave" || sickRequest) onSwitchRequest?.("leave", "annual");
+                            onToggleAdvanceBalanceYear?.(nextYear);
+                            setOpenMenu(null);
+                          }}
+                        >
+                          <i className="lrw-dot" style={{ background: TYPE_COLORS.annual }} aria-hidden="true" />
+                          <span>Congés annuels {nextYear} (anticipé)</span>
+                          {nextYearAnnualRemaining !== undefined ? (
+                            <small className={nextYearAnnualRemaining < 0 ? "warn" : undefined}>{`${nextYearAnnualRemaining.toLocaleString("fr-FR")}\u00A0j`}</small>
+                          ) : null}
+                        </button>
                       ) : null}
-                    </button>
+                    </span>
                   );
                 })}
                 <div className="lrw-menu-sep" role="separator" />
@@ -689,6 +743,25 @@ export function LeaveRequestWindow({
               </span>
             ))}
           </div>
+        ) : null}
+
+        {/* Congé anticipé sur l'année suivante quand tous les compteurs sont à zéro */}
+        {canUseAdvance && activeType === "annual" && onToggleAdvanceBalanceYear ? (
+          <button
+            type="button"
+            role="switch"
+            aria-checked={isAdvanceActive}
+            className={`lrw-advance-switch${isAdvanceActive ? " on" : ""}`}
+            onClick={() => onToggleAdvanceBalanceYear(isAdvanceActive ? null : nextYear)}
+          >
+            <span className="lrw-pdf-copy">
+              <strong>Prendre sur les CA {nextYear} (anticipé)</strong>
+              <small>
+                Compteurs {viewYear} à zéro · {(nextYearAnnualRemaining ?? 0).toLocaleString("fr-FR")} j disponibles en {nextYear}
+              </small>
+            </span>
+            <span className="lrw-switch-track" aria-hidden="true"><i /></span>
+          </button>
         ) : null}
 
         {/* Alertes / Fractionnement 2027 */}

@@ -1,3 +1,4 @@
+import { validAdvanceBalanceYear } from "../../../src/annualCarryOver.ts";
 import { isValidDateKey } from "../calendarValidation.mts";
 import { json, rangeSpan, validId, type HalfMoment, type LeavePeriod, type LeaveType } from "../calendarShared.mts";
 import type { CalendarActionContext } from "./context.mts";
@@ -71,6 +72,8 @@ export async function handleSavePeriod(
         : halfBalance === "annual"
           ? undefined
           : halfBalance;
+  const rawBalanceYear = body.balanceYear !== undefined ? body.balanceYear : previous?.balance_year;
+  const resolvedBalanceYear = validAdvanceBalanceYear(from, to, resolvedType, resolvedHalfBalance, rawBalanceYear);
   const period: LeavePeriod = {
     id,
     from,
@@ -83,6 +86,7 @@ export async function handleSavePeriod(
         ? halfMoment || previous?.half_moment || ""
         : "",
     ...(resolvedHalfBalance ? { half_balance: resolvedHalfBalance } : {}),
+    ...(resolvedBalanceYear ? { balance_year: resolvedBalanceYear } : {}),
     group: periodGroup || previous?.group,
     updated_at: new Date().toISOString(),
   };

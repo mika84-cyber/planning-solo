@@ -136,6 +136,7 @@ type SavedPeriodApi = {
   to: string;
   leave_type?: LeaveType;
   half_moment?: HalfMoment;
+  balance_year?: number;
   group?: number;
   updated_at: string;
 };
@@ -168,6 +169,7 @@ function savedPeriodFromApi(period: SavedPeriodApi, fallback: LeaveType): LeaveP
     to: period.to,
     leaveType: period.leave_type || fallback,
     halfMoment: period.half_moment || "",
+    ...(period.balance_year ? { balanceYear: period.balance_year } : {}),
     group: period.group,
     updatedAt: period.updated_at,
   };

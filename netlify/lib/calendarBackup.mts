@@ -1,3 +1,4 @@
+import { validAdvanceBalanceYear } from "../../src/annualCarryOver.ts";
 import { isValidDateKey, sanitizeDeductionPayMonths } from "./calendarValidation.mts";
 import { sanitizePayslipVerifications } from "../../src/payslipVerificationRecords.ts";
 import { sanitizeExpoNoticesSeen } from "../../src/expoNoticesSeen.ts";
@@ -182,6 +183,11 @@ export function sanitizeCalendarBackup(value: unknown) {
     )
       return { error: "Période invalide dans la sauvegarde" as const };
     periodIds.add(item.id);
+    const halfBalance = item.leave_type === "half" &&
+      (item.half_balance === "rtt" || item.half_balance === "fraction" || item.half_balance === "exceptional" || item.half_balance === "other")
+      ? item.half_balance
+      : undefined;
+    const balanceYear = validAdvanceBalanceYear(item.from, item.to, String(item.leave_type || ""), halfBalance, item.balance_year);
     periods.push({
       id: item.id,
       from: item.from,
@@ -192,10 +198,8 @@ export function sanitizeCalendarBackup(value: unknown) {
         (item.half_moment === "morning" || item.half_moment === "afternoon")
           ? item.half_moment
           : "",
-      ...(item.leave_type === "half" &&
-      (item.half_balance === "rtt" || item.half_balance === "fraction" || item.half_balance === "exceptional" || item.half_balance === "other")
-        ? { half_balance: item.half_balance }
-        : {}),
+      ...(halfBalance ? { half_balance: halfBalance } : {}),
+      ...(balanceYear ? { balance_year: balanceYear } : {}),
       group: [1, 2, 3].includes(Number(item.group)) ? Number(item.group) : undefined,
       updated_at:
         typeof item.updated_at === "string"

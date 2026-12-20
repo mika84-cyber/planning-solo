@@ -34,4 +34,9 @@ describe("absences déjà posées dans la fenêtre d'une journée", () => {
     expect(render([period({ leaveType: "strike" })])).toContain('aria-label="Supprimer la grève" title="Supprimer la grève"');
     expect(render([])).toBe("");
   });
+
+  it("indique l'année de solde d'un congé annuel anticipé", () => {
+    const html = render([period({ from: "2026-12-21", to: "2026-12-21", leaveType: "annual", balanceYear: 2027 })]);
+    expect(html).toContain("<span>Congés annuels<small>Journée entière · solde 2027</small></span>");
+  });
 });

@@ -56,6 +56,7 @@ export function toggleSortedDate(dates: readonly string[], key: string) {
  *  désélectionner au second toucher. */
 export function sameSelectionChoice(existing: SelectedDay, target: SelectedDay) {
   if (existing.type !== target.type) return false;
+  if ((existing.balanceYear ?? undefined) !== (target.balanceYear ?? undefined)) return false;
   if (existing.type === "wish") return (existing.halfMoment ?? undefined) === (target.halfMoment ?? undefined);
   if (existing.type !== "half") return true;
   const momentOf = (item: SelectedDay) => item.halfMoment ?? (item.start ? halfMomentFromStart(item.start) : undefined);
@@ -351,6 +352,7 @@ export function usePlanningInteractionActions({
     landing: "panel" | "calendar" = "panel",
     moment: LeaveMoment = "full",
     hours?: LeaveHours,
+    advanceBalanceYear?: number,
   ) {
     setRequestKind(kind);
     const start = buildPlanningRequestStart({
@@ -361,6 +363,10 @@ export function usePlanningInteractionActions({
       workQuota,
     });
     setActiveType(start.initialType);
+    const resolvedAdvanceYear = kind === "leave" && start.initialType === "annual" && advanceBalanceYear
+      ? advanceBalanceYear
+      : null;
+    planningUi.setAdvanceBalanceYear(resolvedAdvanceYear);
     const halfHours = moment === "full" ? { start: "", end: "" } : hours ?? usualHalfHours(workSchedule, moment);
     planningUi.setLeaveMoment(moment);
     planningUi.setLeaveHours({ ...emptyLeaveHours(), ...(moment === "full" ? {} : { [moment]: halfHours }) });
@@ -372,7 +378,7 @@ export function usePlanningInteractionActions({
     const askDuration = Boolean(seedDate) && start.initialType === "other";
     const nextSelections = (kind === "recovery" || askDuration) && seedDate
       ? {}
-      : Object.fromEntries(Object.entries(start.selections).map(([key, item]) => [key, durationLeaveDay(key, item.type, moment, halfHours)]));
+      : Object.fromEntries(Object.entries(start.selections).map(([key, item]) => [key, durationLeaveDay(key, item.type, moment, halfHours, resolvedAdvanceYear)]));
     setDirectDurationSave(askDuration);
     if (askDuration && seedDate) {
       setTimeStart("");

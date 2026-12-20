@@ -141,4 +141,38 @@ describe("report des congés annuels jusqu'au 30 avril", () => {
     const available = remainingLeaveForYear(2027, new Date(2027, 1, 1), periods as never, 2, undefined);
     expect(available.fraction).toBe(1);
   });
+
+  it("impute un congé annuel anticipé (balanceYear) sur le solde de l'année suivante sans entamer l'année en cours", () => {
+    const [dec1, dec2] = workDays("2026-12-21", 2);
+    const all2026Used = {
+      "2026": { ...EMPTY_MANUAL_ADJUSTMENTS, annualUsed: 29, rttUsed: 15, fractionUsed: 2 },
+    };
+    const periods = [
+      { id: "adv1", from: dec1, to: dec1, leaveType: "annual" as const, balanceYear: 2027, group: 2 },
+      { id: "adv2", from: dec2, to: dec2, leaveType: "half" as const, halfMoment: "morning" as const, balanceYear: 2027, group: 2 },
+    ];
+    const stats2026 = computeLeaveStats({
+      year: 2026,
+      today: new Date(2026, 11, 15),
+      periods: periods as never,
+      group: 2,
+      manualAdjustments: all2026Used,
+    });
+    expect(stats2026.balances.find((b) => b.type === "annual")).toMatchObject({ used: 29, remaining: 0 });
+    expect(stats2026.balances.find((b) => b.type === "rtt")).toMatchObject({ used: 15, remaining: 0 });
+    expect(stats2026.balances.find((b) => b.type === "fraction")).toMatchObject({ used: 2, remaining: 0 });
+
+    const stats2027 = computeLeaveStats({
+      year: 2027,
+      today: new Date(2026, 11, 15),
+      periods: periods as never,
+      group: 2,
+      manualAdjustments: all2026Used,
+    });
+    expect(stats2027.balances.find((b) => b.type === "annual")).toMatchObject({
+      used: 1.5,
+      remaining: 27.5,
+    });
+    expect(remainingLeaveForYear(2027, new Date(2026, 11, 15), periods as never, 2, all2026Used).annual).toBe(27.5);
+  });
 });

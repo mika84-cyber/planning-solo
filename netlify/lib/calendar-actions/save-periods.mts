@@ -36,6 +36,7 @@ export async function handleSavePeriods(
       candidate.leave_type === right.leave_type &&
       (candidate.half_moment || "") === right.half_moment &&
       candidate.half_balance === right.half_balance &&
+      candidate.balance_year === right.balance_year &&
       Number(candidate.group) === Number(right.group)
     );
   };

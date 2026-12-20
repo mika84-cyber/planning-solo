@@ -65,6 +65,8 @@ export type LeavePeriod = {
   half_moment?: HalfMoment;
   /** Solde d'une demi-journée ; absent, ce sont les congés annuels. */
   half_balance?: "rtt" | "fraction" | "exceptional" | "other";
+  /** Année de solde anticipée (année suivante), pour un CA pris fin d'année. */
+  balance_year?: number;
   group?: number;
   updated_at: string;
 };

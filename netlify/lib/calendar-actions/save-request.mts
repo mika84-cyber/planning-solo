@@ -9,7 +9,7 @@ import { readRecoveryBalance } from "../recoveryBalance.mts";
 import type { CalendarActionContext } from "./context.mts";
 
 type QuotaLeaveType = "annual" | "rtt" | "fraction";
-type QuotaPeriod = { id: string; from: string; to: string; leaveType: string; halfBalance?: string; group: number };
+type QuotaPeriod = { id: string; from: string; to: string; leaveType: string; halfBalance?: string; balanceYear?: number; group: number };
 
 /** Solde consommé : une demi-journée est prise sur le solde choisi, CA par
  *  défaut. */
@@ -96,6 +96,7 @@ export async function handleSaveRequest(
       ...(candidate.leaveType === "half" && candidate.halfBalance
         ? { half_balance: candidate.halfBalance }
         : {}),
+      ...(candidate.balanceYear ? { balance_year: candidate.balanceYear } : {}),
       group: candidate.group,
       updated_at: new Date().toISOString(),
     } satisfies LeavePeriod,
@@ -118,6 +119,7 @@ export async function handleSaveRequest(
         to: period.to,
         leaveType: period.leave_type || "",
         halfBalance: period.half_balance,
+        balanceYear: period.balance_year,
         group: period.group || normalized.group,
       }));
     const requestedPeriods = normalized.periods.map((period) => ({
@@ -126,6 +128,7 @@ export async function handleSaveRequest(
       to: period.to,
       leaveType: period.leaveType,
       halfBalance: period.halfBalance,
+      balanceYear: period.balanceYear,
       group: period.group,
     }));
     const existingUsage = quotaUsageByYear(existingPeriods);
@@ -152,6 +155,43 @@ export async function handleSaveRequest(
           cetDeposited(year, "annual"),
       );
     const existingAnnual = annualCharges(existingPeriods, annualAvailable);
+    // Un congé anticipé sur l'année suivante n'est autorisé que lorsque tous
+    // les compteurs de l'année d'origine (CA, RTT, fractionnement) sont à zéro.
+    const advanceSourceYears = new Set(
+      requestedPeriods
+        .filter((period) => period.balanceYear === Number(period.from.slice(0, 4)) + 1)
+        .map((period) => Number(period.from.slice(0, 4))),
+    );
+    if (advanceSourceYears.size) {
+      const existingOffSeason = (year: number) => existingAnnual.charges
+        .filter((charge) => charge.year === year && isOffSeasonDate(charge.date))
+        .reduce((sum, charge) => sum + charge.units, 0);
+      const existingFractionAvailable = (year: number) =>
+        Math.max(
+          0,
+          fractionAllowance(year, existingOffSeason(year)) -
+            (profile?.manual_adjustments?.[String(year)]?.fraction_used || 0) -
+            cetDeposited(year, "fraction"),
+        );
+      const existingFractionBefore = annualCharges(existingPeriods, existingFractionAvailable, "fraction");
+      for (const sourceYear of advanceSourceYears) {
+        const annualRemaining = Math.max(0, annualAvailable(sourceYear) - (existingAnnual.charged.get(sourceYear) || 0));
+        const fractionRemaining = Math.max(0, existingFractionAvailable(sourceYear) - (existingFractionBefore.charged.get(sourceYear) || 0));
+        const rttRemaining = Math.max(
+          0,
+          LEAVE_ALLOWANCES.rtt -
+            (profile?.manual_adjustments?.[String(sourceYear)]?.rtt_used || 0) -
+            cetDeposited(sourceYear, "rtt") -
+            (existingUsage[String(sourceYear)]?.rtt || 0),
+        );
+        if (annualRemaining > 0 || rttRemaining > 0 || fractionRemaining > 0) {
+          return json(
+            { error: `Vous avez encore des congés disponibles en ${sourceYear}. Utilisez-les avant de poser un congé anticipé sur ${sourceYear + 1}.` },
+            409,
+          );
+        }
+      }
+    }
     const combinedAnnual = annualCharges([...existingPeriods, ...requestedPeriods], annualAvailable);
     for (const [year, total] of combinedAnnual.charged) {
       const before = existingAnnual.charged.get(year) || 0;

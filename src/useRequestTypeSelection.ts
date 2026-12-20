@@ -14,7 +14,7 @@ import type { usePlanningUiState } from "./usePlanningUiState";
 type RequestTypeSelectionOptions = {
   planningUi: Pick<
     ReturnType<typeof usePlanningUiState>,
-    "setActiveType" | "leaveMoment" | "setLeaveMoment" | "leaveHours" | "setLeaveHours" | "requestSeedDate" | "setSelections" | "setTimeStart" | "setTimeEnd" | "setTimeDate" | "setTimeHalfBalance"
+    "setActiveType" | "advanceBalanceYear" | "setAdvanceBalanceYear" | "leaveMoment" | "setLeaveMoment" | "leaveHours" | "setLeaveHours" | "requestSeedDate" | "setSelections" | "setTimeStart" | "setTimeEnd" | "setTimeDate" | "setTimeHalfBalance"
   >;
   formProfile: FormProfile | null;
 };
@@ -49,12 +49,23 @@ export function seedAlone(selections: Record<string, unknown>, seedDate: string)
   return Object.keys(selections).every((key) => key === seedDate);
 }
 
-export function durationLeaveDay(date: string, type: SelectionType, moment: LeaveMoment, hours: LeaveHours): SelectedDay {
+export function durationLeaveDay(
+  date: string,
+  type: SelectionType,
+  moment: LeaveMoment,
+  hours: LeaveHours,
+  advanceBalanceYear: number | null = null,
+): SelectedDay {
   if (type === "wish") return moment === "full" ? { date, type } : { date, type, halfMoment: moment };
-  if (!(DURATION_LEAVE_TYPES as readonly string[]).includes(type) || moment === "full") return { date, type };
+  const balanceYear = type === "annual" && advanceBalanceYear === Number(date.slice(0, 4)) + 1
+    ? advanceBalanceYear
+    : undefined;
+  const yearField = balanceYear ? { balanceYear } : {};
+  if (!(DURATION_LEAVE_TYPES as readonly string[]).includes(type) || moment === "full")
+    return { date, type, ...yearField };
   return validLeaveHours(hours)
-    ? { date, type: "half", start: hours.start, end: hours.end }
-    : { date, type: "half", halfMoment: moment };
+    ? { date, type: "half", start: hours.start, end: hours.end, ...yearField }
+    : { date, type: "half", halfMoment: moment, ...yearField };
 }
 
 /** La moitié de journée d'une date choisie : dite, ou déduite de son heure de début. */
@@ -69,9 +80,9 @@ function momentOf(item: SelectedDay): HalfMoment | null {
  *  les dates touchées ensuite, et une journée entière et une demi-journée se
  *  posent dans la même demande. */
 export function useRequestTypeSelection({ planningUi, formProfile }: RequestTypeSelectionOptions) {
-  const { setActiveType, leaveMoment, setLeaveMoment, leaveHours, setLeaveHours, requestSeedDate, setSelections, setTimeStart, setTimeEnd, setTimeDate, setTimeHalfBalance } = planningUi;
+  const { setActiveType, advanceBalanceYear, setAdvanceBalanceYear, leaveMoment, setLeaveMoment, leaveHours, setLeaveHours, requestSeedDate, setSelections, setTimeStart, setTimeEnd, setTimeDate, setTimeHalfBalance } = planningUi;
   const leaveDay = (date: string, type: SelectionType, moment: LeaveMoment = leaveMoment, hours: LeaveHours = leaveHoursFor(leaveHours, moment)) =>
-    durationLeaveDay(date, type, moment, hours);
+    durationLeaveDay(date, type, moment, hours, advanceBalanceYear);
   /** Changer la durée ne vaut que pour les dates touchées ensuite ; le matin
    *  et l'après-midi gardent chacun leurs heures, les habituelles tant
    *  qu'elles ne sont pas saisies. */
@@ -115,8 +126,36 @@ export function useRequestTypeSelection({ planningUi, formProfile }: RequestType
     setTimeEnd(end);
     setTimeDate(requestSeedDate);
   }
+  function toggleAdvanceBalanceYear(nextYear: number | null) {
+    setAdvanceBalanceYear(nextYear);
+    if (nextYear !== null) setActiveType("annual");
+    setSelections((current) => {
+      let changed = false;
+      const updated: Record<string, SelectedDay> = {};
+      for (const [key, item] of Object.entries(current)) {
+        const isAnnual = item.type === "annual" || (item.type === "half" && (!item.halfBalance || item.halfBalance === "annual"));
+        if (!isAnnual) {
+          updated[key] = item;
+          continue;
+        }
+        const dateYear = Number(key.slice(0, 4));
+        const desired = nextYear !== null && nextYear === dateYear + 1 ? nextYear : undefined;
+        if (item.balanceYear !== desired) {
+          changed = true;
+          const nextItem = { ...item };
+          if (desired) nextItem.balanceYear = desired;
+          else delete nextItem.balanceYear;
+          updated[key] = nextItem;
+        } else {
+          updated[key] = item;
+        }
+      }
+      return changed ? updated : current;
+    });
+  }
   function selectLeaveType(type: SelectionType) {
     setActiveType(type);
+    if (type !== "annual") setAdvanceBalanceYear(null);
     if (!requestSeedDate) return;
     // Mêmes horaires que ceux de la fenêtre « Matin ou après-midi ? » : sans
     // horaires enregistrés, la journée type, pour que « Le matin » soit vrai.
@@ -144,5 +183,5 @@ export function useRequestTypeSelection({ planningUi, formProfile }: RequestType
     setTimeDate(requestSeedDate);
   }
 
-  return { selectRecoveryType, selectLeaveType, selectLeaveMoment, selectLeaveHours, leaveDay };
+  return { selectRecoveryType, selectLeaveType, selectLeaveMoment, selectLeaveHours, toggleAdvanceBalanceYear, leaveDay };
 }

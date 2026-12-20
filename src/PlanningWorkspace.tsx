@@ -47,7 +47,7 @@ type Props = {
     ReturnType<typeof usePlanningUiState>,
     | "rangeSelecting" | "separatePeople"
     | "rangeLeaveType" | "separateDates" | "savingRange"
-    | "requestKind" | "sickRequest" | "activeType" | "setActiveType" | "leaveMoment" | "leaveHours" | "savingRequest"
+    | "requestKind" | "sickRequest" | "activeType" | "setActiveType" | "advanceBalanceYear" | "leaveMoment" | "leaveHours" | "savingRequest"
     | "setSelections"
   >;
   /** La demande en cours : dates choisies, soldes et contrôles de l'étape. */
@@ -63,7 +63,7 @@ type Props = {
   }
     & Pick<ReturnType<typeof useLeaveBalances>, "leaveRemainingByType" | "leaveRemainingByYear" | "leaveSelectionOverBalance">
     & Pick<ReturnType<typeof useMonthPayEstimate>, "recoveryBalance">
-    & Pick<ReturnType<typeof useRequestTypeSelection>, "selectLeaveType" | "selectLeaveMoment" | "selectLeaveHours" | "selectRecoveryType">
+    & Pick<ReturnType<typeof useRequestTypeSelection>, "selectLeaveType" | "toggleAdvanceBalanceYear" | "selectLeaveMoment" | "selectLeaveHours" | "selectRecoveryType">
     & Pick<ReturnType<typeof usePlanningRequestActions>, "validateAndOpenForm" | "saveRequestToPlanning">;
   /** « Effacer plusieurs dates ou notes ». */
   cleanup: Pick<ReturnType<typeof usePlanningInteractionActions>, "startCalendarCleanup" | "cancelCalendarCleanup">
@@ -101,14 +101,14 @@ export function PlanningWorkspace({
   const {
     rangeSelecting, separatePeople,
     rangeLeaveType, separateDates, savingRange,
-    requestKind, sickRequest, activeType, leaveMoment, leaveHours, savingRequest,
+    requestKind, sickRequest, activeType, advanceBalanceYear, leaveMoment, leaveHours, savingRequest,
     setSelections,
   } = planning;
   const { monthWorkedDays, remainingWorkedDays } = workedDays;
   const {
     selectedList, leaveRemainingByType, leaveRemainingByYear, leaveSelectionOverBalance, cetRemaining,
     recoveryBalance, recoverySelectionInsufficient, recoverySelectionIncomplete,
-    cancelRequest, onSelectDay, hasExistingAbsence, selectLeaveType, selectLeaveMoment, selectLeaveHours, selectRecoveryType, validateAndOpenForm, saveRequestToPlanning,
+    cancelRequest, onSelectDay, hasExistingAbsence, selectLeaveType, toggleAdvanceBalanceYear, selectLeaveMoment, selectLeaveHours, selectRecoveryType, validateAndOpenForm, saveRequestToPlanning,
   } = request;
   const selectedCetDays = selectedList.filter((item) => {
     if (item.type !== "cet") return false;
@@ -219,6 +219,7 @@ export function PlanningWorkspace({
             requestKind={requestKind}
             sickRequest={sickRequest}
             activeType={activeType}
+            advanceBalanceYear={advanceBalanceYear}
             leaveMoment={leaveMoment}
             leaveHours={leaveHoursFor(leaveHours, leaveMoment)}
             view={view}
@@ -246,6 +247,7 @@ export function PlanningWorkspace({
             onTouchEnd={endMonthSwipe}
             onSelectDay={onSelectDay}
             onSelectLeaveType={selectLeaveType}
+            onToggleAdvanceBalanceYear={toggleAdvanceBalanceYear}
             onSelectLeaveMoment={selectLeaveMoment}
             onSelectLeaveHours={selectLeaveHours}
             onSelectRecoveryType={selectRecoveryType}

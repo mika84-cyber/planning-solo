@@ -23,6 +23,8 @@ import { exceededLeaveBalance, type LeaveRemainingByYear } from "./RequestValida
 type LeaveBalancesInput = {
   /** L'année dont les soldes sont affichés. */
   absenceYear: number;
+  /** L'année actuellement affichée dans le calendrier (pour le congé anticipé sur l'année suivante). */
+  viewYear?: number;
   now: Date;
   periods: LeavePeriod[];
   group: number;
@@ -95,6 +97,7 @@ export function plannedCetLeaveDays(periods: LeavePeriod[], group: number) {
  */
 export function useLeaveBalances({
   absenceYear,
+  viewYear,
   now,
   periods,
   group,
@@ -165,8 +168,20 @@ export function useLeaveBalances({
     carriedFractionRemaining,
   );
   // Le solde repart au 1er janvier : chaque date compte sur le solde de son
-  // année, même posée à l'avance (une date de 2027 choisie en 2026).
-  const selectedYears = [...new Set(selectedList.map((item) => item.date.slice(0, 4)))].sort().join(",");
+  // année (ou sur l'année suivante en cas de CA anticipé quand les compteurs
+  // de l'année en cours sont à zéro). On inclut aussi l'année affichée et sa
+  // suivante pour proposer le congé anticipé en direct dans la fenêtre.
+  const activeViewYear = viewYear ?? absenceYear;
+  const selectedYears = [
+    ...new Set([
+      String(activeViewYear),
+      String(activeViewYear + 1),
+      ...selectedList.flatMap((item) => [
+        item.date.slice(0, 4),
+        ...(item.balanceYear ? [String(item.balanceYear)] : []),
+      ]),
+    ]),
+  ].sort().join(",");
   const leaveRemainingByYear = useMemo(
     () => Object.fromEntries(selectedYears.split(",").filter(Boolean).map((yearKey) => [
       yearKey,

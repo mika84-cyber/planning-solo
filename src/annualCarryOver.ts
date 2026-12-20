@@ -20,8 +20,36 @@ export type CarryPeriod = {
   to: string;
   leaveType?: string;
   halfBalance?: string;
+  /** Année de solde anticipée (année suivante), uniquement pour un CA. */
+  balanceYear?: number;
   group: number;
 };
+
+/** Valide une année de solde anticipée (dateYear + 1) : réservée aux CA
+ *  (journée entière ou demi-journée CA) dont les bornes restent sur la même année. */
+export function validAdvanceBalanceYear(
+  from: string,
+  to: string,
+  leaveType: string | undefined,
+  halfBalance: string | undefined,
+  balanceYear: unknown,
+) {
+  const year = Number(balanceYear);
+  if (!Number.isInteger(year) || !from || !to) return undefined;
+  const fromYear = Number(from.slice(0, 4));
+  const toYear = Number(to.slice(0, 4));
+  if (!Number.isInteger(fromYear) || fromYear !== toYear || year !== fromYear + 1) return undefined;
+  const isAnnual = leaveType === "annual" || (leaveType === "half" && !isStoredHalfBalance(halfBalance));
+  return isAnnual ? year : undefined;
+}
+
+/** Vrai lorsque tous les compteurs de congés d’une année (CA, RTT, fractionnement) sont à zéro. */
+export function allLeaveBalancesZero(
+  remaining: Partial<Record<"annual" | "rtt" | "fraction", number>> | undefined,
+) {
+  if (!remaining) return false;
+  return (remaining.annual ?? 0) <= 0 && (remaining.rtt ?? 0) <= 0 && (remaining.fraction ?? 0) <= 0;
+}
 
 export type AnnualCharge<P extends CarryPeriod = CarryPeriod> = {
   date: string;
@@ -68,6 +96,13 @@ export function annualCharges<P extends CarryPeriod>(
   };
   for (const day of days) {
     const year = Number(day.date.slice(0, 4));
+    const advanceYear = category === "annual"
+      ? validAdvanceBalanceYear(day.date, day.date, day.period.leaveType, day.period.halfBalance, day.period.balanceYear)
+      : undefined;
+    if (advanceYear) {
+      charge(day, advanceYear, day.units);
+      continue;
+    }
     const previous = year - 1;
     const carry = previous >= FIRST_CARRY_YEAR && day.date.slice(5) <= CARRY_DEADLINE
       ? Math.max(0, remaining(previous))

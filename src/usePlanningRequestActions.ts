@@ -5,6 +5,7 @@ import {
   postCalendarIdempotent,
   postCalendarPeriodsVerified,
 } from "./calendarApi";
+import { allLeaveBalancesZero } from "./annualCarryOver";
 import { prepareAbsenceReplacement } from "./absenceReplacement";
 import { createClientId } from "./clientId";
 import { normalizeLeaveRequest } from "./leaveRequest";
@@ -33,12 +34,30 @@ import { exceededLeaveBalance, leaveBalanceShortageMessage, type LeaveRemainingB
 type PlanningUiState = ReturnType<typeof usePlanningUiState>;
 
 export function groupPlanningRequestSelections(selectedList: SelectedDay[]) {
+  // Les CA anticipés (balanceYear renseigné) ne sont jamais fusionnés avec les
+  // CA de l'année courante ni d'une autre année civile.
+  const annualRegular = groupConsecutive(
+    selectedList
+      .filter((item) => item.type === "annual" && !item.balanceYear)
+      .map((item) => item.date),
+  );
+  const annualAdvanceBuckets = new Map<string, { balanceYear: number; dates: string[] }>();
+  for (const item of selectedList) {
+    if (item.type !== "annual" || !item.balanceYear) continue;
+    const bucketKey = `${item.date.slice(0, 4)}:${item.balanceYear}`;
+    const bucket = annualAdvanceBuckets.get(bucketKey) ?? { balanceYear: item.balanceYear, dates: [] };
+    bucket.dates.push(item.date);
+    annualAdvanceBuckets.set(bucketKey, bucket);
+  }
+  const annualAdvance = [...annualAdvanceBuckets.values()].flatMap(({ balanceYear, dates }) =>
+    groupConsecutive(dates).map((period) => ({ ...period, balanceYear })),
+  );
+  const annual: Array<{ from: string; to: string; balanceYear?: number }> = [
+    ...annualRegular,
+    ...annualAdvance,
+  ].sort((a, b) => a.from.localeCompare(b.from));
   const groups = {
-      annual: groupConsecutive(
-        selectedList
-          .filter((item) => item.type === "annual")
-          .map((item) => item.date),
-      ),
+      annual,
       rtt: groupConsecutive(
         selectedList
           .filter((item) => item.type === "rtt")
@@ -173,6 +192,16 @@ export function usePlanningRequestActions({
       }
     }
     if (requestKind === "leave" && !sickRequest) {
+      const invalidAdvance = selectedList.find((item) => {
+        if (!item.balanceYear || item.balanceYear !== Number(item.date.slice(0, 4)) + 1) return false;
+        const sourceYear = item.date.slice(0, 4);
+        return !allLeaveBalancesZero(leaveRemainingByYear?.[sourceYear] ?? leaveRemaining);
+      });
+      if (invalidAdvance) {
+        const sourceYear = Number(invalidAdvance.date.slice(0, 4));
+        notify(`Vous avez encore des congés disponibles en ${sourceYear}. Utilisez-les avant de poser un congé anticipé sur ${sourceYear + 1}.`);
+        return;
+      }
       const exceeded = exceededLeaveBalance(selectedList, group, leaveRemaining, leaveRemainingByYear);
       if (exceeded) {
         notify(leaveBalanceShortageMessage(exceeded.type, exceeded.available, exceeded.selected));

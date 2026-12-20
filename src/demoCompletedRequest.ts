@@ -1,3 +1,4 @@
+import { validAdvanceBalanceYear } from "./annualCarryOver";
 import { workQuotaFrom, type WorkQuota, type RecoveryRequestType } from "./overtime";
 import type { LeaveType } from "./planningLogic";
 
@@ -9,8 +10,8 @@ type DemoRequestBase = {
 
 type DemoLeaveRequest = DemoRequestBase & {
   requestKind: "leave";
-  periods: Array<{ from: string; to: string; type: LeaveType }>;
-  timed: Array<{ date: string; type: "half"; start: string; end: string; halfMoment?: "morning" | "afternoon"; halfBalance?: "rtt" | "fraction" | "exceptional" | "other" }>;
+  periods: Array<{ from: string; to: string; type: LeaveType; balanceYear?: number }>;
+  timed: Array<{ date: string; type: "half"; start: string; end: string; halfMoment?: "morning" | "afternoon"; halfBalance?: "rtt" | "fraction" | "exceptional" | "other"; balanceYear?: number }>;
 };
 
 type DemoRecoveryRequest = DemoRequestBase & {
@@ -108,21 +109,25 @@ export function parseDemoCompletedRequestJson(rawJson: string | null): DemoCompl
         typeof item.type !== "string" || !leaveTypes.has(item.type)) continue;
     const to = validDate(item.to) ? item.to : item.from;
     if (to < item.from) continue;
-    periods.push({ from: item.from, to, type: item.type as LeaveType });
+    const balanceYear = validAdvanceBalanceYear(item.from, to, item.type, undefined, item.balanceYear);
+    periods.push({ from: item.from, to, type: item.type as LeaveType, ...(balanceYear ? { balanceYear } : {}) });
   }
   const timed: DemoLeaveRequest["timed"] = [];
   for (const candidate of rawTimed) {
     const item = record(candidate);
     if (!item || item.type !== "half" || !validDate(item.date)) continue;
+    const halfBalance = item.halfBalance === "rtt" || item.halfBalance === "fraction" || item.halfBalance === "exceptional" || item.halfBalance === "other"
+      ? item.halfBalance
+      : undefined;
+    const balanceYear = validAdvanceBalanceYear(item.date, item.date, "half", halfBalance, item.balanceYear);
     timed.push({
       date: item.date,
       type: "half",
       start: text(item.start),
       end: text(item.end),
       ...(item.halfMoment === "morning" || item.halfMoment === "afternoon" ? { halfMoment: item.halfMoment } : {}),
-      ...((item.halfBalance === "rtt" || item.halfBalance === "fraction" || item.halfBalance === "exceptional" || item.halfBalance === "other")
-        ? { halfBalance: item.halfBalance }
-        : {}),
+      ...(halfBalance ? { halfBalance } : {}),
+      ...(balanceYear ? { balanceYear } : {}),
     });
   }
   return { ...base, requestKind, periods, timed };

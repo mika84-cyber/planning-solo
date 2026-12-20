@@ -1,5 +1,6 @@
 import { type ComponentProps, type Dispatch, lazy, type SetStateAction, Suspense } from "react";
 import type { BalanceType, RequestKind } from "./appModel";
+import { allLeaveBalancesZero } from "./annualCarryOver";
 import { cetBalance } from "./cet";
 import { type CountedOnlyType, dateKey, localDate, type LeaveHours, type LeaveMoment, type SelectionType } from "./planningLogic";
 import { usualHalfHours } from "./useRequestTypeSelection";
@@ -156,10 +157,15 @@ export function PlanningDialogLayer({
           balances={(() => {
             // Soldes de l'année de la case touchée, ou de l'année en cours.
             const year = Number((requestChooserDate || dateKey(now)).slice(0, 4));
+            const leave = remainingLeaveForYear(year, now, periods, group, formProfile?.manualAdjustments, formProfile?.cetAccount);
+            const nextYearAnnual = allLeaveBalancesZero(leave)
+              ? Math.max(0, remainingLeaveForYear(year + 1, now, periods, group, formProfile?.manualAdjustments, formProfile?.cetAccount).annual ?? 0)
+              : 0;
             return {
               year,
               otherYear: year !== now.getFullYear(),
-              leave: remainingLeaveForYear(year, now, periods, group, formProfile?.manualAdjustments, formProfile?.cetAccount),
+              leave,
+              ...(nextYearAnnual > 0 ? { nextYearAnnual } : {}),
               recoveryMinutes: recoveryBalance.remaining,
               cetDays: formProfile?.cetAccount?.enabled
                 ? Math.max(0, cetBalance(formProfile.cetAccount) - cetPlannedLeaveDays)

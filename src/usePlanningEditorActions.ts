@@ -183,6 +183,7 @@ export function buildPartialPeriodDeletion(
       leaveType: period.leaveType || "annual",
       halfMoment: period.leaveType === "half" ? period.halfMoment || "" : "",
       halfBalance: period.leaveType === "half" ? halfBalanceOf(period) : undefined,
+      ...(period.balanceYear ? { balanceYear: period.balanceYear } : {}),
       group: period.group || group,
     })),
   ];
@@ -556,6 +557,7 @@ export function usePlanningEditorActions({
             leaveType: period.leaveType || "annual",
             halfMoment: period.leaveType === "half" ? period.halfMoment || "" : "",
             halfBalance: period.leaveType === "half" ? halfBalanceOf(period) : undefined,
+            ...(period.balanceYear ? { balanceYear: period.balanceYear } : {}),
             group: period.group || group,
           })),
         ];
@@ -674,6 +676,7 @@ export function usePlanningEditorActions({
             leave_type?: LeaveType;
             half_moment?: HalfMoment;
             half_balance?: string;
+            balance_year?: number;
             group?: number;
             updated_at: string;
           };
@@ -706,6 +709,7 @@ export function usePlanningEditorActions({
             leaveType: period.leave_type || "",
             halfMoment: period.half_moment || "",
             ...halfBalanceFromApi(period),
+            ...(period.balance_year ? { balanceYear: period.balance_year } : {}),
             group: period.group,
             updatedAt: period.updated_at,
           });

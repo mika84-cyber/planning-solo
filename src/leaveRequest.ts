@@ -1,3 +1,5 @@
+import { validAdvanceBalanceYear } from "./annualCarryOver";
+
 export type NormalizedRequestPeriod = {
   id: string;
   from: string;
@@ -14,6 +16,8 @@ export type NormalizedRequestPeriod = {
   halfMoment?: "morning" | "afternoon";
   /** Solde d'une demi-journée ; absent, ce sont les congés annuels. */
   halfBalance?: "rtt" | "fraction" | "exceptional" | "other";
+  /** Année de solde anticipée (année suivante), pour un CA. */
+  balanceYear?: number;
   group: number;
 };
 
@@ -99,7 +103,10 @@ export function normalizeLeaveRequest(body: Record<string, unknown>) {
     if (requestKind === "recovery")
       for (const date of datesBetween(from, to))
         recoverySelections.push({ date, type: "recovery_day" });
-    else periods.push({ from, to, leaveType });
+    else {
+      const balanceYear = validAdvanceBalanceYear(from, to, leaveType, undefined, item.balanceYear);
+      periods.push({ from, to, leaveType, ...(balanceYear ? { balanceYear } : {}) });
+    }
   }
   for (const raw of Array.isArray(body.timed) ? body.timed : []) {
     if (!raw || typeof raw !== "object") continue;
@@ -132,7 +139,11 @@ export function normalizeLeaveRequest(body: Record<string, unknown>) {
         start,
         end,
       });
-    else
+    else {
+      const halfBalance = item.halfBalance === "rtt" || item.halfBalance === "fraction" || item.halfBalance === "exceptional" || item.halfBalance === "other"
+        ? item.halfBalance
+        : undefined;
+      const balanceYear = validAdvanceBalanceYear(item.date, item.date, "half", halfBalance, item.balanceYear);
       periods.push({
         from: item.date,
         to: item.date,
@@ -140,10 +151,10 @@ export function normalizeLeaveRequest(body: Record<string, unknown>) {
         halfMoment: halfMoment ?? (start < "13:30" ? "morning" : "afternoon"),
         // Le formulaire renvoie la demi-journée telle que l'application la lui
         // a confiée : le solde choisi y est resté.
-        ...((item.halfBalance === "rtt" || item.halfBalance === "fraction" || item.halfBalance === "exceptional" || item.halfBalance === "other")
-          ? { halfBalance: item.halfBalance }
-          : {}),
+        ...(halfBalance ? { halfBalance } : {}),
+        ...(balanceYear ? { balanceYear } : {}),
       });
+    }
   }
   if (
     (!periods.length && !recoverySelections.length) ||
