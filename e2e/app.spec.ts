@@ -1721,6 +1721,46 @@ test("« Bulletin de paie » ouvre la vérification repliée de Ma paie", async 
   await expect(page.getByRole("heading", { name: "Vérifier mon bulletin" })).toBeInViewport();
 });
 
+test("la quotité propose trois choix sans 3/4 temps, et la mise en route ramène à l’accueil une fois chaque étape renseignée", async ({ page }) => {
+  await prepareDemo(page);
+  const year = new Date().getFullYear();
+  const setup = page.locator(".home-setup-checklist");
+  await setup.getByRole("button", { name: /^Profil de calcul : / }).click();
+  await setup.getByRole("button", { name: "Renseigner : Profil de calcul" }).click();
+  await expect(page.locator(".top-header h1")).toHaveText("Ma paie");
+
+  const profile = page.locator("#pay-profile-settings");
+  await profile.getByRole("button", { name: "Choisir la quotité de travail" }).click();
+  const quotaOptions = page.locator(".choice-picker-menu [role='option']");
+  await expect(quotaOptions).toHaveText(["Temps plein", "Temps partiel 80 %", "Mi-temps"]);
+  await page.getByRole("option", { name: "Temps partiel 80 %" }).click();
+
+  await profile.getByRole("button", { name: "Choisir le statut" }).click();
+  await page.getByRole("option", { name: "Fonctionnaire" }).click();
+  await profile.getByRole("button", { name: "Enregistrer le profil" }).click();
+
+  // Retour direct sur l'accueil avec les étapes restantes à renseigner.
+  await expect(page.locator(".top-header h1")).toHaveText("Accueil");
+  await expect(setup).toBeVisible();
+  await expect(setup.getByRole("progressbar", { name: "Étapes terminées" })).toHaveAttribute("aria-valuetext", "2 sur 4");
+  await expect(setup.locator(".home-setup-steps li.done").filter({ hasText: "Profil" })).toHaveCount(1);
+
+  // Même retour automatique une fois tous les jours fériés de l'année choisis.
+  await setup.getByRole("button", { name: new RegExp(`^Jours fériés ${year} : `) }).click();
+  await setup.getByRole("button", { name: new RegExp(`^Choisir : Jours fériés ${year}$`) }).click();
+  await expect(page.locator(".pay-detail-sticky-header h2")).toHaveText("Primes et jours fériés");
+  const holidaySection = page.locator("#holiday-choices");
+  const pendingCount = await holidaySection.locator(".holiday-pay-options").count();
+  expect(pendingCount).toBeGreaterThan(0);
+  for (let i = 0; i < pendingCount; i += 1) {
+    await holidaySection.locator(".holiday-pay-options").first().locator("button").first().click();
+  }
+  await expect(page.locator(".top-header h1")).toHaveText("Accueil");
+  await expect(setup).toBeVisible();
+  await expect(setup.getByRole("progressbar", { name: "Étapes terminées" })).toHaveAttribute("aria-valuetext", "3 sur 4");
+  await expect(setup.locator(".home-setup-steps li.done")).toHaveCount(3);
+});
+
 test("sans horaires enregistrés, les heures d’une récupération restent à saisir", async ({ page }) => {
   await prepareDemo(page);
   await page.locator(".planning-leave-panel .planning-leave-action").click();

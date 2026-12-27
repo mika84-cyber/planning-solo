@@ -62,4 +62,23 @@ describe("useWorkProfileActions", () => {
     changeWorkQuota("half");
     expect(setFormProfile.mock.calls[0][0]).toMatchObject({ fullName: "", group: "2", signature: "", workQuota: "half" });
   });
+
+  it("signale l’enregistrement terminé du profil de calcul", async () => {
+    const onProfileSaved = vi.fn();
+    const setPayProfileOpen = vi.fn();
+    const { saveCalculationProfile } = useWorkProfileActions({
+      demoMode: true,
+      group: 2,
+      setGroup: vi.fn(),
+      formProfile: profile,
+      setFormProfile: vi.fn(),
+      setPayProfileOpen,
+      onProfileSaved,
+      notify: vi.fn(),
+      post: vi.fn(() => Promise.resolve({})) as never,
+    });
+    await saveCalculationProfile();
+    expect(setPayProfileOpen).toHaveBeenCalledWith(false);
+    expect(onProfileSaved).toHaveBeenCalledTimes(1);
+  });
 });

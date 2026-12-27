@@ -129,7 +129,7 @@ export function PayPage({
         <div className="pay-profile-settings-grid">
           <label>
             <span>Quotité de travail</span>
-            <ChoicePicker value={workQuota ?? ""} options={WORK_QUOTA_OPTIONS.map(({ value, label }) => ({ value, label }))} onChange={onWorkQuotaChange} ariaLabel="Choisir la quotité de travail" layout="list" className="pay-profile-picker" placeholder="À renseigner" />
+            <ChoicePicker value={workQuota ?? ""} options={WORK_QUOTA_OPTIONS.filter(({ value }) => value !== "three_quarters" || value === workQuota).map(({ value, label }) => ({ value, label }))} onChange={onWorkQuotaChange} ariaLabel="Choisir la quotité de travail" layout="list" className="pay-profile-picker" placeholder="À renseigner" />
           </label>
           <label>
             <span>Statut</span>

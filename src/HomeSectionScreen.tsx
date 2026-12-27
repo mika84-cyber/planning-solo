@@ -44,6 +44,7 @@ type Props = {
     missingPayValues: boolean;
   };
   onSetupChange?: (open: boolean) => void;
+  onStartSetupStep?: (step: "pay-profile" | "holiday-choice" | "payslip-upload") => void;
   shell: Pick<
     ReturnType<typeof useAppShellUiState>,
     "noteQuery" | "setNoteQuery" | "setHomeSection" | "setGroupChooserOpen"
@@ -65,7 +66,7 @@ type Props = {
  */
 export function HomeSectionScreen({
   now, group, demoMode, userEmail, isProgramAdmin, formProfile, entries, ownNoteAuthorLabel,
-  overview, setup, onSetupChange, shell, pay, actions,
+  overview, setup, onSetupChange, onStartSetupStep, shell, pay, actions,
 }: Props) {
   const { setHomeSection, setGroupChooserOpen } = shell;
   const { setPayScreen } = pay;
@@ -103,6 +104,7 @@ export function HomeSectionScreen({
               detail: missingCalculationProfile ? "Statut et quotité" : "Statut et quotité renseignés",
               done: !missingCalculationProfile,
               onAction: () => {
+                onStartSetupStep?.("pay-profile");
                 setHomeSection("pay");
                 setPayScreen("overview");
                 pay.setPayProfileOpen(true);
@@ -120,6 +122,7 @@ export function HomeSectionScreen({
                 : "Tous choisis",
               done: !missingHolidayChoices,
               onAction: () => {
+                onStartSetupStep?.("holiday-choice");
                 setHomeSection("pay");
                 setPayScreen("allowances");
                 scrollWhenReady("holiday-choices");
@@ -133,6 +136,7 @@ export function HomeSectionScreen({
               detail: missingPayValues ? "Lu tout seul" : "Valeurs enregistrées",
               done: !missingPayValues,
               onAction: () => {
+                onStartSetupStep?.("payslip-upload");
                 setHomeSection("pay");
                 setPayScreen("overview");
                 pay.setPayVerificationRequested(true);

@@ -11,6 +11,7 @@ type WorkProfileActionsOptions = {
   formProfile: FormProfile | null;
   setFormProfile: Dispatch<SetStateAction<FormProfile | null>>;
   setPayProfileOpen: (open: boolean) => void;
+  onProfileSaved?: () => void;
   notify: (message: string) => void;
   post: PayCalendarPost;
 };
@@ -27,6 +28,7 @@ export function useWorkProfileActions({
   formProfile,
   setFormProfile,
   setPayProfileOpen,
+  onProfileSaved,
   notify,
   post,
 }: WorkProfileActionsOptions) {
@@ -138,6 +140,7 @@ export function useWorkProfileActions({
     const saved = await changeWorkSchedule(formProfile?.workSchedule, true);
     if (!saved) return;
     setPayProfileOpen(false);
+    onProfileSaved?.();
   }
 
   return { changeGroup, changeStatus, changeWorkQuota, changeWorkSchedule, saveCalculationProfile };

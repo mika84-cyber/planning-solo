@@ -534,6 +534,10 @@ export default function Home() {
   // Quand « Mise en route » est ouverte sur l'accueil, le rappel du CET se
   // replie en bandeau pour lui laisser la place.
   const [setupOpen, setSetupOpen] = useState(false);
+  // Étape de « Mise en route » lancée depuis l'accueil : une fois renseignée,
+  // l'application ramène directement sur l'accueil pour la suite.
+  const [setupReturnStep, setSetupReturnStep] = useState<"pay-profile" | "holiday-choice" | "payslip-upload" | null>(null);
+  const returnToSetupHomeRef = useRef<() => void>(() => {});
 
   const showCalendarWorkspace =
     homeSection === "home" ||
@@ -577,7 +581,18 @@ export default function Home() {
   });
   const payMonthNavigation = usePayMonthNavigation({ payUi, allowancesSwipeStart });
   const { changeGroup, changeStatus, changeWorkQuota, changeWorkSchedule, saveCalculationProfile } = useWorkProfileActions({
-    demoMode, group, setGroup, formProfile, setFormProfile, setPayProfileOpen, notify, post: postCalendar,
+    demoMode,
+    group,
+    setGroup,
+    formProfile,
+    setFormProfile,
+    setPayProfileOpen,
+    onProfileSaved: () => {
+      if (setupReturnStep === "pay-profile" && !missingCalculationProfile)
+        returnToSetupHomeRef.current();
+    },
+    notify,
+    post: postCalendar,
   });
 
   const {
@@ -860,6 +875,45 @@ export default function Home() {
   // d'outils, donc « Poser un congé » et le reste restent accessibles.
 
   const { startSectionSwipe, finishSectionSwipe, navigateFromShell } = useSectionNavigation({ appShellUi, setPayScreen });
+  returnToSetupHomeRef.current = () => {
+    setSetupReturnStep(null);
+    navigateFromShell("home");
+  };
+  useEffect(() => {
+    if (!setupReturnStep) return;
+    if (homeSection !== "pay") {
+      setSetupReturnStep(null);
+      return;
+    }
+    if (setupReturnStep === "holiday-choice") {
+      if (payUi.payScreen !== "allowances") {
+        setSetupReturnStep(null);
+        return;
+      }
+      if (currentYearPay && missingHolidayChoices === 0) returnToSetupHomeRef.current();
+      return;
+    }
+    if (payUi.payScreen !== "overview") {
+      setSetupReturnStep(null);
+      return;
+    }
+    if (
+      setupReturnStep === "payslip-upload" &&
+      !missingPayValues &&
+      (!formProfile?.group || missingCalculationProfile || missingHolidayChoices > 0)
+    ) {
+      returnToSetupHomeRef.current();
+    }
+  }, [
+    setupReturnStep,
+    homeSection,
+    payUi.payScreen,
+    currentYearPay,
+    missingHolidayChoices,
+    missingPayValues,
+    missingCalculationProfile,
+    formProfile?.group,
+  ]);
 
   const dayDetailData = useDayDetailData({ dayDate, dayPersonalLeave, group, periods, entries, recoveryUses, overtimeEntries, exceptionalClosureFor });
 
@@ -977,6 +1031,7 @@ export default function Home() {
           overview={{ ...workedDaysOverview, totalLeaveRemaining, carriedLeaveRemaining, carryUrgent, leaveYear: absenceYear, upcoming, hasAnyNote, noteSearchResults }}
           setup={{ missingCalculationProfile, missingHolidayChoices, missingPayValues }}
           onSetupChange={setSetupOpen}
+          onStartSetupStep={setSetupReturnStep}
           shell={appShellUi}
           pay={payUi}
           actions={{ setView, openDay, beginQuickNote, deleteMultiplePlanningDates, deleteAgnesNote, changeGroup }}

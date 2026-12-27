@@ -92,5 +92,6 @@ describe("PayPage", () => {
     const chosen = renderPage("overview", { settingsOpen: true, profileOpen: true, workQuota: "four_fifths", status: "contractuel" });
     expect(chosen).toContain("<small>Temps partiel 80 % · Contractuel</small>");
     expect(chosen).not.toContain("choice-picker-trigger empty");
+    expect(empty).not.toContain("Trois-quarts temps");
   });
 });
