@@ -292,12 +292,14 @@ html.device-desktop .form-tools > #btnOutlook{display:none}
 .ferie-tab-wrap.on .ferie-tab-x{color:rgba(255,255,255,.82)}
 .ferie-tab-wrap.on .ferie-tab-x:hover{background:rgba(255,255,255,.16);color:#fff}
 
-.att{max-width:1320px;margin:8px auto 0;padding:0 16px}
-.att:empty{margin:0}
+.att-wrap{display:grid;gap:6px}
+.att-wrap[hidden]{display:none}
+.att{display:grid;gap:6px}
+.att:empty{display:none}
 .att-row{
   display:flex;flex-wrap:wrap;align-items:center;gap:8px;
-  background:var(--att-bg);border:1px solid var(--att-border);border-radius:12px;
-  padding:10px 13px;margin-bottom:6px;font-size:12.5px;
+  background:var(--att-bg);border:1px solid var(--att-border);border-radius:14px;
+  padding:11px 14px;font-size:12.5px;box-shadow:var(--shadow-sm);
 }
 .att-row.ok{background:var(--att-ok-bg);border-color:var(--att-ok-border)}
 .att-row.manque{box-shadow:0 0 0 2px rgba(190,120,20,.28)}
@@ -313,7 +315,7 @@ html.device-desktop .form-tools > #btnOutlook{display:none}
   position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
   opacity:0!important;cursor:pointer!important;font-size:100px!important;border:0!important;padding:0!important;margin:0!important;
 }
-.att-note{max-width:1320px;margin:0 auto;padding:0 16px;font-size:11.5px;color:var(--muted)}
+.att-note{margin:0;padding:0 4px;font-size:11.5px;color:var(--muted)}
 .att-note:empty{display:none}
 
 /* ================= Barre de l'espace de travail (Vue + Statut + Zoom) ================= */
@@ -837,7 +839,7 @@ body.clean .fld.has + .zone,body.clean .cell.has + .zone{background:#fff}
 /* ================= Impression ================= */
 @media print{
   body{background:#fff;padding-bottom:0}
-  .bar,.workspace-bar,.guided-panel,.msg,.att,.att-note,#observationBox,#pageNav,.edit,#lineOrder,#ferieSheets,
+  .bar,.workspace-bar,.guided-panel,.msg,.att-wrap,.att,.att-note,#observationBox,#pageNav,.edit,#lineOrder,#ferieSheets,
   #takeBanner,#takeModal,.pdf-floating,#sigclear,#sigclear2,#sigSaveManual,#sigSavedDelete,
   #sigModal,#sigSavePrompt,#calModal,#timeModal{display:none!important}
   .workspace{display:block;padding:0;margin:0;max-width:none}

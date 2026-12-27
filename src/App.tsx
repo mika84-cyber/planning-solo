@@ -139,10 +139,13 @@ export default function Home() {
         import.meta.env.VITE_PREVIEW_DEMO === "true" ||
         (import.meta.env.VITE_E2E_DEMO === "true" &&
           localStorage.getItem("planning:e2e-demo-enabled") === "1")));
+  const firstLoginPreview = import.meta.env.DEV && localTestHost
+    ? new URLSearchParams(location.search).get("premiere-connexion")
+    : null;
   const feedbackPreviewRole = import.meta.env.DEV && localTestHost
     ? new URLSearchParams(location.search).get("preview-feedback-role")
     : null;
-  const localDemoAdmin = feedbackPreviewRole !== "user";
+  const localDemoAdmin = feedbackPreviewRole !== "user" && !firstLoginPreview;
   const [now, setNow] = useState(() => localDate(2026, 6, 31));
   const [view, setView] = useState(() => localDate(2026, 6, 1));
   const [group, setGroup] = useState(2);
@@ -510,7 +513,7 @@ export default function Home() {
   const { agnesLeaveDates, upcoming, hasAnyNote, noteSearchResults } = useNoteLists({
     entries, partnerEntries, partnerPeriods, now, noteQuery, showNotes,
   });
-  const ownNoteAuthorLabel = partnerSharingStatus !== "disabled" || demoMode
+  const ownNoteAuthorLabel = partnerSharingStatus !== "disabled" || (demoMode && !firstLoginPreview)
     ? "Mika"
     : formProfile?.fullName.trim().split(/\s+/)[0] || "Moi";
 

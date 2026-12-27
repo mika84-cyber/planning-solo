@@ -305,6 +305,7 @@ function onEdit(i, raw){
 }
 
 /* ================= construction du feuillet ================= */
+var attWrap = document.getElementById('attWrap');
 var attBox = document.getElementById('att');
 var attNote = document.getElementById('attNote');
 
@@ -332,6 +333,7 @@ function refreshAtt(){
     a.addEl.setAttribute('aria-label', boutonTexte + ' pour ' + a.l);
     a.delEl.style.display = f ? '' : 'none';
   });
+  if(attWrap) attWrap.hidden = !any;
   attNote.textContent = any
     ? "Le justificatif est ajouté en page suivante du PDF. Il reste sur cet appareil et n'est pas conservé si tu recharges la page."
     : '';

@@ -6,6 +6,7 @@ dist
 *.msi
 
 .claude/
+.agents/
 .ai-context/
 playwright-report/
 test-results/

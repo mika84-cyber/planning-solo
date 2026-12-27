@@ -90,6 +90,28 @@ export function useApplicationStartup({
       setNow(actualToday);
       setView(localDate(actualToday.getFullYear(), actualToday.getMonth(), 1));
       if (demoMode) {
+        const firstLoginPreview = import.meta.env.DEV
+          ? new URLSearchParams(location.search).get("premiere-connexion")
+          : null;
+        if (import.meta.env.DEV && firstLoginPreview) {
+          try {
+            localStorage.removeItem("planning:setup-dismissed-v1:demo");
+            localStorage.removeItem("planning:cet-reminder-later");
+            localStorage.removeItem("planning:cet-reminder-no");
+            localStorage.removeItem("planning:expo-notices-seen-v1:demo");
+          } catch {}
+          setUserEmail("nouveau.collegue@demo.local");
+          setIsProgramAdmin(false);
+          setCalendarSettled(true);
+          setAuthStatus(
+            firstLoginPreview === "invitation"
+              ? "invite"
+              : firstLoginPreview === "connexion"
+                ? "guest"
+                : "ready",
+          );
+          return;
+        }
         if (import.meta.env.DEV) {
           const dates = [1, 2, 3].map((days) => dateKey(addDays(actualToday, days)));
           setEntries((current) => ({

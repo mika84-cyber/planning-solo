@@ -37,6 +37,7 @@ export function useAppShellUiState() {
   const [viewportSize, setViewportSize] = useState(() => ({ width: window.innerWidth, height: window.innerHeight }));
   const [showSchoolVacationsOnPdf, setShowSchoolVacationsOnPdf] = useState(false);
   const [showSchoolVacations, setShowSchoolVacationsState] = useState(() => {
+    if (import.meta.env.DEV && new URLSearchParams(location.search).has("premiere-connexion")) return false;
     const saved = localStorage.getItem(SCHOOL_VACATIONS_VISIBLE_KEY);
     return saved === "1" || (saved === null && import.meta.env.DEV && (location.search.includes("local-test=1") || import.meta.env.VITE_PREVIEW_DEMO === "true"));
   });

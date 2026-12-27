@@ -549,6 +549,14 @@ test("le justificatif d’un congé garde d’enfant choisi dans le dossier est 
   const row = page.locator(".att-row").filter({ hasText: "Justificatif — Congés garde enfant" });
   const fileName = row.locator(".att-name");
   await expect(fileName).toHaveText("aucun fichier joint");
+  // Le justificatif s'affiche entre la feuille A4 et la case Observation.
+  const [stageBox, attBox, obsBox] = await Promise.all([
+    page.locator("#stage").boundingBox(),
+    row.boundingBox(),
+    page.locator("#observationBox").boundingBox(),
+  ]);
+  expect(attBox!.y).toBeGreaterThanOrEqual(stageBox!.y + stageBox!.height - 1);
+  expect(obsBox!.y).toBeGreaterThanOrEqual(attBox!.y + attBox!.height - 1);
 
   const picker = page.getByLabel("Choisir un justificatif pour Congés garde enfant");
   await picker.setInputFiles("public/favicon-48.png");

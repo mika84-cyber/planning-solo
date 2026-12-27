@@ -93,6 +93,12 @@ export function useAuthenticationActions({
 }: AuthenticationActionsOptions) {
   async function submitLogin(event: FormEvent) {
     event.preventDefault();
+    if (import.meta.env.DEV && demoMode && new URLSearchParams(location.search).has("premiere-connexion")) {
+      setUserEmail(normalizedAccountEmail(loginEmail) || "nouveau.collegue@demo.local");
+      setLoginPassword("");
+      setAuthStatus("ready");
+      return;
+    }
     setAuthBusy(true);
     setAuthError("");
     setAuthNotice("");
@@ -180,6 +186,13 @@ export function useAuthenticationActions({
     const validationError = passwordValidationError(loginPassword);
     if (validationError) {
       setAuthError(validationError);
+      return;
+    }
+    if (import.meta.env.DEV && demoMode && new URLSearchParams(location.search).has("premiere-connexion")) {
+      setUserEmail("nouveau.collegue@demo.local");
+      setLoginPassword("");
+      setPasswordConfirmation("");
+      setAuthStatus("ready");
       return;
     }
     setAuthBusy(true);
