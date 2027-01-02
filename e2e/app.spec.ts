@@ -1683,10 +1683,11 @@ test("l’accueil met en avant l’étape suivante de la mise en route ; la fris
   await expect(setup).toHaveCSS("margin-top", "12px");
   // La carte montre l'étape à faire ; la frise en met une autre à sa place.
   const next = setup.locator(".home-setup-next");
-  await setup.getByRole("button", { name: `Jours fériés ${year} : 4 à choisir` }).click();
+  const holidayStep = setup.getByRole("button", { name: new RegExp(`^Jours fériés ${year} : \\d+ à choisir$`) });
+  await holidayStep.click();
   await expect(next).toContainText(`Jours fériés ${year}`);
-  await expect(next).toContainText("4 à choisir");
-  await expect(setup.getByRole("button", { name: `Jours fériés ${year} : 4 à choisir` })).toHaveAttribute("aria-current", "step");
+  await expect(next).toContainText(/\d+ à choisir/);
+  await expect(holidayStep).toHaveAttribute("aria-current", "step");
   // Écartée, l'étape prend un tiret dans la frise et la carte passe à la
   // suivante ; touchée de nouveau, elle se reprend.
   await setup.getByRole("button", { name: `Ne pas remplir : Jours fériés ${year}` }).click();
@@ -2105,6 +2106,7 @@ test("devant un écart du bulletin, le geste qui l’explique est proposé : pas
 });
 
 test("relire un bulletin mal lu retire le report de dimanches que la première lecture avait provoqué", async ({ page }) => {
+  await page.clock.setFixedTime(OCTOBER_REFERENCE);
   await prepareDemo(page);
   await goToSection(page, "pay");
   page.on("dialog", (dialog) => void dialog.dismiss());
@@ -2356,7 +2358,7 @@ test("menu, contact administrateur, paie et PDF restent accessibles", async ({ p
   if ((page.viewportSize()?.width ?? 1000) <= 600) expect(titleTransform).toBe("none");
   else expect(titleTransform).not.toBe("none");
   expect(await payScreen.evaluate((node) => getComputedStyle(node).backgroundImage)).not.toContain("pay-art.jpg");
-  await expect(payScreen.locator(".pay-bulletin-month h2")).toHaveText(/^[a-zûéèàôîç]+ 2026$/i);
+  await expect(payScreen.locator(".pay-bulletin-month h2")).toHaveText(new RegExp(`^[a-zûéèàôîç]+ ${new Date().getFullYear()}$`, "i"));
   await expect(payScreen.locator(".pay-bulletin-hero").getByText("Net estimé", { exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "À vérifier" })).toHaveCount(0);
   await expect(payScreen.locator(".pay-dashboard-checks")).toHaveCount(0);
@@ -2410,11 +2412,11 @@ test("menu, contact administrateur, paie et PDF restent accessibles", async ({ p
   const pdfScreen = page.locator(".pdf-download-screen");
   expect(await pdfScreen.evaluate((node) => getComputedStyle(node).backgroundImage)).not.toContain("pdf-art.jpg");
   await expect(pdfScreen).toHaveCSS("border-top-color", await cssTokenRgb(page, "--border-card"));
-  await expect(pdfScreen.locator("> .native-screen-heading")).toHaveCSS("background-color", CHAPTER_TINT);
-  // Plus d’étapes numérotées : un bandeau de réglages sobre, puis deux groupes de documents.
+  await expect(pdfScreen.locator("> .native-screen-heading")).toHaveCSS("background-image", /linear-gradient/);
+  // Plus d’étapes numérotées : bandeau de réglages, grille 2×2 des PDF et bandeau Agenda.
   await expect(pdfScreen.locator(".pdf-step-number")).toHaveCount(0);
   await expect(pdfScreen.locator(".pdf-quick-setting")).toHaveCount(3);
-  await expect(pdfScreen.locator(".pdf-doc-group h3")).toHaveText(["Mon planning", "Tous les groupes"]);
+  await expect(pdfScreen.locator(".pdf-doc-group h3")).toHaveText(["Plannings PDF à imprimer", "Agenda téléphone"]);
   await expect(pdfScreen.locator(".pdf-doc")).toHaveCount(5);
   const vacationSwitch = pdfScreen.getByRole("switch", { name: "Vacances scolaires sur le PDF" });
   await expect(vacationSwitch).toHaveAttribute("aria-checked", "false");
@@ -2424,13 +2426,13 @@ test("menu, contact administrateur, paie et PDF restent accessibles", async ({ p
   await vacationSwitch.click();
   await expect(vacationSwitch).toHaveAttribute("aria-checked", "false");
   await expect(pdfScreen).not.toContainText("Pour faciliter les échanges sur jours fériés");
-  // Du plus personnel au plus général, avec des intitulés explicites.
+  // Les quatre PDF en grille 2×2, puis le bandeau dédié de l’agenda téléphone.
   await expect(pdfScreen.locator(".pdf-doc strong")).toHaveText([
     "Mon planning avec mes congés",
     "Mon planning sans congés",
-    "Mon agenda téléphone",
     "Planning des 3 groupes",
     "Fériés travaillés par groupe",
+    "Mon agenda téléphone",
   ]);
   const icsDownload = page.waitForEvent("download");
   await pdfScreen.getByRole("button", { name: /^Mon agenda téléphone/ }).click();
@@ -2445,7 +2447,7 @@ test("menu, contact administrateur, paie et PDF restent accessibles", async ({ p
   await expect(groupPills.getByRole("button", { name: "Groupe 3" })).toHaveAttribute("aria-pressed", "true");
   await expect(pdfScreen.locator(".pdf-doc-selected strong")).toHaveText("Planning du groupe 3, sans congés");
   await expect(pdfScreen.locator(".pdf-doc-selected")).toContainText("Groupe 3 · le cycle de travail seul");
-  // La ligne du groupe prend la couleur du groupe choisi (orange pour le 3).
+  // La carte du groupe prend la couleur du groupe choisi (orange pour le 3).
   await expect(pdfScreen.locator(".pdf-doc-selected .pdf-doc-download")).toHaveCSS("color", "rgb(202, 119, 43)");
   await expect(pdfScreen.getByRole("button", { name: /^Mon planning avec mes congés/ })).toContainText("Groupe 2 · vos congés et absences");
   await groupPills.getByRole("button", { name: "Groupe 2" }).click();
@@ -2470,11 +2472,16 @@ test("menu, contact administrateur, paie et PDF restent accessibles", async ({ p
   // Six années à partir de l’année en cours.
   const holidayFirstYear = Math.max(2026, new Date().getFullYear());
   await expect(pdfScreen.getByRole("button", { name: /^Fériés travaillés par groupe/ })).toContainText(`${holidayFirstYear}–${holidayFirstYear + 5} · pour échanger un férié entre groupes`);
-  // Une ligne par document, empilées, sans débordement. Sur ordinateur, les
-  // trois réglages tiennent sur une seule ligne ; sur téléphone, l'année
-  // occupe la première ligne, groupe et vacances la seconde.
+  // Les 4 PDF forment une grille 2×2 équilibrée, suivie du bandeau Agenda
+  // pleine largeur ; aucun débordement.
   const docBoxes = await pdfScreen.locator(".pdf-doc").evaluateAll((docs) => docs.map((doc) => doc.getBoundingClientRect().toJSON()));
-  for (let index = 1; index < docBoxes.length; index += 1) expect(docBoxes[index].y).toBeGreaterThan(docBoxes[index - 1].y + docBoxes[index - 1].height - 1);
+  expect(Math.abs(docBoxes[0].y - docBoxes[1].y)).toBeLessThanOrEqual(2);
+  expect(docBoxes[1].x).toBeGreaterThan(docBoxes[0].x + docBoxes[0].width - 1);
+  expect(docBoxes[2].y).toBeGreaterThan(docBoxes[0].y + docBoxes[0].height - 1);
+  expect(Math.abs(docBoxes[2].y - docBoxes[3].y)).toBeLessThanOrEqual(2);
+  expect(docBoxes[3].x).toBeGreaterThan(docBoxes[2].x + docBoxes[2].width - 1);
+  expect(docBoxes[4].y).toBeGreaterThan(docBoxes[2].y + docBoxes[2].height - 1);
+  expect(docBoxes[4].width).toBeGreaterThan(docBoxes[0].width * 1.5);
   const settingBoxes = await pdfScreen.locator(".pdf-quick-setting").evaluateAll((tiles) => tiles.map((tile) => tile.getBoundingClientRect().toJSON()));
   if ((page.viewportSize()?.width || 0) <= 720) {
     expect(settingBoxes[1].y).toBeGreaterThan(settingBoxes[0].y + settingBoxes[0].height - 1);
@@ -2690,7 +2697,8 @@ test("le menu du compte garde Mes données, l’installation et la messagerie", 
   await expect(dataDialog.getByRole("button", { name: /Reprendre une copie/ })).toBeVisible();
 });
 test("le planning avec congés se génère avec les catégories d’absence", async ({ page }) => {
-  await page.addInitScript(() => {
+  const year = new Date().getFullYear();
+  await page.addInitScript((targetYear) => {
     localStorage.setItem(
       "planning:demo-completed-request-v1",
       JSON.stringify({
@@ -2698,15 +2706,15 @@ test("le planning avec congés se génère avec les catégories d’absence", as
         requestKind: "leave",
         group: 2,
         periods: [
-          { from: "2026-01-02", to: "2026-01-02", type: "annual" },
-          { from: "2026-01-03", to: "2026-01-03", type: "strike" },
-          { from: "2026-01-04", to: "2026-01-04", type: "cet" },
-          { from: "2026-01-05", to: "2026-01-05", type: "other" },
+          { from: `${targetYear}-01-02`, to: `${targetYear}-01-02`, type: "annual" },
+          { from: `${targetYear}-01-03`, to: `${targetYear}-01-03`, type: "strike" },
+          { from: `${targetYear}-01-04`, to: `${targetYear}-01-04`, type: "cet" },
+          { from: `${targetYear}-01-05`, to: `${targetYear}-01-05`, type: "other" },
         ],
         timed: [],
       }),
     );
-  });
+  }, year);
   await prepareDemo(page);
   await openPlanningPdf(page);
 
@@ -2714,7 +2722,7 @@ test("le planning avec congés se génère avec les catégories d’absence", as
   await page.getByRole("button", { name: /^Mon planning avec mes congés/ }).click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toBe(
-    "planning-2026-groupe-2-avec-conges.pdf",
+    `planning-${year}-groupe-2-avec-conges.pdf`,
   );
   await expect(page.getByRole("dialog", { name: "Que souhaitez-vous faire ?" })).toHaveCount(0);
   const holidaysDownloadPromise = page.waitForEvent("download");
@@ -4194,6 +4202,7 @@ test("l’accueil affiche le poste choisi aujourd’hui et au prochain jour trav
 });
 
 test("le tampon de fermeture conserve la date lisible sur ordinateur et téléphone", async ({ page }) => {
+  await page.clock.setFixedTime(OCTOBER_REFERENCE);
   await prepareDemo(page);
   await pickCalendarMonth(page, "septembre");
 
@@ -4326,6 +4335,7 @@ test("un congé posé un jour de fermeture garde sa nature par-dessus le tampon"
 });
 
 test("les vacances scolaires restent facultatives et respectent la zone choisie", async ({ page }) => {
+  await page.clock.setFixedTime(OCTOBER_REFERENCE);
   await page.addInitScript(() => {
     localStorage.setItem("planning:school-vacations-v1", "1");
     localStorage.setItem("planning:school-zone-v1", "C");
@@ -4414,6 +4424,7 @@ test("les sigles de congé restent lisibles à côté de l’encadré d’Agnès
 });
 
 test("une fermeture exceptionnelle peut être ajoutée puis retirée manuellement", async ({ page }) => {
+  await page.clock.setFixedTime(OCTOBER_REFERENCE);
   await prepareDemo(page);
   await pickCalendarMonth(page, "septembre");
 
@@ -5942,7 +5953,7 @@ test("les heures supp en récupération s’effacent depuis la fiche du jour", a
 
   await goToSection(page, "home");
   await page.getByRole("button", { name: new RegExp(`^${dayName}`) }).first().click();
-  const dayDialog = page.getByRole("dialog", { name: /2026/ });
+  const dayDialog = page.getByRole("dialog", { name: /\d{4}/ });
   await expect(dayDialog).toContainText("Heures supp enregistrées ce jour");
   await expect(dayDialog).toContainText("2 h mises en récupération");
   await dayDialog.getByRole("button", { name: "Effacer les heures supp" }).click();
@@ -6123,6 +6134,7 @@ test("Divers indique que je ne travaille pas aujourd’hui", async ({ page }) =>
 });
 
 test("un férié couvert par une absence est annulé et retiré de la paie", async ({ page }) => {
+  await page.clock.setFixedTime(OCTOBER_REFERENCE);
   await page.addInitScript(() => {
     localStorage.setItem(
       "planning:demo-completed-request-v1",
@@ -6270,7 +6282,7 @@ test("une grève met à jour le planning, les jours travaillés et la paie", asy
 test("une grève se pose depuis une case par « Congé »", async ({ page }) => {
   await prepareStrikeDemo(page);
   await page.locator(".month-card .day.work").first().click();
-  const dayDialog = page.getByRole("dialog", { name: /2026/ });
+  const dayDialog = page.getByRole("dialog", { name: /\d{4}/ });
   await (await openDayLeaveChooser(dayDialog)).getByRole("button", { name: /^Grève/ }).click();
   await expect(page.getByRole("dialog", { name: "Poser un congé" })).toHaveCount(0);
   await expect(page.locator("#request-panel")).toHaveCount(0);
@@ -6330,7 +6342,8 @@ test("une absence qui déborde après le 10 est retenue sur la paie suivante, et
 });
 
 test("des CA validés entre deux grèves restent exclus de la retenue", async ({ page }) => {
-  const scenario = await prepareStrikeContinuityDemo(page, "annual");
+  await page.clock.setFixedTime(OCTOBER_REFERENCE);
+  const scenario = await prepareStrikeContinuityDemo(page, "annual", OCTOBER_REFERENCE);
   await goToSection(page, "leave");
   await (await openOtherLeaveBalances(page)).locator("button.strike").click();
   const strikeDialog = page.getByRole("dialog", { name: "Grève" });
@@ -6340,10 +6353,8 @@ test("des CA validés entre deux grèves restent exclus de la retenue", async ({
   await expect(month.locator(".strike-continuity-warning")).toHaveCount(0);
   await expect(month.locator(".strike-continuity-details footer")).toContainText("Total retenue estimée sur 2 journées");
   await expect(month.locator(".strike-continuity-details footer")).toContainText("123,72 € brut");
-  // Les CA sont déjà pris ou à venir selon le jour du mois où le test tourne :
-  // le 1er, toute la période est encore devant.
   await expect(page.locator(".leave-balance-grid button.annual")).toContainText(
-    scenario.last < dateKey(new Date()) ? /[1-9]\d* déjà pris/ : /[1-9]\d* à venir/,
+    scenario.last < dateKey(OCTOBER_REFERENCE) ? /[1-9]\d* déjà pris/ : /[1-9]\d* à venir/,
   );
 });
 
@@ -6399,7 +6410,7 @@ test("un congé souhaité s’ajoute et se retire sans enregistrer", async ({ pa
   await prepareDemo(page);
   const workDay = page.locator(".month-card .day.work").first();
   await workDay.click();
-  const dayDialog = page.getByRole("dialog", { name: /2026/ });
+  const dayDialog = page.getByRole("dialog", { name: /\d{4}/ });
   await (await openDayLeaveChooser(dayDialog)).getByRole("button", { name: /^Congé souhaité/ }).click();
   await expect(dayDialog).toHaveCount(0);
   // Le jour touché est déjà choisi : d’autres dates peuvent s’ajouter, même
@@ -6418,7 +6429,7 @@ test("un congé souhaité s’ajoute et se retire sans enregistrer", async ({ pa
   await expect(workDay).toHaveClass(/wish-day/);
 
   await workDay.click();
-  const savedWishDialog = page.getByRole("dialog", { name: /2026/ });
+  const savedWishDialog = page.getByRole("dialog", { name: /\d{4}/ });
   await savedWishDialog.getByRole("button", { name: "Annuler le souhait" }).click();
   await expect(savedWishDialog).toHaveCount(0);
   await expect(workDay).not.toHaveClass(/wish-day/);
@@ -6434,7 +6445,7 @@ test("le congé CET est proposé depuis les demandes et depuis une case", async 
   await panel.getByRole("button", { name: "Fermer" }).click();
 
   await page.locator(".month-card .day").first().click();
-  const cetDayDialog = page.getByRole("dialog", { name: /2026/ });
+  const cetDayDialog = page.getByRole("dialog", { name: /\d{4}/ });
   await expect((await openDayLeaveChooser(cetDayDialog)).getByRole("button", { name: /^CET/ })).toBeVisible();
 });
 
@@ -6476,7 +6487,7 @@ test("les choix principaux et ceux d’une date suivent l’ordre demandé", asy
   await chooser.getByRole("button", { name: "Fermer" }).click();
 
   await page.locator(".month-card .day.work").first().click();
-  const dayDialog = page.getByRole("dialog", { name: /2026/ });
+  const dayDialog = page.getByRole("dialog", { name: /\d{4}/ });
   // Une seule fiche : deux tuiles de même gabarit côte à côte, sans onglets
   // ni rubrique « Autres » ; la récupération se choisit après « Congé ».
   await expect(dayDialog.getByRole("tablist")).toHaveCount(0);
@@ -6529,7 +6540,7 @@ test("la demande guide sans masquer les options avancées", async ({ page }) => 
 test("un CA choisi depuis une case se pose en journée entière, ou le matin ou l’après-midi aux heures choisies", async ({ page }) => {
   await prepareDemo(page);
   await page.locator(".month-card .day.work").first().click();
-  await page.getByRole("dialog", { name: /2026/ })
+  await page.getByRole("dialog", { name: /\d{4}/ })
     .getByRole("button", { name: /^Congé/ })
     .click();
   const chooser = page.getByRole("dialog", { name: "Poser un congé" });
@@ -6556,7 +6567,7 @@ test("un CA choisi depuis une case se pose en journée entière, ou le matin ou 
   // la durée se retrouve dans la fenêtre pour les dates suivantes.
   await request.getByRole("button", { name: "Fermer" }).click();
   await page.locator(".month-card .day.work").first().click();
-  await page.getByRole("dialog", { name: /2026/ }).getByRole("button", { name: /^Congé/ }).click();
+  await page.getByRole("dialog", { name: /\d{4}/ }).getByRole("button", { name: /^Congé/ }).click();
   await chooser.getByRole("group", { name: "Durée du CA" }).getByRole("button", { name: "Matin" }).click();
   const chooserHours = chooser.getByRole("group", { name: "Heures du CA le matin" });
   await expect(chooserHours.getByRole("button", { name: "Choisir les dates" })).toBeDisabled();
@@ -6575,7 +6586,7 @@ test("un CA choisi depuis une case se pose en journée entière, ou le matin ou 
 test("les RTT et le fractionnement se posent en journée entière", async ({ page }) => {
   await prepareDemo(page);
   await page.locator(".month-card .day.work").first().click();
-  await page.getByRole("dialog", { name: /2026/ })
+  await page.getByRole("dialog", { name: /\d{4}/ })
     .getByRole("button", { name: /^Congé/ })
     .click();
   await page.getByRole("dialog", { name: "Poser un congé" }).getByRole("button", { name: /^Congés annuels/ }).click();
@@ -6627,6 +6638,7 @@ test("pendant une demande, le congé et sa durée restent en haut de l’écran,
 });
 
 test("sans CA restant, une demi-journée de CA est bloquée ; en RTT, elle devient une journée entière", async ({ page }) => {
+  await page.clock.setFixedTime(OCTOBER_REFERENCE);
   await page.addInitScript(() => {
     const year = String(new Date().getFullYear());
     localStorage.setItem("planning:e2e-pay-profile", JSON.stringify({
@@ -7251,7 +7263,7 @@ test("le tableau de bord de paie ouvre ses deux pages détaillées", async ({ pa
   await netCard.click();
   await expect(explanation).toHaveCount(0);
   await page.getByRole("button", { name: "Revenir au tableau de bord de paie" }).click();
-  await expect(page.locator(".pay-bulletin-month h2")).toHaveText(/^[a-zûéèàôîç]+ 2026$/i);
+  await expect(page.locator(".pay-bulletin-month h2")).toHaveText(new RegExp(`^[a-zûéèàôîç]+ ${new Date().getFullYear()}$`, "i"));
 });
 
 test("la recherche des groupes distingue le chargement, une panne et un résultat", async ({ page }) => {
@@ -7837,6 +7849,7 @@ test("le détail des dimanches suit le report d'une paie primée à la suivante"
 });
 
 test("la case des dimanches travaillés déplie la liste des dates", async ({ page }) => {
+  await page.clock.setFixedTime(OCTOBER_REFERENCE);
   await prepareDemo(page);
   await goToSection(page, "pay");
   await page.getByRole("button", { name: /Primes et jours fériés/ }).click();
@@ -8232,6 +8245,7 @@ test("en mode sombre, les mois qui comptent pour le fractionnement se détachent
 
 test("en mode sombre, la frise, les dimanches et la date des notes gardent leur couleur", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "ordinateur", "Les couleurs ne dépendent pas de l’écran.");
+  await page.clock.setFixedTime(OCTOBER_REFERENCE);
   await page.emulateMedia({ colorScheme: "dark" });
   await prepareDemo(page);
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
@@ -8456,7 +8470,7 @@ test("« Liste des raccourcis » ouvre, de n’importe quelle page, la page ou l
   await expect(groups).toBeHidden();
   // Un volet de Congés : le CET s'ouvre.
   await help.click();
-  await sheet.getByRole("button", { name: /Ouvrir ou alimenter mon CET/ }).click();
+  await sheet.getByRole("button", { name: /Gérer mon CET/ }).click();
   await expect(page.getByRole("dialog", { name: "Mon CET" })).toBeVisible();
   await closeLeaveTool(page);
   // Les dates d'une exposition : l'onglet « Par espace ».

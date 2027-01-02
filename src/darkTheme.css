@@ -473,3 +473,14 @@ html[data-theme="dark"] .app-shell .leave-reminder-action { border-color: color-
 [data-theme="dark"] .cet-hpp.ok { background: #1f4d35; color: #d8f5e3; }
 [data-theme="dark"] :is(.app-shell .cet-pb-p, .cet-hpb:not(.s)) { background: #c06a45; border-color: #c06a45; color: #fff; }
 [data-theme="dark"] .app-shell .cet-pb-s { border-color: #544335; background: #1e1a17; color: #e8b596; }
+/* Plannings PDF & agenda (Proposition C) : en-tête biseauté plus profond et
+   teintes éclaircies sur fond sombre pour le liseré, les icônes et les pilules. */
+[data-theme="dark"] .app-shell.app-shell .planning-pdf-dialog > #planning-pdf > .pdf-download-intro { background: linear-gradient(115deg, #4b2b20 0%, #4b2b20 64%, #644538 64%, #644538 100%); }
+[data-theme="dark"] .pdf-doc-card { --doc-ink: color-mix(in srgb, var(--doc-tone) 56%, #fff); }
+[data-theme="dark"] .pdf-doc-card::before { background: var(--doc-ink); }
+[data-theme="dark"] .pdf-doc-card .pdf-doc-icon,
+[data-theme="dark"] .pdf-doc-card .pdf-doc-download { background: color-mix(in srgb, var(--doc-tone) 22%, #1d1916); color: var(--doc-ink); }
+[data-theme="dark"] .pdf-doc-banner { --doc-ink: #5bc0cc; border-color: rgba(91, 192, 204, 0.36); background: rgba(91, 192, 204, 0.12); }
+[data-theme="dark"] .pdf-doc-banner .pdf-doc-icon { background: #231e1b; color: var(--doc-ink); border-color: rgba(91, 192, 204, 0.28); }
+[data-theme="dark"] .pdf-doc-banner .pdf-doc-copy > strong { color: var(--doc-ink); }
+[data-theme="dark"] .pdf-doc-banner .pdf-doc-download { background: #2e8d99; color: #fff; }

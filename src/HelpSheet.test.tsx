@@ -33,7 +33,7 @@ describe("fenêtre d'aide", () => {
     expect(group("Expositions")).toEqual(["Fiche d’expo · Cezanne et nous", "Les dates d’une exposition", "Audioguide · Cezanne et nous", "Les dates d’inter-expos"]);
     expect(group("Mon planning")).toEqual(["Télécharger un planning", "Partager mon planning avec un(e) collègue"]);
     expect(group("Ma paie")).toEqual(["Vérifier un bulletin", "Le détail de mes primes", "Comprendre ma paie", "Mes titres repas"]);
-    expect(group("Déclarer")).toEqual(["Poser un congé", "Échanger un jour avec un collègue", "Un mécénat ou des heures supp", "Ouvrir ou alimenter mon CET", "Un accident de travail"]);
+    expect(group("Déclarer")).toEqual(["Poser un congé", "Échanger un jour avec un collègue", "Un mécénat ou des heures supp", "Gérer mon CET (ouvrir, alimenter, indemniser)", "Un accident de travail"]);
   });
 
   it("donne à l'exposition des Galeries 3 et 4 deux lignes : sa fiche et son audioguide", () => {

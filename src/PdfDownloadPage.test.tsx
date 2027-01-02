@@ -30,9 +30,10 @@ describe("plannings PDF", () => {
     expect(html).toContain("Plus");
     // Vacances : interrupteur neutre quand désactivé.
     expect(html).toContain('role="switch" class="pdf-vac-switch" aria-checked="false" aria-label="Vacances scolaires sur le PDF"');
-    // Deux groupes de documents distincts, dont l’export agenda (.ics).
-    expect(html).toContain("<h3>Mon planning</h3>");
-    expect(html).toContain("<h3>Tous les groupes</h3>");
+    // Grille 2x2 de PDF à imprimer puis bandeau dédié à l'agenda téléphone (.ics).
+    expect(html).toContain("<h3>Plannings PDF à imprimer</h3>");
+    expect(html).toContain('<div class="pdf-doc-cards">');
+    expect(html).toContain("<h3>Agenda téléphone</h3>");
     expect(html).toContain("Mon agenda téléphone");
     expect(html).toContain(".ics");
   });

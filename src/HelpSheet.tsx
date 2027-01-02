@@ -74,14 +74,14 @@ const THEME_COLUMNS: Theme[][] = [
       q("meal-vouchers", "meal", "Mes titres repas", "Ma paie · Titres repas"),
     ] },
     { key: "declare", title: "Déclarer", items: [
-      q("request-leave", "sun", "Poser un congé", "Accueil · Choix des dates"),
+      q("request-leave", "sun", "Poser un congé", "CA, RTT, congé souhaité, récup…"),
       q("exchange", "swap", "Échanger un jour avec un collègue", "Accueil · Faire un échange"),
       q("overtime-mecenat", "clock", "Un mécénat ou des heures supp", "Congés · Heures et mécénats"),
-      q("cet", "piggy", "Ouvrir ou alimenter mon CET", "Congés · CET"),
+      q("cet", "piggy", "Gérer mon CET (ouvrir, alimenter, indemniser)", "Congés · CET"),
       q("work-accident", "accident", "Un accident de travail", "Docs · Accident de travail"),
     ] },
     { key: "planning", title: "Mon planning", items: [
-      q("planning-pdf", "download", "Télécharger un planning", "Plannings en PDF"),
+      q("planning-pdf", "download", "Télécharger un planning", "Plannings PDF et agenda téléphone (.ics)"),
       q("share-planning", "share", "Partager mon planning avec un(e) collègue", "Planning partagé · Choisir un collègue"),
     ] },
   ],

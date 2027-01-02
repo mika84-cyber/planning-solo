@@ -1,6 +1,20 @@
-/* Plannings PDF : un bandeau de réglages sobre (Année, Groupe, Vacances),
-   puis deux groupes clairs : Mon planning et Tous les groupes. */
-.planning-pdf-dialog #pdf-download-title { padding-right: 48px; text-wrap: balance; }
+/* Plannings PDF (Proposition C) : en-tête biseauté style Planning Solo,
+   ruban de réglages compact, grille 2x2 de cartes PDF à liseré coloré en tête
+   et bandeau dédié à l'agenda téléphone (.ics). */
+.app-shell.app-shell .planning-pdf-dialog > #planning-pdf > .pdf-download-intro {
+  background: linear-gradient(115deg, #5d3223 0%, #5d3223 64%, #7a5241 64%, #7a5241 100%);
+  border-bottom-color: rgba(255, 245, 236, 0.14);
+  color: #fdf7f0;
+}
+.app-shell.app-shell .planning-pdf-dialog > #planning-pdf > .pdf-download-intro .step-label { color: rgba(253, 247, 240, 0.78); }
+.planning-pdf-dialog #pdf-download-title { padding-right: 48px; color: #fdf7f0; text-wrap: balance; }
+.app-shell .planning-pdf-dialog > .modal-close {
+  border-color: rgba(255, 247, 240, 0.28);
+  background: rgba(255, 255, 255, 0.16);
+  color: #fdf7f0;
+  backdrop-filter: blur(6px);
+}
+.app-shell .planning-pdf-dialog > .modal-close:hover { background: rgba(255, 255, 255, 0.28); }
 
 .pdf-quick-settings {
   display: grid;
@@ -144,9 +158,9 @@
 .pdf-vac-switch.active .pdf-vac-track { background: var(--accent); }
 .pdf-vac-switch.active .pdf-vac-track i { transform: translateX(16px); }
 
-/* Deux groupes de documents : Mon planning et Tous les groupes. */
-.pdf-doc-grid { display: grid; gap: 15px; }
-.pdf-doc-group { display: grid; gap: 7px; }
+/* Deux sections : Grille 2x2 des PDF, puis bandeau Agenda téléphone. */
+.pdf-doc-grid { display: grid; gap: 14px; }
+.pdf-doc-group { display: grid; gap: 8px; }
 .pdf-doc-group-head {
   display: flex;
   align-items: baseline;
@@ -166,61 +180,127 @@
 .pdf-doc-group-meta { color: var(--muted); font-size: .74rem; font-weight: 600; }
 .pdf-doc-group-meta-accent { color: var(--accent); font-weight: 750; }
 
-/* Cartes de documents : surface sobre, icône claire, pilule de téléchargement. */
+/* Grille 2x2 des 4 PDF */
+.pdf-doc-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+
 .pdf-doc {
   --doc-tone: #3b78b8;
-  display: grid;
-  grid-template-columns: 36px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 11px;
+  position: relative;
   min-width: 0;
   border: 1px solid var(--border-card);
-  border-radius: 15px;
-  padding: 10px 11px;
+  border-radius: 16px;
   background: var(--surface-high);
   color: var(--text);
   font: inherit;
   text-align: left;
   cursor: pointer;
-  transition: border-color .15s ease, background .15s ease, transform .12s ease;
+  overflow: hidden;
+  transition: border-color .15s ease, background .15s ease, transform .12s ease, box-shadow .15s ease;
 }
 .pdf-doc:hover:not(:disabled) {
-  border-color: color-mix(in srgb, var(--doc-tone) 52%, var(--border-control));
+  border-color: color-mix(in srgb, var(--doc-tone) 55%, var(--border-control));
   background: color-mix(in srgb, var(--doc-tone) 5%, var(--surface-high));
+  box-shadow: 0 6px 16px rgba(45, 32, 22, 0.08);
 }
-.pdf-doc:active:not(:disabled) { transform: scale(.99); }
+.pdf-doc:active:not(:disabled) { transform: scale(.985); }
 .pdf-doc:disabled { opacity: .6; cursor: wait; }
+
+/* Cartes PDF : liseré coloré de 4 px en tête, rangée icône + pilule, puis titre/détail */
+.pdf-doc-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 11px;
+  padding: 15px 12px 12px;
+}
+.pdf-doc-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: var(--doc-tone);
+}
+.pdf-doc-card.pdf-doc-all::before {
+  background: linear-gradient(90deg, #3069b4 0%, #3069b4 33%, #298b69 33%, #298b69 66%, #ca772b 66%, #ca772b 100%);
+}
+.pdf-doc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
 .pdf-doc-icon {
   display: grid;
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   place-items: center;
   border-radius: 10px;
   background: color-mix(in srgb, var(--doc-tone) 14%, var(--surface-high));
   color: var(--doc-tone);
+  flex: none;
 }
-.pdf-doc-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.pdf-doc-icon svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .pdf-doc-icon svg.pdf-doc-icon-groups { stroke: none; }
-.pdf-doc-copy { display: grid; gap: 2px; min-width: 0; }
-.pdf-doc-copy > strong { font-size: .92rem; font-weight: 800; line-height: 1.2; }
-.pdf-doc-copy > small { color: var(--muted); font-size: .76rem; line-height: 1.3; }
+.pdf-doc-copy { display: grid; gap: 3px; min-width: 0; }
+.pdf-doc-copy > strong { font-size: .88rem; font-weight: 800; line-height: 1.22; text-wrap: balance; }
+.pdf-doc-copy > small { color: var(--muted); font-size: .74rem; line-height: 1.32; }
+
 .pdf-doc-download {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  height: 32px;
+  gap: 4px;
+  height: 27px;
   border-radius: 999px;
-  padding: 0 11px;
+  padding: 0 9px;
   background: color-mix(in srgb, var(--doc-tone) 14%, var(--surface-high));
   color: var(--doc-tone);
-  font-size: .74rem;
+  font-size: .72rem;
   font-weight: 800;
   white-space: nowrap;
   transition: background .15s ease, transform .15s ease;
 }
-.pdf-doc-download svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+.pdf-doc-download svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
 .pdf-doc:hover:not(:disabled) .pdf-doc-download { background: color-mix(in srgb, var(--doc-tone) 22%, var(--surface-high)); }
 .pdf-doc-pages { font-variant-numeric: tabular-nums; }
+
+/* Bandeau dédié Agenda téléphone (.ics) */
+.pdf-doc-banner {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 11px;
+  padding: 12px 13px;
+  border-color: color-mix(in srgb, var(--doc-tone) 34%, var(--border-card));
+  background: color-mix(in srgb, var(--doc-tone) 9%, var(--surface-high));
+}
+.pdf-doc-banner:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--doc-tone) 60%, var(--border-control));
+  background: color-mix(in srgb, var(--doc-tone) 14%, var(--surface-high));
+}
+.pdf-doc-banner .pdf-doc-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--surface-high);
+  border: 1px solid color-mix(in srgb, var(--doc-tone) 24%, transparent);
+}
+.pdf-doc-banner .pdf-doc-copy > strong { color: var(--doc-tone); font-size: .9rem; }
+.pdf-doc-banner .pdf-doc-download {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 11px;
+  background: var(--doc-tone);
+  color: #fff;
+  font-size: .76rem;
+}
+.pdf-doc-banner:hover:not(:disabled) .pdf-doc-download {
+  background: color-mix(in srgb, var(--doc-tone) 86%, #000);
+}
 
 @media (min-width: 721px) {
   .pdf-quick-settings {
@@ -238,10 +318,17 @@
   .pdf-year-more .choice-picker-trigger { padding: 0 10px; }
   .pdf-quick-group { border-left: 1px solid var(--border-card); padding-left: 14px; }
   .pdf-quick-vacation { border-left: 1px solid var(--border-card); padding-left: 14px; }
+  .pdf-doc-cards { gap: 11px; }
+  .pdf-doc-card { padding: 17px 14px 14px; gap: 13px; }
+  .pdf-doc-copy > strong { font-size: .94rem; }
 }
 @media (max-width: 380px) {
   .pdf-quick-settings { padding: 9px 10px; }
   .pdf-year-pills button, .pdf-year-more .choice-picker-trigger { font-size: .75rem; }
-  .pdf-doc { gap: 9px; padding: 9px 10px; }
-  .pdf-doc-download { padding: 0 9px; }
+  .pdf-doc-cards { gap: 7px; }
+  .pdf-doc-card { padding: 13px 10px 10px; gap: 9px; }
+  .pdf-doc-copy > strong { font-size: .82rem; }
+  .pdf-doc-copy > small { font-size: .7rem; }
+  .pdf-doc-download { padding: 0 7px; font-size: .69rem; }
+  .pdf-doc-banner { gap: 9px; padding: 10px; }
 }
